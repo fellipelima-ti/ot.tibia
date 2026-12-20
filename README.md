@@ -1,25 +1,38 @@
-# Nekiro's 8.60 Downgrade
+# OT Tibia
 
-This downgrade is not download and run distribution, monsters and spells are probably not 100% correct.
-You are welcome to submit a pull request though.
+Servidor de Tibia **8.60** com o conteúdo do **Tibia atual** trazido para o protocolo 8.60.
 
-This downgrade is up to Dec 21, 2021, commit: https://github.com/otland/forgottenserver/commit/17bf638815fa7c04d5b723baa8e0bfbdaad341f2
+Base: [TFS 1.5 Downgrades (Nekiro), branch 8.60](https://github.com/nekiro/TFS-1.5-Downgrades/tree/8.60).
+Fonte do conteúdo atual: [Canary (opentibiabr)](https://github.com/opentibiabr/canary).
 
-## Other distributions:
+## Compilar e rodar (Linux)
 
-#### **[7.72](https://github.com/nekiro/TFS-1.4-Downgrades/tree/7.72)**
+```bash
+sudo apt install build-essential cmake libluajit-5.1-dev libmysqlclient-dev libboost-system-dev libboost-iostreams-dev libpugixml-dev libcrypto++-dev libfmt-dev
+mkdir -p build && cd build && cmake .. -DCMAKE_BUILD_TYPE=Release && make -j$(nproc) && cd ..
+```
 
-#### **[8.0](https://github.com/nekiro/TFS-1.4-Downgrades/tree/8.0)**
+Banco de dados:
 
-## How to compile
+```bash
+mysql -e "CREATE DATABASE ottibia"
+mysql ottibia < schema.sql
+```
 
-[Wiki](https://github.com/otland/forgottenserver/wiki/Compiling)
+Copie `config.lua.dist` para `config.lua`, ponha usuário, senha e nome do banco e rode `./build/tfs`.
+O `config.lua` não vai para o repositório (fica só na sua máquina ou VPS).
 
-## Contributing
+## Roteiro
 
-Pull requests are welcome.
-Just make sure you are using english language.
+Cada etapa é testada no servidor e no cliente antes de seguir.
 
-## Bugs
-
-If you find any bug and believe it should be fixed, submit an issue in issues section, just please follow the issue template.
+1. **Base 8.60 rodando**: motor compilado (com a correção do GCC 13 em `src/lockfree.h`), banco e servidor no ar. ✅
+2. **Itens do Tibia atual**: estender o `items.otb`/`items.xml` com os itens novos, mapeando cada id do Canary para o 8.60.
+3. **Mapa**: o mapa global do Tibia atual convertido para 8.60 (itens traduzidos, casas, spawns, templos).
+4. **Monstros e NPCs**: monstros, bosses e NPCs do Canary convertidos para o formato do TFS 1.5.
+5. **Magias e vocações**: magias do Tibia atual adaptadas ao 8.60.
+6. **Quests**: quests do Canary portadas, com o quest log.
+7. **Sistemas do Tibia atual**: Prey, Bestiário, Bosstiary, Imbuements, Forja, Daily Reward, Market.
+8. **Cliente**: OTClient com os gráficos do Tibia atual falando o protocolo 8.60.
+9. **Site**: contas, personagens, rankings.
+10. **VPS**: instalação e atualização automática.
