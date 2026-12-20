@@ -27,7 +27,15 @@ O `config.lua` não vai para o repositório (fica só na sua máquina ou VPS).
 Cada etapa é testada no servidor e no cliente antes de seguir.
 
 1. **Base 8.60 rodando**: motor compilado (com a correção do GCC 13 em `src/lockfree.h`), banco e servidor no ar. ✅
-2. **Itens do Tibia atual**: estender o `items.otb`/`items.xml` com os itens novos, mapeando cada id do Canary para o 8.60.
+2. **Itens do Tibia atual**: 42.107 itens no `items.otb` e 16.685 com nome e atributos no `items.xml`. ✅
+   - **Regra do projeto: o id do item no servidor é igual ao id do cliente atual** (e ao do mapa e dos scripts do Canary).
+     Não existe tabela de tradução, então servidor e cliente nunca se desencontram.
+   - `tools/gerar_items_otb.py <appearances-*.dat>`: gera o otb a partir das marcações do `appearances.dat` do Tibia 15.25
+     ([dudantas/tibia-client](https://github.com/dudantas/tibia-client), commit `eb9a6fc`, branch version-15.25).
+   - `tools/gerar_items_xml.py <canary/data/items/items.xml>`: copia nomes e atributos do Canary, só com o que o TFS 1.5 entende,
+     e lista o que ficou para portar depois (imbuement slots, augments, wrap...).
+   - Os scripts que vieram com o TFS 8.60 (`data/actions`, `data/movements`, `data/weapons`, monstros, NPCs) e o mapa de exemplo
+     ainda usam os ids antigos: eles são trocados pelo conteúdo do Canary nas etapas 3 a 7.
 3. **Mapa**: o mapa global do Tibia atual convertido para 8.60 (itens traduzidos, casas, spawns, templos).
 4. **Monstros e NPCs**: monstros, bosses e NPCs do Canary convertidos para o formato do TFS 1.5.
 5. **Magias e vocações**: magias do Tibia atual adaptadas ao 8.60.
