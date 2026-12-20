@@ -25,6 +25,9 @@
 
 #include <fmt/format.h>
 
+// itens do mapa que o items.otb nao conhece (o mapa carrega sem eles; aviso no fim da carga)
+static uint32_t itensDesconhecidos = 0;
+
 /*
 	OTBM_ROOTV1
 	|
@@ -157,6 +160,9 @@ bool IOMap::loadMap(Map* map, const std::string& fileName)
 		return false;
 	}
 
+	if (itensDesconhecidos > 0) {
+		std::cout << "[Warning - IOMap::loadMap] " << itensDesconhecidos << " itens do mapa ficaram de fora (o items.otb nao conhece)." << std::endl;
+	}
 	std::cout << "> Map loading time: " << (OTSYS_TIME() - start) / (1000.) << " seconds." << std::endl;
 	return true;
 }
@@ -209,6 +215,7 @@ bool IOMap::parseMapDataAttributes(OTB::Loader& loader, const OTB::Node& mapNode
 	}
 	return true;
 }
+
 
 bool IOMap::parseTileArea(OTB::Loader& loader, const OTB::Node& tileAreaNode, Map& map)
 {
@@ -300,8 +307,11 @@ bool IOMap::parseTileArea(OTB::Loader& loader, const OTB::Node& tileAreaNode, Ma
 				case OTBM_ATTR_ITEM: {
 					Item* item = Item::CreateItem(propStream);
 					if (!item) {
-						setLastErrorString(fmt::format("[x:{:d}, y:{:d}, z:{:d}] Failed to create item.", x, y, z));
-						return false;
+						// item que o items.otb nao conhece: avisa e segue (nao derruba o mapa inteiro)
+						if (++itensDesconhecidos <= 20) {
+							std::cout << "[Warning - IOMap::loadMap] item desconhecido em [x: " << x << ", y: " << y << ", z: " << z << "]" << std::endl;
+						}
+						break;
 					}
 
 					if (isHouseTile && item->isMoveable()) {
@@ -337,8 +347,8 @@ bool IOMap::parseTileArea(OTB::Loader& loader, const OTB::Node& tileAreaNode, Ma
 
 		for (auto& itemNode : tileNode.children) {
 			if (itemNode.type != OTBM_ITEM) {
-				setLastErrorString(fmt::format("[x:{:d}, y:{:d}, z:{:d}] Unknown node type.", x, y, z));
-				return false;
+				// o mapa do Canary guarda outros dados no piso (ex.: zonas, no tipo 19): o TFS 1.5 nao usa, so pula
+				continue;
 			}
 
 			PropStream stream;
@@ -349,8 +359,10 @@ bool IOMap::parseTileArea(OTB::Loader& loader, const OTB::Node& tileAreaNode, Ma
 
 			Item* item = Item::CreateItem(stream);
 			if (!item) {
-				setLastErrorString(fmt::format("[x:{:d}, y:{:d}, z:{:d}] Failed to create item.", x, y, z));
-				return false;
+				if (++itensDesconhecidos <= 20) {
+					std::cout << "[Warning - IOMap::loadMap] item desconhecido em [x: " << x << ", y: " << y << ", z: " << z << "]" << std::endl;
+				}
+				continue;
 			}
 
 			if (!item->unserializeItemNode(loader, itemNode, stream)) {

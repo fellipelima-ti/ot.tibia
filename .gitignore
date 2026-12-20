@@ -185,3 +185,6 @@ pip-log.txt
 ## TFS / OT
 #############
 config.lua
+
+# mapa descompactado (vai para o Git so o .xz)
+data/world/otservbr.otbm
