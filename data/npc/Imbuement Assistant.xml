@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- NPC do Canary (tools/importar_npcs_canary.py) -->
+<npc name="Imbuement Assistant" script="canary/imbuement_assistant.lua" walkinterval="2000" floorchange="0">
+	<health now="100" max="100" />
+	<look type="141" head="41" body="72" legs="39" feet="96" addons="3" />
+</npc>

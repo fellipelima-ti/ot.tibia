@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- NPC do Canary (tools/importar_npcs_canary.py) -->
+<npc name="Captain Seahorse" script="canary/captain_seahorse.lua" walkinterval="2000" floorchange="0">
+	<health now="100" max="100" />
+	<look type="129" head="19" body="113" legs="95" feet="115" addons="0" />
+</npc>

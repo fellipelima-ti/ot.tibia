@@ -190,6 +190,9 @@ registerMonsterType.loot = function(mtype, mask)
 		local lootError = false
 		for _, loot in pairs(mask.loot) do
 			local parent = Loot()
+			if not loot.id and loot.name then -- Canary: loot pelo nome do item
+				loot.id = ItemType(loot.name):getId()
+			end
 			if not parent:setId(loot.id) then
 				lootError = true
 			end
@@ -211,6 +214,9 @@ registerMonsterType.loot = function(mtype, mask)
 			if loot.child then
 				for _, children in pairs(loot.child) do
 					local child = Loot()
+					if not children.id and children.name then
+						children.id = ItemType(children.name):getId()
+					end
 					if not child:setId(children.id) then
 						lootError = true
 					end
@@ -293,6 +299,9 @@ local function AbilityTableToSpell(ability)
 			end
 			if ability.duration then
 				spell:setConditionDuration(ability.duration)
+			end
+			if ability.speedChange and not ability.speed then -- Canary usa speedChange
+				ability.speed = ability.speedChange
 			end
 			if ability.speed then
 				if type(ability.speed) ~= "table" then

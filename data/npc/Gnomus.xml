@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- NPC do Canary (tools/importar_npcs_canary.py) -->
+<npc name="Gnomus" script="canary/gnomus.lua" walkinterval="2000" floorchange="0">
+	<health now="100" max="100" />
+	<look type="493" head="67" body="67" legs="67" feet="76" addons="0" />
+</npc>

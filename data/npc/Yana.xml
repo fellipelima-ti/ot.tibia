@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- NPC do Canary (tools/importar_npcs_canary.py) -->
+<npc name="Yana" script="canary/yana.lua" walkinterval="2000" floorchange="0">
+	<health now="100" max="100" />
+	<look type="471" head="0" body="57" legs="0" feet="68" addons="2" />
+</npc>

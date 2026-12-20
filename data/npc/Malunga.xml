@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- NPC do Canary (tools/importar_npcs_canary.py) -->
+<npc name="Malunga" script="canary/malunga.lua" walkinterval="2000" floorchange="0">
+	<health now="100" max="100" />
+	<look type="149" head="95" body="78" legs="19" feet="0" addons="0" />
+</npc>

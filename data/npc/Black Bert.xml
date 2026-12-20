@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- NPC do Canary (tools/importar_npcs_canary.py) -->
+<npc name="Black Bert" script="canary/black_bert.lua" walkinterval="2000" floorchange="0">
+	<health now="100" max="100" />
+	<look type="151" head="0" body="38" legs="19" feet="76" addons="0" />
+</npc>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- NPC do Canary (tools/importar_npcs_canary.py) -->
+<npc name="Gnomeral" script="canary/gnomeral.lua" walkinterval="1000" floorchange="0">
+	<health now="100" max="100" />
+	<look type="493" head="78" body="57" legs="78" feet="76" addons="0" />
+</npc>

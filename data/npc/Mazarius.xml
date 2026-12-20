@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- NPC do Canary (tools/importar_npcs_canary.py) -->
+<npc name="Mazarius" script="canary/mazarius.lua" walkinterval="1500" floorchange="0">
+	<health now="100" max="100" />
+	<look type="130" head="78" body="76" legs="19" feet="38" addons="1" />
+</npc>

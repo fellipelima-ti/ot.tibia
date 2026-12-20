@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- NPC do Canary (tools/importar_npcs_canary.py) -->
+<npc name="Lorietta" script="canary/lorietta.lua" walkinterval="0" floorchange="0">
+	<health now="100" max="100" />
+	<look type="270" head="78" body="79" legs="80" feet="77" addons="1" />
+</npc>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- NPC do Canary (tools/importar_npcs_canary.py) -->
+<npc name="Maeryn" script="canary/maeryn.lua" walkinterval="2000" floorchange="0">
+	<health now="100" max="100" />
+	<look type="683" head="94" body="101" legs="97" feet="116" addons="0" />
+</npc>

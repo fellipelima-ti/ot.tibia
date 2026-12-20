@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- NPC do Canary (tools/importar_npcs_canary.py) -->
+<npc name="Guide Elena" script="canary/guide_elena.lua" walkinterval="0" floorchange="0">
+	<health now="100" max="100" />
+	<look type="140" head="38" body="8" legs="13" feet="58" addons="0" />
+</npc>

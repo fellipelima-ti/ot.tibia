@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- NPC do Canary (tools/importar_npcs_canary.py) -->
+<npc name="Romir" script="canary/romir.lua" walkinterval="2000" floorchange="0">
+	<health now="100" max="100" />
+	<look type="153" head="19" body="48" legs="67" feet="126" addons="3" />
+</npc>

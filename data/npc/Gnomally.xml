@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- NPC do Canary (tools/importar_npcs_canary.py) -->
+<npc name="Gnomally" script="canary/gnomally.lua" walkinterval="2000" floorchange="0">
+	<health now="100" max="100" />
+	<look type="507" head="52" body="90" legs="90" feet="90" addons="0" />
+</npc>

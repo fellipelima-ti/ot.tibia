@@ -242,6 +242,7 @@ do
 end
 
 do
+	CANARY_MONSTRO_SPAWN = CANARY_MONSTRO_SPAWN or {}
 	local function MonsterTypeNewIndex(self, key, value)
 		if key == "onThink" then
 			self:eventType(MONSTERS_EVENT_THINK)
@@ -262,6 +263,13 @@ do
 		elseif key == "onSay" then
 			self:eventType(MONSTERS_EVENT_SAY)
 			self:onSay(value)
+			return
+		elseif key == "onSpawn" then
+			-- Canary: chamado quando o monstro nasce (data/scripts/canary_monstros.lua liga ao evento de spawn)
+			CANARY_MONSTRO_SPAWN[self:name():lower()] = value
+			return
+		elseif key == "onPlayerAttack" then
+			-- Canary: o TFS 1.5 nao tem este evento; fica sem efeito
 			return
 		end
 		rawset(self, key, value)

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- NPC do Canary (tools/importar_npcs_canary.py) -->
+<npc name="Guard Bazaya" script="canary/guard_bazaya.lua" walkinterval="2000" floorchange="0">
+	<health now="100" max="100" />
+	<look type="1200" head="76" body="0" legs="3" feet="105" addons="2" />
+</npc>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- NPC do Canary (tools/importar_npcs_canary.py) -->
+<npc name="Satsu" script="canary/satsu.lua" walkinterval="2000" floorchange="0">
+	<health now="100" max="100" />
+	<look type="158" head="78" body="96" legs="118" feet="96" addons="0" />
+</npc>

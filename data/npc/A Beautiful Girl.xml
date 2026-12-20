@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- NPC do Canary (tools/importar_npcs_canary.py) -->
+<npc name="A Beautiful Girl" script="canary/a_beautiful_girl.lua" walkinterval="2000" floorchange="0">
+	<health now="100" max="100" />
+	<look type="140" head="77" body="81" legs="79" feet="95" addons="0" />
+</npc>

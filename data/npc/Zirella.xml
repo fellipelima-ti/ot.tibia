@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- NPC do Canary (tools/importar_npcs_canary.py) -->
+<npc name="Zirella" script="canary/zirella.lua" walkinterval="2000" floorchange="0">
+	<health now="100" max="100" />
+	<look type="157" head="57" body="111" legs="67" feet="95" addons="2" />
+</npc>

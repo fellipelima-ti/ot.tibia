@@ -97,7 +97,15 @@ bool Monsters::reload()
 ConditionDamage* Monsters::getDamageCondition(ConditionType_t conditionType,
         int32_t maxDamage, int32_t minDamage, int32_t startDamage, uint32_t tickInterval)
 {
-	ConditionDamage* condition = static_cast<ConditionDamage*>(Condition::createCondition(CONDITIONID_COMBAT, conditionType, 0, 0));
+	Condition* base = Condition::createCondition(CONDITIONID_COMBAT, conditionType, 0, 0);
+	// so condicoes de dano (veneno, fogo, energia...) sao ConditionDamage; outro tipo vindo de um monstro do Canary
+	// fazia o static_cast escrever fora do objeto
+	ConditionDamage* condition = dynamic_cast<ConditionDamage*>(base);
+	if (!condition) {
+		std::cout << "[Warning - Monsters::getDamageCondition] condicao " << conditionType << " nao e de dano; ignorada" << std::endl;
+		delete base;
+		return nullptr;
+	}
 	condition->setParam(CONDITION_PARAM_TICKINTERVAL, tickInterval);
 	condition->setParam(CONDITION_PARAM_MINVALUE, minDamage);
 	condition->setParam(CONDITION_PARAM_MAXVALUE, maxDamage);
@@ -308,7 +316,7 @@ bool Monsters::deserializeSpell(const pugi::xml_node& node, spellBlock_t& sb, co
 
 			if (conditionType != CONDITION_NONE) {
 				Condition* condition = getDamageCondition(conditionType, maxDamage, minDamage, 0, tickInterval);
-				combat->addCondition(condition);
+				if (condition) { combat->addCondition(condition); }
 			}
 
 			sb.range = 1;
@@ -496,7 +504,7 @@ bool Monsters::deserializeSpell(const pugi::xml_node& node, spellBlock_t& sb, co
 			}
 
 			Condition* condition = getDamageCondition(conditionType, maxDamage, minDamage, startDamage, tickInterval);
-			combat->addCondition(condition);
+			if (condition) { combat->addCondition(condition); }
 		} else if (tmpName == "strength") {
 			//
 		} else if (tmpName == "effect") {
@@ -634,7 +642,7 @@ bool Monsters::deserializeSpell(MonsterSpell* spell, spellBlock_t& sb, const std
 			int32_t startDamage = std::abs(spell->conditionStartDamage);
 
 			Condition* condition = getDamageCondition(conditionType, conMaxDamage, conMinDamage, startDamage, tickInterval);
-			combat->addCondition(condition);
+			if (condition) { combat->addCondition(condition); }
 		}
 
 		std::string tmpName = asLowerCaseString(spell->name);
@@ -678,7 +686,7 @@ bool Monsters::deserializeSpell(MonsterSpell* spell, spellBlock_t& sb, const std
 				minSpeedChange = spell->minSpeedChange;
 			} else {
 				std::cout << "[Error - Monsters::deserializeSpell] - " << description << " - missing speedchange/minspeedchange value" << std::endl;
-				delete spell;
+				// a magia pertence ao Lua (MonsterSpell userdata): nao apagar aqui, senao ela e apagada duas vezes
 				return false;
 			}
 

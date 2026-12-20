@@ -50,7 +50,19 @@ Cada etapa é testada no servidor e no cliente antes de seguir.
      (no mapa inteiro só 1 item ficou de fora).
    - As constantes de itens do motor (moedas, campos, depot, corpos, anéis mágicos...) passaram para os ids do Tibia atual.
    - Os monstros e NPCs dos spawns só aparecem depois da etapa 4.
-4. **Monstros e NPCs**: monstros, bosses e NPCs do Canary convertidos para o formato do TFS 1.5.
+4. **Monstros e NPCs**: 1.656 monstros e bosses e 1.028 NPCs do Canary, com os diálogos e as lojas. ✅
+   - Monstros: os scripts do Canary (`data/scripts/monsters`) rodam direto no TFS 1.5, que usa o mesmo formato.
+     `data/scripts/lib/register_monster_type.lua` aceita o que o Canary escreve diferente (loot pelo nome, `speedChange`)
+     e `mType.onSpawn` funciona pelo evento de spawn do TFS (`data/scripts/canary_monstros.lua`).
+   - Magias próprias dos monstros em `data/scripts/spells/monster` e as áreas de magia do Canary em `data/scripts/lib/areas_canary.lua`.
+   - NPCs: `tools/importar_npcs_canary.py <pasta do canary>` grava um .xml por NPC e roda o script do Canary pela camada
+     `data/npc/lib/canary_compat.lua` (lojas na janela de troca, interação com vários jogadores).
+   - `Storage.*` do Canary em `data/lib/canary/storages.lua` (mesmos números do Canary, para as quests das próximas etapas).
+   - Três bugs do motor original que os scripts do Canary expunham (corrompiam a memória e derrubavam o servidor):
+     registro de actions/movements mexia num objeto já apagado; magia de monstro que falhava era apagada duas vezes;
+     condição que não é de dano era tratada como de dano.
+   - Ficam para as próximas etapas: sistemas que alguns monstros usam (Soul War, zonas, Hazard/feras primais,
+     condições "fear" e "root" do Tibia atual) e os eventos de morte de quests (tasks, Spike, Warzones...).
 5. **Magias e vocações**: magias do Tibia atual adaptadas ao 8.60.
 6. **Quests**: quests do Canary portadas, com o quest log.
 7. **Sistemas do Tibia atual**: Prey, Bestiário, Bosstiary, Imbuements, Forja, Daily Reward, Market.

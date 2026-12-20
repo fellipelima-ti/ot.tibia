@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- NPC do Canary (tools/importar_npcs_canary.py) -->
+<npc name="The First Dragon" script="canary/the_first_dragon.lua" walkinterval="2000" floorchange="0">
+	<health now="100" max="100" />
+	<look type="947" head="113" body="117" legs="119" feet="80" addons="3" />
+</npc>

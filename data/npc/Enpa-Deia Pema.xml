@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- NPC do Canary (tools/importar_npcs_canary.py) -->
+<npc name="Enpa-Deia Pema" script="canary/enpa-deia_pema.lua" walkinterval="2000" floorchange="0">
+	<health now="100" max="100" />
+	<look type="1817" head="40" body="9" legs="63" feet="63" addons="1" />
+</npc>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- NPC do Canary (tools/importar_npcs_canary.py) -->
+<npc name="Archery Rook" script="canary/archery_rook.lua" walkinterval="2000" floorchange="0">
+	<health now="100" max="100" />
+	<look type="683" head="97" body="0" legs="96" feet="114" addons="3" />
+</npc>
