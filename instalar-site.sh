@@ -92,6 +92,12 @@ PYTEXTOS
 echo ">> [4/6] Monstros e magias (paginas do site) e imagens dos itens e monstros (graficos do Tibia 15.25)..."
 mkdir -p "$SITE/folgaot-dados"
 (cd "$DIR" && lua5.1 tools/extrair_site.lua "$SITE/folgaot-dados/site.json")
+# pagina Magias: icones e previas animadas gerados por tools/gerar_magias.py (site/magias, no repositorio)
+if [ -d "$DIR/site/magias" ]; then
+	rm -rf "$SITE/folgaot-magias"
+	cp -r "$DIR/site/magias" "$SITE/folgaot-magias"
+	chown -R www-data:www-data "$SITE/folgaot-magias" 2> /dev/null || true
+fi
 MARCA="$SITE/images/items/.commit"
 # as imagens sao refeitas quando mudam os graficos ou a lista de monstros
 ASSINATURA="$ASSETS_COMMIT $(md5sum "$SITE/folgaot-dados/site.json" | cut -c1-12)"

@@ -157,6 +157,9 @@ Cada etapa é testada no servidor e no cliente antes de seguir.
      **Magias e runas** (filtro por vocação e tipo): os dados saem dos scripts do Canary (`tools/extrair_site.lua`, roda os
      scripts com o lua5.1 e guarda o que cada um registra) e as imagens dos monstros dos gráficos do Tibia 15.25, com as
      cores de cada roupa (`tools/gerar_imagens_site.py`). O `instalar-site.sh` gera tudo.
+   - **Magias** com o ícone de cada magia e uma prévia animada (o personagem lança a magia num monstro, com o efeito, o
+     projétil e a área reais): `python3 tools/gerar_magias.py <data/things/1525 do cliente> <data/images/game/spells/spell-icons-32x32.png> <modules/gamelib/spells.lua>`
+     (os dois últimos do OTClient) grava `site/magias`, que vai no repositório e o `instalar-site.sh` copia para o site.
 10. **VPS** ✅: instalação e atualização automática numa VPS Ubuntu 22.04/24.04 (8 GB de RAM; o servidor usa uns 4 GB).
     Na VPS, como root:
     ```bash
