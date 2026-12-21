@@ -136,9 +136,9 @@ experienceStages = {
 -- Rates
 -- NOTE: rateExp is not used if you have enabled stages above
 rateExp = 5
-rateSkill = 3
+rateSkill = 6
 rateLoot = 2
-rateMagic = 3
+rateMagic = 6
 rateSpawn = 1
 
 -- Monster Despawn Config

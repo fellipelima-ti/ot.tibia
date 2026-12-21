@@ -99,8 +99,17 @@ def padrao_antigo(t):
 	return ("multiplier = 7 }" in t and "minlevel = 101, multiplier = 3 }" in t) or \
 		("maxlevel = 50, multiplier = 50 }" in t and "minlevel = 301, multiplier = 8 }" in t)
 if atual and novo and atual.group(0) != novo.group(0) and padrao_antigo(atual.group(0)):
-	open(cfg, "w").write(s[:atual.start()] + novo.group(0) + s[atual.end():])
+	s = s[:atual.start()] + novo.group(0) + s[atual.end():]
+	open(cfg, "w").write(s)
 	print("   estagios de experiencia do FolgaOt aplicados no config.lua")
+# skills e magic level: se ainda estao no padrao antigo do FolgaOt (3x), passam para os do config.lua.dist
+for chave in ("rateSkill", "rateMagic"):
+	m_atual = re.search(r"^%s = (\d+)$" % chave, s, re.M)
+	m_novo = re.search(r"^%s = (\d+)$" % chave, d, re.M)
+	if m_atual and m_novo and m_atual.group(1) == "3" and m_novo.group(1) != "3":
+		s = s[:m_atual.start()] + m_novo.group(0) + s[m_atual.end():]
+		open(cfg, "w").write(s)
+		print("   %s = %s no config.lua" % (chave, m_novo.group(1)))
 PYESTAGIOS
 fi
 chmod 640 "$DIR/config.lua"

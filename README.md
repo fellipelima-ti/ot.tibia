@@ -204,8 +204,8 @@ Cada etapa é testada no servidor e no cliente antes de seguir.
   os módulos do OTClient que o FolgaOt muda (`cliente/modules`: Cyclopedia no 8.60, FPS e ping no canto) e tira o bot do
   OTClient (`game_bot`): o único bot é o Assistente.
 - ✅ **Ritmo das hunts**: experiência por estágios (levels 1-50: 100x, 51-100: 70x, 101-200: 40x, 201-300: 24x,
-  301+: 16x; `experienceStages` no config.lua), skills 3x, magic level 3x, loot 2x, respawn normal. Na VPS o `install.sh`
-  troca os estágios de fábrica do TFS e os antigos do FolgaOt pelos atuais (se você já mudou os seus, ele não mexe).
+  301+: 16x; `experienceStages` no config.lua), skills 6x, magic level 6x, loot 2x, respawn normal. Na VPS o `install.sh`
+  troca os estágios de fábrica do TFS e os antigos do FolgaOt pelos atuais, e skills e magic level de 3x para 6x (se você já mudou os seus, ele não mexe).
 - ✅ **Aviso a cada level** (`data/scripts/sistemas/aviso_level.lua`): parabéns, as magias e runas novas da vocação
   (`data/lib/folgaot/magias_level.lua`, gerada por `python3 tools/gerar_magias_level.py` a partir da página de Magias),
   as tasks liberadas e lembretes (vocação no 8, promoção no 20, dicas). Sem novidade, diz qual é a próxima magia.
