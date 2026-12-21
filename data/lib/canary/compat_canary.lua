@@ -575,6 +575,83 @@ if not addPlayerEvent then
 	end
 end
 
+-- Outros metodos do Canary usados por scripts (varredura dos scripts que chamam metodos inexistentes).
+-- Os que existem com outro nome viram apelido; os de sistemas que o FolgaOt nao tem (forja fiendish, hazard,
+-- loyalty, wheel, tela do cliente novo) devolvem o valor "sem nada" para o script seguir.
+local function definirSe(classe, nome, f)
+	if classe and rawget(classe, nome) == nil and not (getmetatable(classe) and false) then
+		local ok, atual = pcall(function() return classe[nome] end)
+		if not ok or atual == nil then
+			classe[nome] = f
+		end
+	end
+end
+local function sempre(valor) return function() return valor end end
+
+if ItemType then
+	definirSe(ItemType, "getStackSize", function(self) return self:isStackable() and 100 or 1 end)
+	definirSe(ItemType, "isQuiver", function(self) return self.getWeaponType and self:getWeaponType() == WEAPON_QUIVER or false end)
+	definirSe(ItemType, "getImbuementSlot", sempre(0))
+end
+if Position then
+	definirSe(Position, "toString", function(self) return string.format("(%d, %d, %d)", self.x, self.y, self.z) end)
+end
+if Container then
+	definirSe(Container, "getMaxCapacity", function(self) return self:getCapacity() end)
+end
+if Creature then
+	definirSe(Creature, "getID", function(self) return self:getId() end)
+	definirSe(Creature, "isDead", function(self) return self:getHealth() <= 0 end)
+	definirSe(Creature, "sendCreatureAppear", sempre(true))
+	-- velocidade fixa (boss Goshnar's Greed): muda a velocidade ate o valor pedido
+	definirSe(Creature, "setSpeed", function(self, valor)
+		return self:changeSpeed((valor or 0) - self:getSpeed())
+	end)
+	TRAVA_DIRECAO_CANARY = TRAVA_DIRECAO_CANARY or {}
+	definirSe(Creature, "setDirectionLocked", function(self, v) TRAVA_DIRECAO_CANARY[self:getId()] = v or nil return true end)
+	definirSe(Creature, "isDirectionLocked", function(self) return TRAVA_DIRECAO_CANARY[self:getId()] == true end)
+end
+if MonsterType then
+	definirSe(MonsterType, "getTypeName", function(self) return self:getName() end)
+	definirSe(MonsterType, "bossRace", sempre(""))
+	definirSe(MonsterType, "isForgeCreature", sempre(false))
+	definirSe(MonsterType, "BestiaryStars", sempre(0))
+	definirSe(MonsterType, "Bestiaryrace", sempre(0))
+	definirSe(MonsterType, "BestiarytoKill", sempre(0))
+end
+if Monster then
+	definirSe(Monster, "getMonsterForgeClassification", sempre(FORGE_NORMAL_MONSTER or 0))
+	definirSe(Monster, "isForgeable", sempre(false))
+	definirSe(Monster, "getTimeToChangeFiendish", sempre(0))
+	definirSe(Monster, "clearFiendishStatus", sempre(true))
+	definirSe(Monster, "immune", sempre(false))
+	for _, nome in ipairs({"addReflectElement", "hazard", "hazardCrit", "hazardDodge", "hazardDamageBoost",
+		"hazardDefenseBoost", "criticalChance", "criticalDamage", "addAttackSpell"}) do
+		definirSe(Monster, nome, sempre(true))
+	end
+end
+if Item then
+	definirSe(Item, "setOwner", sempre(true))
+	definirSe(Item, "canReceiveAutoCarpet", sempre(false))
+end
+if Player then
+	-- raids contam jogadores ativos: sem o tempo parado do Canary, todo jogador online conta
+	definirSe(Player, "getIdleTime", sempre(0))
+	definirSe(Player, "getCharmChance", sempre(0))
+	definirSe(Player, "getCharmMonsterType", sempre(nil))
+	definirSe(Player, "getForgeDusts", sempre(0))
+	definirSe(Player, "addForgeDusts", sempre(true))
+	definirSe(Player, "getForgeDustLevel", sempre(100))
+	definirSe(Player, "getLoyaltyPoints", sempre(0))
+	definirSe(Player, "getLoyaltyBonus", sempre(0))
+	definirSe(Player, "getVipTime", sempre(0))
+	definirSe(Player, "getGrindingXpBoost", sempre(0))
+	for _, nome in ipairs({"setLoyaltyBonus", "setLoyaltyTitle", "setHazardSystemPoints", "updateConcoction",
+		"addAnimusMastery", "openForge"}) do
+		definirSe(Player, nome, sempre(true))
+	end
+end
+
 LIGHT_STATE_DAY = LIGHT_STATE_DAY or 0
 LIGHT_STATE_NIGHT = LIGHT_STATE_NIGHT or 1
 LIGHT_STATE_SUNSET = LIGHT_STATE_SUNSET or 2
