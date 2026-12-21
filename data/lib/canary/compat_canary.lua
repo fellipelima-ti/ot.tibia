@@ -513,6 +513,68 @@ if Creature and not Creature.getForgeStack then
 	function Creature.getForgeStack() return 0 end
 end
 
+-- sons do Tibia atual (portas, comida...): o cliente 8.60 nao tem; viram nada em vez de erro no meio do script
+if Position and not Position.sendSingleSoundEffect then
+	function Position.sendSingleSoundEffect() return true end
+	function Position.sendDoubleSoundEffect() return true end
+end
+if Creature and not Creature.sendSingleSoundEffect then
+	function Creature.sendSingleSoundEffect() return true end
+	function Creature.sendDoubleSoundEffect() return true end
+end
+
+-- Monk (Tibia atual): tipo de magia e virtudes, com os numeros do Canary
+MonkSpell_None, MonkSpell_Builder, MonkSpell_Spender = MonkSpell_None or 0, MonkSpell_Builder or 1, MonkSpell_Spender or 2
+Virtue_None, Virtue_Harmony, Virtue_Justice, Virtue_Sustain = Virtue_None or 0, Virtue_Harmony or 1, Virtue_Justice or 2, Virtue_Sustain or 3
+
+-- Jogador: funcoes do Canary ligadas a telas/recursos do cliente novo (sem efeito no 8.60) ou a sistemas
+-- que o FolgaOt faz de outro jeito. Sem elas o login.lua, a comida e a morte paravam no meio.
+if Player then
+	local nada = {"updateFood", "takeScreenshot", "setBaseXpGain", "setStaminaXpBoost", "setGrindingXpBoost",
+		"setRemoveBossTime", "sendUpdateContainer"}
+	for _, nome in ipairs(nada) do
+		if not Player[nome] then
+			Player[nome] = function() return true end
+		end
+	end
+	if not Player.getRewardList then
+		function Player.getRewardList() return {} end
+	end
+	-- exercise weapons: 0/1 como no Canary
+	TREINANDO_CANARY = TREINANDO_CANARY or {}
+	if not Player.setTraining then
+		function Player.setTraining(self, valor) TREINANDO_CANARY[self:getId()] = valor and 1 or nil return true end
+		function Player.isTraining(self) return TREINANDO_CANARY[self:getId()] or 0 end
+	end
+end
+if Vocation and not Vocation.getBaseAttackSpeed and Vocation.getAttackSpeed then
+	Vocation.getBaseAttackSpeed = Vocation.getAttackSpeed
+end
+if Item and not Item.actor then
+	function Item.actor() return true end
+end
+if Game and not Game.getBoostedCreature then
+	-- o FolgaOt nao tem criatura/boss boosted do Canary: o login.lua so mostra a mensagem quando houver
+	function Game.getBoostedCreature() return "" end
+	function Game.getBoostedBoss() return "" end
+end
+
+-- Canary (modules/lib/modules.lua): addEvent que so roda se o jogador ainda estiver online
+if not addPlayerEvent then
+	function addPlayerEvent(callable, delay, playerId, ...)
+		local player = Player(playerId)
+		if not player then
+			return false
+		end
+		addEvent(function(callable, playerId, ...)
+			local player = Player(playerId)
+			if player then
+				pcall(callable, player, ...)
+			end
+		end, delay, callable, player.uid, ...)
+	end
+end
+
 LIGHT_STATE_DAY = LIGHT_STATE_DAY or 0
 LIGHT_STATE_NIGHT = LIGHT_STATE_NIGHT or 1
 LIGHT_STATE_SUNSET = LIGHT_STATE_SUNSET or 2
