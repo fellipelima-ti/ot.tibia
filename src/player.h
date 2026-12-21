@@ -24,6 +24,7 @@
 #include "container.h"
 #include "cylinder.h"
 #include "outfit.h"
+#include "mounts.h"
 #include "enums.h"
 #include "vocation.h"
 #include "protocolgame.h"
@@ -640,6 +641,18 @@ class Player final : public Creature, public Cylinder
 		bool removeOutfitAddon(uint16_t lookType, uint8_t addons);
 		bool getOutfitAddons(const Outfit& outfit, uint8_t& addons) const;
 
+		// OT Tibia: montarias (so aparecem no cliente do OT Tibia)
+		uint8_t getCurrentMount() const;
+		void setCurrentMount(uint8_t mountId);
+		bool isMounted() const {
+			return defaultOutfit.lookMount != 0;
+		}
+		bool toggleMount(bool mount);
+		bool tameMount(uint8_t mountId);
+		bool untameMount(uint8_t mountId);
+		bool hasMount(const Mount* mount) const;
+		void dismount();
+
 		size_t getMaxVIPEntries() const;
 		size_t getMaxDepotItems() const;
 
@@ -1105,6 +1118,7 @@ class Player final : public Creature, public Cylinder
 		int64_t skullTicks = 0;
 		int64_t lastWalkthroughAttempt = 0;
 		int64_t lastPing;
+		int64_t lastToggleMount = 0;
 		int64_t lastPong;
 		int64_t nextAction = 0;
 

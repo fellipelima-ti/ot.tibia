@@ -136,6 +136,10 @@ Cada etapa é testada no servidor e no cliente antes de seguir.
      - **Imbuement**: abre ao usar um imbuing shrine; pôr e tirar imbuements com os materiais e o custo de cada nível.
      - **Mercado**: buscar e comprar ofertas, vender o que está na mochila, retirar as suas ofertas.
      - **Recompensa diária**: os 7 dias da sequência; abre sozinha ao entrar quando a recompensa está esperando.
-   - Falta: as montarias.
+   - ✅ **Montarias**: o sistema de montaria do TFS foi religado (o 8.60 não tinha) com as 236 montarias do Tibia atual
+     (data/XML/mounts.xml do Canary). Só o cliente do OT Tibia recebe e desenha montarias (lista na janela de roupa,
+     Ctrl+R ou !montar); um cliente 8.60 comum continua igual. Não se monta em protection zone e quem entra montado
+     desce. As montarias vêm das quests do Canary (player:addMount) e do comando da equipe /montaria; !montarias lista
+     as suas.
 9. **Site**: contas, personagens, rankings.
 10. **VPS**: instalação e atualização automática.

@@ -2540,6 +2540,12 @@ void LuaScriptInterface::registerFunctions()
 	registerMethod("Player", "getParty", LuaScriptInterface::luaPlayerGetParty);
 
 	registerMethod("Player", "addOutfit", LuaScriptInterface::luaPlayerAddOutfit);
+	registerMethod("Player", "addMount", LuaScriptInterface::luaPlayerAddMount);
+	registerMethod("Player", "removeMount", LuaScriptInterface::luaPlayerRemoveMount);
+	registerMethod("Player", "hasMount", LuaScriptInterface::luaPlayerHasMount);
+	registerMethod("Player", "isMounted", LuaScriptInterface::luaPlayerIsMounted);
+	registerMethod("Player", "toggleMount", LuaScriptInterface::luaPlayerToggleMount);
+	registerMethod("Game", "getMounts", LuaScriptInterface::luaGameGetMounts);
 	registerMethod("Player", "addOutfitAddon", LuaScriptInterface::luaPlayerAddOutfitAddon);
 	registerMethod("Player", "removeOutfit", LuaScriptInterface::luaPlayerRemoveOutfit);
 	registerMethod("Player", "removeOutfitAddon", LuaScriptInterface::luaPlayerRemoveOutfitAddon);
@@ -9365,6 +9371,97 @@ int LuaScriptInterface::luaPlayerGetParty(lua_State* L)
 		setMetatable(L, -1, "Party");
 	} else {
 		lua_pushnil(L);
+	}
+	return 1;
+}
+
+// ===================== OT Tibia: montarias =====================
+static Mount* getMountParam(lua_State* L, int arg)
+{
+	if (LuaScriptInterface::isNumber(L, arg)) {
+		return g_game.mounts.getMountByID(LuaScriptInterface::getNumber<uint8_t>(L, arg));
+	}
+	return g_game.mounts.getMountByName(LuaScriptInterface::getString(L, arg));
+}
+
+int LuaScriptInterface::luaPlayerAddMount(lua_State* L)
+{
+	// player:addMount(mountId or mountName)
+	Player* player = getUserdata<Player>(L, 1);
+	Mount* mount = player ? getMountParam(L, 2) : nullptr;
+	if (!player || !mount) {
+		lua_pushnil(L);
+		return 1;
+	}
+	pushBoolean(L, player->tameMount(mount->id));
+	return 1;
+}
+
+int LuaScriptInterface::luaPlayerRemoveMount(lua_State* L)
+{
+	// player:removeMount(mountId or mountName)
+	Player* player = getUserdata<Player>(L, 1);
+	Mount* mount = player ? getMountParam(L, 2) : nullptr;
+	if (!player || !mount) {
+		lua_pushnil(L);
+		return 1;
+	}
+	pushBoolean(L, player->untameMount(mount->id));
+	return 1;
+}
+
+int LuaScriptInterface::luaPlayerHasMount(lua_State* L)
+{
+	// player:hasMount(mountId or mountName)
+	Player* player = getUserdata<Player>(L, 1);
+	Mount* mount = player ? getMountParam(L, 2) : nullptr;
+	if (!player || !mount) {
+		lua_pushnil(L);
+		return 1;
+	}
+	pushBoolean(L, player->hasMount(mount));
+	return 1;
+}
+
+int LuaScriptInterface::luaPlayerIsMounted(lua_State* L)
+{
+	// player:isMounted()
+	Player* player = getUserdata<Player>(L, 1);
+	if (!player) {
+		lua_pushnil(L);
+		return 1;
+	}
+	pushBoolean(L, player->isMounted());
+	return 1;
+}
+
+int LuaScriptInterface::luaPlayerToggleMount(lua_State* L)
+{
+	// player:toggleMount(mount)
+	Player* player = getUserdata<Player>(L, 1);
+	if (!player) {
+		lua_pushnil(L);
+		return 1;
+	}
+	pushBoolean(L, player->toggleMount(getBoolean(L, 2)));
+	return 1;
+}
+
+int LuaScriptInterface::luaGameGetMounts(lua_State* L)
+{
+	// Game.getMounts() -> { {id, clientId, name, speed, premium}, ... }
+	const auto& mounts = g_game.mounts.getMounts();
+	lua_createtable(L, mounts.size(), 0);
+	int index = 0;
+	for (const Mount& mount : mounts) {
+		lua_createtable(L, 0, 5);
+		setField(L, "id", mount.id);
+		setField(L, "clientId", mount.clientId);
+		setField(L, "name", mount.name);
+		setField(L, "speed", mount.speed);
+		pushBoolean(L, mount.premium);
+		lua_setfield(L, -2, "premium");
+		lua_rawseti(L, -2, ++index);
 	}
 	return 1;
 }

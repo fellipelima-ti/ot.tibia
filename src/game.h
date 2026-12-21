@@ -32,6 +32,7 @@
 #include "npc.h"
 #include "wildcardtree.h"
 #include "quests.h"
+#include "mounts.h"
 
 class ServiceManager;
 class Creature;
@@ -397,6 +398,7 @@ class Game
 		void playerShowQuestLine(uint32_t playerId, uint16_t questId);
 		void playerSay(uint32_t playerId, uint16_t channelId, SpeakClasses type, const std::string& receiver, const std::string& text);
 		void playerChangeOutfit(uint32_t playerId, Outfit_t outfit);
+		void playerToggleMount(uint32_t playerId, bool mount);
 		void playerInviteToParty(uint32_t playerId, uint32_t invitedId);
 		void playerJoinParty(uint32_t playerId, uint32_t leaderId);
 		void playerRevokePartyInvitation(uint32_t playerId, uint32_t invitedId);
@@ -499,6 +501,7 @@ class Game
 		Map map;
 		Raids raids;
 		Quests quests;
+		Mounts mounts;
 
 		std::forward_list<Item*> toDecayItems;
 

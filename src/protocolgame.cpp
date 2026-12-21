@@ -538,6 +538,7 @@ void ProtocolGame::parsePacket(NetworkMessage& msg)
 		case 0xCA: parseUpdateContainer(msg); break;
 		case 0xD2: addGameTask(&Game::playerRequestOutfit, player->getID()); break;
 		case 0xD3: parseSetOutfit(msg); break;
+		case 0xD4: parseToggleMount(msg); break;
 		case 0xDC: parseAddVip(msg); break;
 		case 0xDD: parseRemoveVip(msg); break;
 		case 0xE6: parseBugReport(msg); break;
@@ -812,7 +813,19 @@ void ProtocolGame::parseSetOutfit(NetworkMessage& msg)
 	newOutfit.lookLegs = msg.getByte();
 	newOutfit.lookFeet = msg.getByte();
 	newOutfit.lookAddons = msg.getByte();
+	if (graficosAtuais) {
+		newOutfit.lookMount = msg.get<uint16_t>();
+	}
 	addGameTask(&Game::playerChangeOutfit, player->getID(), newOutfit);
+}
+
+// OT Tibia: montar/desmontar (so o cliente do OT Tibia manda; o 8.60 original nao tem montarias)
+void ProtocolGame::parseToggleMount(NetworkMessage& msg)
+{
+	bool mount = msg.getByte() != 0;
+	if (graficosAtuais) {
+		addGameTask(&Game::playerToggleMount, player->getID(), mount);
+	}
 }
 
 void ProtocolGame::parseUseItem(NetworkMessage& msg)
@@ -2093,10 +2106,10 @@ void ProtocolGame::sendOutfitWindow()
 		currentOutfit = newOutfit;
 	}
 
-	/*Mount* currentMount = g_game.mounts.getMountByID(player->getCurrentMount());
+	Mount* currentMount = g_game.mounts.getMountByID(player->getCurrentMount());
 	if (currentMount) {
 		currentOutfit.lookMount = currentMount->clientId;
-	}*/
+	}
 
 	AddOutfit(msg, currentOutfit);
 
@@ -2124,6 +2137,24 @@ void ProtocolGame::sendOutfitWindow()
 		msg.add<uint16_t>(outfit.lookType);
 		msg.addString(outfit.name);
 		msg.addByte(outfit.addons);
+	}
+
+	// OT Tibia: montarias que o jogador tem (so para o cliente do OT Tibia)
+	if (graficosAtuais) {
+		std::vector<const Mount*> lista;
+		for (const Mount& mount : g_game.mounts.getMounts()) {
+			if (player->hasMount(&mount)) {
+				lista.push_back(&mount);
+				if (lista.size() == 255) {
+					break;
+				}
+			}
+		}
+		msg.addByte(lista.size());
+		for (const Mount* mount : lista) {
+			msg.add<uint16_t>(mount->clientId);
+			msg.addString(mount->name);
+		}
 	}
 
 	writeToOutputBuffer(msg);
@@ -2264,6 +2295,10 @@ void ProtocolGame::AddOutfit(NetworkMessage& msg, const Outfit_t& outfit)
 		msg.addByte(outfit.lookAddons);
 	} else {
 		msg.addItemId(outfit.lookTypeEx);
+	}
+
+	if (graficosAtuais) {
+		msg.add<uint16_t>(outfit.lookMount);
 	}
 }
 

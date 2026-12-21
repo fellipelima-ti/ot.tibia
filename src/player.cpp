@@ -642,6 +642,8 @@ void Player::addStorageValue(const uint32_t key, const int32_t value, const bool
 				value & 0xFF
 			);
 			return;
+		} else if (IS_IN_KEYRANGE(key, MOUNTS_RANGE)) {
+			// OT Tibia: montarias que o jogador tem e a montaria escolhida (guardadas como storage normal)
 		} else {
 			std::cout << "Warning: unknown reserved key: " << key << " player: " << getName() << std::endl;
 			return;
@@ -1239,6 +1241,12 @@ void Player::onCreatureMove(Creature* creature, const Tile* newTile, const Posit
 
 	if (creature != this) {
 		return;
+	}
+
+	// OT Tibia: quem entra em protection zone montado desce da montaria (como no Tibia; a equipe pode ficar montada)
+	if (isMounted() && !group->access && newTile && newTile->hasFlag(TILESTATE_PROTECTIONZONE)) {
+		dismount();
+		g_game.internalCreatureChangeOutfit(this, defaultOutfit);
 	}
 
 	if (tradeState != TRADE_TRANSFER) {
@@ -4050,6 +4058,144 @@ GuildEmblems_t Player::getGuildEmblem(const Player* player) const
 	}
 
 	return GUILDEMBLEM_NEUTRAL;
+}
+
+// ===================== OT Tibia: montarias =====================
+uint8_t Player::getCurrentMount() const
+{
+	int32_t value;
+	if (getStorageValue(PSTRG_MOUNTS_CURRENTMOUNT, value)) {
+		return static_cast<uint8_t>(value);
+	}
+	return 0;
+}
+
+void Player::setCurrentMount(uint8_t mountId)
+{
+	addStorageValue(PSTRG_MOUNTS_CURRENTMOUNT, mountId);
+}
+
+bool Player::toggleMount(bool mount)
+{
+	if ((OTSYS_TIME() - lastToggleMount) < 2000) {
+		sendCancelMessage(RETURNVALUE_YOUAREEXHAUSTED);
+		return false;
+	}
+
+	if (mount) {
+		if (isMounted()) {
+			return false;
+		}
+
+		if (hasCondition(CONDITION_OUTFIT) || defaultOutfit.lookType == 0) {
+			sendCancelMessage(RETURNVALUE_NOTPOSSIBLE);
+			return false;
+		}
+
+		const Tile* tile = getTile();
+		if (!group->access && tile && tile->hasFlag(TILESTATE_PROTECTIONZONE)) {
+			sendCancelMessage(RETURNVALUE_ACTIONNOTPERMITTEDINPROTECTIONZONE);
+			return false;
+		}
+
+		Mount* currentMount = g_game.mounts.getMountByID(getCurrentMount());
+		if (!currentMount || !hasMount(currentMount)) {
+			setCurrentMount(0);
+			sendTextMessage(MESSAGE_STATUS_SMALL, "Escolha uma montaria na janela de roupa (Set Outfit).");
+			sendOutfitWindow();
+			return false;
+		}
+
+		defaultOutfit.lookMount = currentMount->clientId;
+		if (currentMount->speed != 0) {
+			g_game.changeSpeed(this, currentMount->speed);
+		}
+	} else {
+		if (!isMounted()) {
+			return false;
+		}
+		dismount();
+	}
+
+	g_game.internalCreatureChangeOutfit(this, defaultOutfit);
+	lastToggleMount = OTSYS_TIME();
+	return true;
+}
+
+bool Player::tameMount(uint8_t mountId)
+{
+	if (mountId == 0 || !g_game.mounts.getMountByID(mountId)) {
+		return false;
+	}
+
+	const uint8_t tmpMountId = mountId - 1;
+	const uint32_t key = PSTRG_MOUNTS_RANGE_START + (tmpMountId / 31);
+
+	int32_t value;
+	if (getStorageValue(key, value)) {
+		value |= (1 << (tmpMountId % 31));
+	} else {
+		value = (1 << (tmpMountId % 31));
+	}
+
+	addStorageValue(key, value);
+	return true;
+}
+
+bool Player::untameMount(uint8_t mountId)
+{
+	if (mountId == 0 || !g_game.mounts.getMountByID(mountId)) {
+		return false;
+	}
+
+	const uint8_t tmpMountId = mountId - 1;
+	const uint32_t key = PSTRG_MOUNTS_RANGE_START + (tmpMountId / 31);
+
+	int32_t value;
+	if (!getStorageValue(key, value)) {
+		return true;
+	}
+
+	value &= ~(1 << (tmpMountId % 31));
+	addStorageValue(key, value);
+
+	if (getCurrentMount() == mountId) {
+		if (isMounted()) {
+			dismount();
+			g_game.internalCreatureChangeOutfit(this, defaultOutfit);
+		}
+		setCurrentMount(0);
+	}
+	return true;
+}
+
+bool Player::hasMount(const Mount* mount) const
+{
+	if (!mount) {
+		return false;
+	}
+	if (isAccessPlayer()) {
+		return true;
+	}
+	if (mount->premium && !isPremium()) {
+		return false;
+	}
+
+	const uint8_t tmpMountId = mount->id - 1;
+	int32_t value;
+	if (!getStorageValue(PSTRG_MOUNTS_RANGE_START + (tmpMountId / 31), value)) {
+		return false;
+	}
+	return ((1 << (tmpMountId % 31)) & value) != 0;
+}
+
+void Player::dismount()
+{
+	Mount* mount = g_game.mounts.getMountByID(getCurrentMount());
+	if (mount && mount->speed != 0) {
+		g_game.changeSpeed(this, -mount->speed);
+	}
+	defaultOutfit.lookMount = 0;
 }
 
 /*
