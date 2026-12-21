@@ -65,9 +65,9 @@ end
 local function rodapePrey(d)
   local prey = aba == 'prey'
   janela.ouro:setVisible(prey)
-  -- o Prey do FolgaOt nao usa coringas nem a Store: so o ouro
-  janela.cartas:setVisible(false)
-  janela.lojaBotao:setVisible(false)
+  -- coringas de prey: compradas na Store de FOC (o botao ao lado abre a Store)
+  janela.cartas:setVisible(prey)
+  janela.lojaBotao:setVisible(prey)
   janela.coringas:setVisible(not prey)
   if prey and d then
     janela.ouro.texto:setText(formatar(d.gold or 0))
@@ -171,13 +171,8 @@ local function desenhar(d)
       botaoLista(a.lista, slot, s, d, true)
       botaoEscolher(a.escolher, c, slot)
       a.trocarBonus.preco.texto:setText(curto(s.custoLista))
-      a.trocarBonus:setTooltip(string.format('Sortear outro tipo e valor de bonus: %s gold.', formatar(s.custoLista)))
-      -- sem coringas no FolgaOt: escolher qualquer criatura e renovar sozinho ficam escondidos
-      a.escolher:setVisible(false)
-      a.autoBonus:setVisible(false)
-      a.autoTravar:setVisible(false)
-      a.autoBonusPreco:setVisible(false)
-      a.autoTravarPreco:setVisible(false)
+      a.trocarBonus:setTooltip(string.format('Sortear outro tipo e valor de bonus: 1 coringa (e renova as 2 horas) ou, sem coringa, %s gold.', formatar(s.custoLista)))
+      -- coringas: escolher qualquer criatura (5) e renovar sozinho (1 ou 5)
       a.trocarBonus.botao.onClick = function() enviar('bonus', {slot = slot}) end
       a.autoBonusPreco.texto:setText('1')
       a.autoTravarPreco.texto:setText('5')
@@ -217,7 +212,7 @@ local function desenhar(d)
         end
       end
       botaoLista(p.lista, slot, s, d, false)
-      p.escolher:setVisible(false)
+      botaoEscolher(p.escolher, c, slot) -- 5 coringas: qualquer criatura
     end
   end
 end

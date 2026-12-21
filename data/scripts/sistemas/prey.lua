@@ -13,7 +13,11 @@
 	  !prey lista <espaco>        mostra a lista de monstros do espaco (sorteia se nao tiver)
 	  !prey escolher <espaco> <n> escolhe o n-esimo monstro da lista
 	  !prey trocar <espaco>       sorteia uma lista nova (custa ouro; gratis a cada 20 horas)
-	  !prey bonus <espaco>        sorteia outro tipo e valor de bonus (custa ouro)
+	  !prey bonus <espaco>        sorteia outro tipo e valor de bonus (1 coringa, que renova as 2 horas; sem coringa, custa ouro)
+	  !prey monstro <espaco> <nome>  escolhe qualquer monstro do bestiario (5 coringas)
+	  !prey auto <espaco> <nada|bonus|travar>  quando as 2 horas acabam: bonus = 1 coringa, sorteia outro bonus e renova;
+	                              travar = 5 coringas, renova com o mesmo monstro e bonus
+	Coringas de prey: compradas na Store de FOC (5 por vez), guardadas no KV do jogador (prey.coringas).
 	Guardado no KV do jogador: prey.<espaco>.*
 ]]
 
@@ -29,6 +33,25 @@ end
 
 local function espaco(player, n)
 	return player:kv():scoped("prey"):scoped(tostring(n))
+end
+
+local function coringas(player)
+	return player:kv():scoped("prey"):get("coringas") or 0
+end
+
+local function gastarCoringas(player, n)
+	local tem = coringas(player)
+	if tem < n then
+		return false
+	end
+	player:kv():scoped("prey"):set("coringas", tem - n)
+	return true
+end
+
+-- usado pela Store de FOC (data/scripts/sistemas/store_foc.lua)
+function folgaotDarCoringas(player, n)
+	player:kv():scoped("prey"):set("coringas", coringas(player) + n)
+	return true
 end
 
 local function liberado(player, n)
@@ -135,7 +158,15 @@ function relogio.onThink(interval)
 				if t > 0 and kv:get("monstro") then
 					t = math.max(0, t - 60)
 					kv:set("tempo", t)
-					if t == 0 then
+					local auto = kv:get("auto") or 0
+					if t == 0 and auto == 1 and gastarCoringas(player, 1) then
+						sortearBonus(kv)
+						kv:set("tempo", DURACAO)
+						player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Prey: renovado com 1 coringa. Novo bonus contra %s: %s +%d%%.", kv:get("monstro"), NOMES[kv:get("tipo")], kv:get("valor")))
+					elseif t == 0 and auto == 2 and gastarCoringas(player, 5) then
+						kv:set("tempo", DURACAO)
+						player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Prey: renovado com 5 coringas: %s, %s +%d%%.", kv:get("monstro"), NOMES[kv:get("tipo")], kv:get("valor")))
+					elseif t == 0 then
 						player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Prey: o bonus contra %s acabou. Escolha outro com !prey lista %d.", kv:get("monstro"), n))
 						kv:remove("monstro")
 					end
@@ -150,7 +181,7 @@ relogio:register()
 
 -- usado pela janela do cliente (janela_prey.lua)
 PREY_OT.TIPOS, PREY_OT.NOMES, PREY_OT.DURACAO, PREY_OT.TROCA_GRATIS = TIPOS, NOMES, DURACAO, TROCA_GRATIS
-PREY_OT.espaco, PREY_OT.liberado, PREY_OT.custo = espaco, liberado, custo
+PREY_OT.espaco, PREY_OT.liberado, PREY_OT.custo, PREY_OT.coringas = espaco, liberado, custo, coringas
 function PREY_OT.garantirLista(player, n)
 	local kv = espaco(player, n)
 	if not kv:get("monstro") and not kv:get("lista") then
@@ -173,12 +204,14 @@ local function resumo(player)
 	end
 	linhas[#linhas + 1] = ""
 	linhas[#linhas + 1] = string.format("Trocar a lista ou o bonus custa %d de ouro (a lista e gratis a cada 20 horas).", custo(player))
+	linhas[#linhas + 1] = string.format("Coringas de prey: %d (Store de FOC). 1 troca o bonus e renova as 2 horas: !prey bonus <espaco>. 5 escolhem qualquer monstro: !prey monstro <espaco> <nome>. Renovar sozinho: !prey auto <espaco> bonus|travar|nada.", coringas(player))
 	return table.concat(linhas, "\n")
 end
 
 local cmd = TalkAction("!prey")
 COMANDOS_OT.prey = function(player, words, param)
 	local acao, n, k = param:match("^%s*(%S*)%s*(%d*)%s*(%d*)")
+	local resto = param:match("^%s*%S+%s+%d+%s+(.-)%s*$") or ""
 	n, k = tonumber(n), tonumber(k)
 	acao = (acao or ""):lower()
 	if acao == "" then
@@ -232,12 +265,46 @@ COMANDOS_OT.prey = function(player, words, param)
 			player:sendCancelMessage("Esse espaco nao tem monstro.")
 			return false
 		end
-		if not player:removeTotalMoney(custo(player)) then
-			player:sendCancelMessage(string.format("Voce precisa de %d de ouro.", custo(player)))
+		local renovou = false
+		if gastarCoringas(player, 1) then
+			kv:set("tempo", DURACAO)
+			renovou = true
+		elseif not player:removeTotalMoney(custo(player)) then
+			player:sendCancelMessage(string.format("Voce precisa de 1 coringa de prey ou %d de ouro.", custo(player)))
 			return false
 		end
 		sortearBonus(kv)
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Prey: novo bonus contra %s: %s +%d%%.", kv:get("monstro"), NOMES[kv:get("tipo")], kv:get("valor")))
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Prey: novo bonus contra %s: %s +%d%%.%s", kv:get("monstro"), NOMES[kv:get("tipo")], kv:get("valor"),
+			renovou and string.format(" Renovado por 2 horas (1 coringa; restam %d).", coringas(player)) or ""))
+	elseif acao == "monstro" then
+		local nome
+		for _, c in ipairs(listaCandidatos()) do
+			if c:lower() == resto:lower() then nome = c end
+		end
+		if not nome then
+			player:sendCancelMessage("Monstro nao encontrado no bestiario (bosses nao valem). Use o nome em ingles: !prey monstro " .. n .. " dragon lord")
+			return false
+		end
+		if not gastarCoringas(player, 5) then
+			player:sendCancelMessage(string.format("Escolher qualquer monstro custa 5 coringas de prey e voce tem %d. Compre na Store.", coringas(player)))
+			return false
+		end
+		kv:set("monstro", nome)
+		kv:set("tempo", DURACAO)
+		sortearBonus(kv)
+		kv:remove("lista")
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Prey: %s com %s +%d%% por 2 horas (5 coringas; restam %d).", nome, NOMES[kv:get("tipo")], kv:get("valor"), coringas(player)))
+		player:getPosition():sendMagicEffect(CONST_ME_MAGIC_GREEN)
+	elseif acao == "auto" then
+		local modo = ({nada = 0, bonus = 1, travar = 2})[resto:lower()]
+		if not modo then
+			player:sendCancelMessage("Use: !prey auto " .. n .. " bonus (1 coringa) | travar (5 coringas) | nada")
+			return false
+		end
+		kv:set("auto", modo)
+		player:sendTextMessage(MESSAGE_INFO_DESCR, ({[0] = "Prey: renovar sozinho desligado.",
+			[1] = "Prey: quando as 2 horas acabarem, gasta 1 coringa, sorteia outro bonus e renova.",
+			[2] = "Prey: quando as 2 horas acabarem, gasta 5 coringas e renova com o mesmo monstro e bonus."})[modo])
 	end
 	return false
 end

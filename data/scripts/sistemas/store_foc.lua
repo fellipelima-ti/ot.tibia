@@ -7,7 +7,7 @@
 	A FOC fica na conta (accounts.coins): data/lib/canary/compat_canary.lua (FOLGACOINS).
 
 	Ofertas: servicos (XP Boost, bencaos, teleporte), pocoes, runas, outfits, utilidades e montarias.
-	VIP e LootFOC: data/scripts/sistemas/vip_lootfoc.lua. Casa: data/scripts/sistemas/kits_casa.lua e data/scripts/lib/store_casa.lua. Ainda nao: coringas de prey.
+	VIP e LootFOC: data/scripts/sistemas/vip_lootfoc.lua. Casa: data/scripts/sistemas/kits_casa.lua e data/scripts/lib/store_casa.lua.
 ]]
 
 local OPCODE = 201
@@ -335,6 +335,15 @@ local function montar()
 			player:getPosition():sendMagicEffect(CONST_ME_HOLYDAMAGE)
 			return true
 		end)
+	if folgaotDarCoringas then
+		oferta(servicos, CAT_EXTRA, "5 coringas de prey", "Prey_Wildcard", 5, 1,
+			"Coringas do Prey: 1 troca o b\244nus de um prey e renova as 2 horas; 5 escolhem qualquer monstro. Tamb\233m renovam o prey sozinho quando o tempo acaba. Use na janela do Prey ou com !prey.",
+			function(player)
+				folgaotDarCoringas(player, 5)
+				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("[Store] +5 coringas de prey (voce tem %d). Use na janela do Prey ou com !prey.", PREY_OT.coringas(player)))
+				return true
+			end)
+	end
 	oferta(servicos, CAT_EXTRA, "Teleporte para o templo", "Temple_Teleport", 3, 1,
 		"Leva voc\234 na hora para o templo da sua cidade. N\227o funciona com battle.",
 		function(player)

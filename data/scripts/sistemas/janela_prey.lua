@@ -20,7 +20,7 @@ local function estado(player)
 			liberado = liberado, ativo = ativo, monstro = monstro or "", bonus = kv:get("tipo") or "",
 			nomeBonus = PREY_OT.NOMES[kv:get("tipo") or ""] or "", valor = valor, estrelas = math.min(10, math.floor(valor / 4)),
 			resta = ativo and kv:get("tempo") or 0, opcoes = {}, looks = {},
-			gratisEm = math.max(0, (kv:get("trocaGratis") or 0) - os.time()), custoLista = PREY_OT.custo(player), auto = 0,
+			gratisEm = math.max(0, (kv:get("trocaGratis") or 0) - os.time()), custoLista = PREY_OT.custo(player), auto = kv:get("auto") or 0,
 		}
 		if ativo then
 			s.look = lookDe(MonsterType(monstro))
@@ -32,7 +32,7 @@ local function estado(player)
 		end
 		slots[n] = s
 	end
-	return {slots = slots, coringas = 0, gold = player:getMoney() + player:getBankBalance(), mao = player:getMoney(),
+	return {slots = slots, coringas = PREY_OT.coringas(player), gold = player:getMoney() + player:getBankBalance(), mao = player:getMoney(),
 		banco = player:getBankBalance(), duracao = PREY_OT.DURACAO, listaGratis = PREY_OT.TROCA_GRATIS}
 end
 
@@ -44,6 +44,11 @@ JANELAS_OT[OPCODE] = function(player, acao, d)
 		comandoJanela(player, "prey", string.format("escolher %d %d", n, tonumber(d.n)))
 	elseif acao == "bonus" and n >= 1 and n <= 3 then
 		comandoJanela(player, "prey", "bonus " .. n)
+	elseif acao == "monstro" and n >= 1 and n <= 3 and type(d.nome) == "string" then
+		comandoJanela(player, "prey", string.format("monstro %d %s", n, d.nome))
+	elseif acao == "auto" and n >= 1 and n <= 3 then
+		local modo = ({bonus = "bonus", travar = "travar", ["1"] = "bonus", ["2"] = "travar"})[tostring(d.modo)] or "nada"
+		comandoJanela(player, "prey", string.format("auto %d %s", n, modo))
 	elseif acao ~= "estado" then
 		return
 	end
