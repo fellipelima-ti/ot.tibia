@@ -86,14 +86,19 @@ if [ ! -f "$DIR/config.lua" ]; then
 	    "$DIR/config.lua.dist" > "$DIR/config.lua"
 else
 	sed -i "s/^ip = .*/ip = \"$IP\"/" "$DIR/config.lua"
-	# estagios de experiencia: se o config.lua ainda tem os de fabrica do TFS, passa para os do FolgaOt (config.lua.dist)
+	# estagios de experiencia: se o config.lua ainda tem um padrao antigo, passa para os do FolgaOt (config.lua.dist)
 	python3 - "$DIR/config.lua" "$DIR/config.lua.dist" <<'PYESTAGIOS'
 import re, sys
 cfg, dist = sys.argv[1], sys.argv[2]
 s, d = open(cfg).read(), open(dist).read()
 padrao = re.compile(r"experienceStages = \{.*?\n\}", re.S)
 atual, novo = padrao.search(s), padrao.search(d)
-if atual and novo and "multiplier = 7 }" in atual.group(0) and "minlevel = 101, multiplier = 3 }" in atual.group(0):
+# estagios que ja foram os padrao (o de fabrica do TFS e os antigos do FolgaOt): trocam pelos do config.lua.dist;
+# se o dono mudou os estagios na mao, ficam como estao
+def padrao_antigo(t):
+	return ("multiplier = 7 }" in t and "minlevel = 101, multiplier = 3 }" in t) or \
+		("maxlevel = 50, multiplier = 50 }" in t and "minlevel = 301, multiplier = 8 }" in t)
+if atual and novo and atual.group(0) != novo.group(0) and padrao_antigo(atual.group(0)):
 	open(cfg, "w").write(s[:atual.start()] + novo.group(0) + s[atual.end():])
 	print("   estagios de experiencia do FolgaOt aplicados no config.lua")
 PYESTAGIOS

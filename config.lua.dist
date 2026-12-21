@@ -125,12 +125,12 @@ serverSaveShutdown = true
 -- maxlevel is OPTIONAL, but is considered infinite by default
 -- to disable stages, create a stage with minlevel 1 and no maxlevel
 experienceStages = {
-	-- FolgaOt: rapido no comeco e mais lento nos levels altos
-	{ minlevel = 1, maxlevel = 50, multiplier = 50 },
-	{ minlevel = 51, maxlevel = 100, multiplier = 35 },
-	{ minlevel = 101, maxlevel = 200, multiplier = 20 },
-	{ minlevel = 201, maxlevel = 300, multiplier = 12 },
-	{ minlevel = 301, multiplier = 8 }
+	-- FolgaOt: rapido no comeco e mais lento nos levels altos (dobrado em dez/2026)
+	{ minlevel = 1, maxlevel = 50, multiplier = 100 },
+	{ minlevel = 51, maxlevel = 100, multiplier = 70 },
+	{ minlevel = 101, maxlevel = 200, multiplier = 40 },
+	{ minlevel = 201, maxlevel = 300, multiplier = 24 },
+	{ minlevel = 301, multiplier = 16 }
 }
 
 -- Rates
