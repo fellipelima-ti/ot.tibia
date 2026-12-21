@@ -149,7 +149,10 @@ Cada etapa é testada no servidor e no cliente antes de seguir.
      ranking de level e skills, últimas mortes, casas, guilds, notícias.
    - Do FolgaOt: Sistemas, Comandos, Regras, Baixar cliente, **Rankings** (bestiário, bosses e guilds, lidos do KV do
      servidor) e **Mercado** (as ofertas do jogo, com busca e imagens).
-   - Falta: páginas de monstros e magias (os do servidor são scripts Lua do Canary, que o MyAAC não lê).
+   - **Monstros** (busca, classe, bosses, detalhe com vida, experiência, fraquezas, onde encontrar e loot com imagens) e
+     **Magias e runas** (filtro por vocação e tipo): os dados saem dos scripts do Canary (`tools/extrair_site.lua`, roda os
+     scripts com o lua5.1 e guarda o que cada um registra) e as imagens dos monstros dos gráficos do Tibia 15.25, com as
+     cores de cada roupa (`tools/gerar_imagens_site.py`). O `instalar-site.sh` gera tudo.
 10. **VPS** ✅: instalação e atualização automática numa VPS Ubuntu 22.04/24.04 (8 GB de RAM; o servidor usa uns 4 GB).
     Na VPS, como root:
     ```bash

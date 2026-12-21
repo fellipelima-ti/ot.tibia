@@ -30,6 +30,8 @@ return [
 		'Equipe' => 'team',
 	],
 	MENU_CATEGORY_LIBRARY => [
+		'Monstros' => 'monstros',
+		'Magias' => 'magias',
 		'Informações do servidor' => 'ots-info',
 		'Estágios de experiência' => 'exp-stages',
 		'Tabela de experiência' => 'exp-table',

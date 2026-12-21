@@ -6,8 +6,9 @@ cliente, ou a pasta assets do repositorio de assets: catalog-content.json, appea
 No FolgaOt o id do item no servidor e o mesmo do cliente, entao a imagem do item <id> e o desenho do objeto <id>.
 
 Uso (na pasta do servidor):
-  python3 tools/gerar_imagens_site.py <pasta 1525> <saida>
-Grava <saida>/items/<id>.png (um para cada item com nome no data/items/items.xml) e <saida>/itens.json
+  python3 tools/gerar_imagens_site.py <pasta 1525> <saida> [site_dados.json]
+Grava <saida>/items/<id>.png (um para cada item com nome no data/items/items.xml), <saida>/itens.json e, com o
+3o parametro (o json de tools/extrair_site.lua), <saida>/monstros/<nome>.png
 ({"id": "nome"}). O instalar-site.sh roda isto e o site usa as imagens (item_images_url) e os nomes (Mercado).
 """
 import glob
@@ -58,13 +59,20 @@ def campos(b):
 		yield f, t, v
 
 
-def sprite_info(grupo):
-	"""(camadas, ids das sprites) do primeiro FrameGroup de um objeto"""
+def sprite_info(grupo, completo=False):
+	"""(camadas, ids das sprites) do primeiro FrameGroup de um objeto; completo: (pw, ph, pd, camadas, ids)"""
 	camadas, ids = 1, []
+	pw = ph = pd = 1
 	for f, t, v in campos(grupo):
 		if f == 3 and t == 2:  # SpriteInfo
 			for f2, t2, v2 in campos(v):
-				if f2 == 4:
+				if f2 == 1:
+					pw = v2
+				elif f2 == 2:
+					ph = v2
+				elif f2 == 3:
+					pd = v2
+				elif f2 == 4:
 					camadas = v2
 				elif f2 == 5 and t2 == 0:
 					ids.append(v2)
@@ -73,7 +81,38 @@ def sprite_info(grupo):
 					while q < len(v2):
 						x, q = varint(v2, q)
 						ids.append(x)
+	if completo:
+		return pw, ph, pd, camadas, ids
 	return camadas, ids
+
+
+def cor_tibia(c):
+	"""cor da paleta de roupas do Tibia (0-132) em RGB"""
+	if c >= 133:
+		c = 0
+	if c % 19:
+		l1 = c % 19 / 18.0
+		l2, l3 = {0: (.25, 1), 1: (.25, .75), 2: (.5, .75), 3: (.667, .75), 4: (1, 1), 5: (1, .75), 6: (1, .5)}[c // 19]
+	else:
+		l1, l2, l3 = 0, 0, 1 - c / 19 / 7
+	if l3 == 0:
+		return (0, 0, 0)
+	if l2 == 0:
+		v = int(l3 * 255)
+		return (v, v, v)
+	if l1 < 1 / 6:
+		r = l3; b = l3 * (1 - l2); g = b + (l3 - b) * 6 * l1
+	elif l1 < 2 / 6:
+		g = l3; b = l3 * (1 - l2); r = g - (l3 - b) * (6 * l1 - 1)
+	elif l1 < 3 / 6:
+		g = l3; r = l3 * (1 - l2); b = r + (l3 - r) * (6 * l1 - 2)
+	elif l1 < 4 / 6:
+		b = l3; r = l3 * (1 - l2); g = b - (l3 - r) * (6 * l1 - 3)
+	elif l1 < 5 / 6:
+		b = l3; g = l3 * (1 - l2); r = g + (l3 - g) * (6 * l1 - 4)
+	else:
+		r = l3; g = l3 * (1 - l2); b = r - (l3 - g) * (6 * l1 - 5)
+	return (int(r * 255), int(g * 255), int(b * 255))
 
 
 class Graficos:
@@ -82,8 +121,18 @@ class Graficos:
 		cat = json.load(open(os.path.join(pasta, 'catalog-content.json')))
 		self.folhas = sorted((x['firstspriteid'], x['lastspriteid'], x['spritetype'], x['file']) for x in cat if x['type'] == 'sprite')
 		arq = [a for a in glob.glob(os.path.join(pasta, 'appearances-*.dat')) if not a.endswith('.lzma')][0]
-		self.objetos = {}
+		self.objetos, self.roupas = {}, {}
 		for f, t, v in campos(open(arq, 'rb').read()):
+			if f == 2:  # roupas (criaturas): o primeiro grupo e o parado
+				oid, grupo = 0, None
+				for f2, t2, v2 in campos(v):
+					if f2 == 1:
+						oid = v2
+					elif f2 == 2 and grupo is None:
+						grupo = v2
+				if grupo is not None:
+					self.roupas[oid] = sprite_info(grupo, True)
+				continue
 			if f != 1:  # so objetos (itens)
 				continue
 			oid, grupo = 0, None
@@ -156,6 +205,39 @@ class Graficos:
 		return img
 
 
+def roupa(g, look, cores):
+	"""criatura parada olhando para o sul, com as cores da roupa (cabeca, corpo, pernas, pes)"""
+	if look not in g.roupas:
+		return None
+	pw, ph, pd, camadas, ids = g.roupas[look]
+	x = 2 if pw >= 4 else 0  # sul
+
+	def idx(camada):
+		return ((((0 * pd + 0) * ph + 0) * pw + x) * camadas + camada)
+	if idx(0) >= len(ids):
+		return None
+	base = g.sprite(ids[idx(0)])
+	if base is None:
+		return None
+	base = base.copy()
+	if camadas > 1 and idx(1) < len(ids):
+		mascara = g.sprite(ids[idx(1)])
+		if mascara is not None and mascara.size == base.size:
+			bp, mp = base.load(), mascara.load()
+			for yy in range(base.height):
+				for xx in range(base.width):
+					m = mp[xx, yy]
+					k = {(255, 255, 0): 0, (255, 0, 0): 1, (0, 255, 0): 2, (0, 0, 255): 3}.get(m[:3]) if m[3] else None
+					if k is not None:
+						c, px = cor_tibia(cores[k]), bp[xx, yy]
+						bp[xx, yy] = (px[0] * c[0] // 255, px[1] * c[1] // 255, px[2] * c[2] // 255, px[3])
+	return base
+
+
+def nome_arquivo(nome):
+	return re.sub(r'[^a-z0-9]+', '_', nome.lower()).strip('_')
+
+
 def nomes_dos_itens(xml='data/items/items.xml'):
 	texto = open(xml, encoding='utf-8', errors='replace').read()
 	nomes = {}
@@ -195,6 +277,19 @@ def main():
 		feitos += 1
 	json.dump({str(k): v for k, v in sorted(nomes.items())}, open(os.path.join(saida, 'itens.json'), 'w'), ensure_ascii=False)
 	print('%d imagens de itens e %d nomes em %s' % (feitos, len(nomes), saida))
+	# monstros: a lista vem de tools/extrair_site.lua (terceiro parametro)
+	if len(sys.argv) > 3:
+		dados = json.load(open(sys.argv[3]))
+		os.makedirs(os.path.join(saida, 'monstros'), exist_ok=True)
+		feitos = 0
+		for m in dados.get('monstros', []):
+			look = m['look']
+			img = g.item(look[6]) if look[6] else roupa(g, look[0], look[1:5])
+			if img is None:
+				continue
+			img.save(os.path.join(saida, 'monstros', nome_arquivo(m['nome']) + '.png'))
+			feitos += 1
+		print('%d imagens de monstros' % feitos)
 
 
 if __name__ == '__main__':

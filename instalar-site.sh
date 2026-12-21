@@ -31,7 +31,7 @@ limpar_cache_site() {
 echo ">> [1/6] Instalando nginx, PHP e o Python com PIL (imagens dos itens)..."
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y -qq nginx php-fpm php-mysql php-xml php-gd php-zip php-curl php-mbstring php-bcmath unzip curl git python3 python3-pil
+apt-get install -y -qq nginx php-fpm php-mysql php-xml php-gd php-zip php-curl php-mbstring php-bcmath unzip curl git python3 python3-pil lua5.1
 PHPV="$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')"
 
 echo ">> [2/6] MyAAC $VERSAO..."
@@ -89,9 +89,13 @@ for arq, lista in trocas.items():
 		open(arq, 'w', encoding='utf-8').write(novo)
 PYTEXTOS
 
-echo ">> [4/6] Imagens e nomes dos itens (graficos do Tibia 15.25)..."
+echo ">> [4/6] Monstros e magias (paginas do site) e imagens dos itens e monstros (graficos do Tibia 15.25)..."
+mkdir -p "$SITE/folgaot-dados"
+(cd "$DIR" && lua5.1 tools/extrair_site.lua "$SITE/folgaot-dados/site.json")
 MARCA="$SITE/images/items/.commit"
-if [ -f "$MARCA" ] && [ "$(cat "$MARCA")" = "$ASSETS_COMMIT" ] && [ -f "$SITE/folgaot-itens/itens.json" ]; then
+# as imagens sao refeitas quando mudam os graficos ou a lista de monstros
+ASSINATURA="$ASSETS_COMMIT $(md5sum "$SITE/folgaot-dados/site.json" | cut -c1-12)"
+if [ -f "$MARCA" ] && [ "$(cat "$MARCA")" = "$ASSINATURA" ] && [ -f "$SITE/folgaot-itens/itens.json" ] && [ -d "$SITE/images/monstros" ]; then
 	echo "   ja geradas, mantendo."
 else
 	TMPG="$(mktemp -d)"
@@ -105,12 +109,13 @@ else
 		git -C "$TMPG/assets" checkout -q FETCH_HEAD
 		A="$TMPG/assets/assets"
 	fi
-	(cd "$DIR" && python3 tools/gerar_imagens_site.py "$A" "$TMPG/saida")
-	rm -rf "$SITE/images/items" "$SITE/folgaot-itens"
+	(cd "$DIR" && python3 tools/gerar_imagens_site.py "$A" "$TMPG/saida" "$SITE/folgaot-dados/site.json")
+	rm -rf "$SITE/images/items" "$SITE/images/monstros" "$SITE/folgaot-itens"
 	mv "$TMPG/saida/items" "$SITE/images/items"
+	mv "$TMPG/saida/monstros" "$SITE/images/monstros"
 	mkdir -p "$SITE/folgaot-itens"
 	mv "$TMPG/saida/itens.json" "$SITE/folgaot-itens/itens.json"
-	echo "$ASSETS_COMMIT" > "$MARCA"
+	echo "$ASSINATURA" > "$MARCA"
 	rm -rf "$TMPG"
 fi
 chown -R www-data:www-data "$SITE"
@@ -171,6 +176,14 @@ INSERT INTO myaac_settings (name, \`key\`, value) VALUES ('core', 'template', 'f
 	# troca as noticias de exemplo do MyAAC (so se ainda forem as de exemplo)
 	mysql --default-character-set=utf8mb4 "$DB_NOME" -e "UPDATE myaac_news SET title = 'Bem-vindo ao FolgaOt!', body = '<p>O FolgaOt está no ar: o Tibia atual no protocolo 8.60. Crie sua conta, baixe o cliente na página <b>Baixar cliente</b> e venha jogar.</p><p>Veja o que tem de novo em <b>FolgaOt &raquo; Sistemas do FolgaOt</b>.</p>' WHERE type = 1 AND body LIKE '%MyAAC is just READY%';
 DELETE FROM myaac_news WHERE type = 2 AND body LIKE '%my-aac.org%';"
+	# menu Biblioteca: Monstros e Magias (sites instalados antes delas)
+	for PAG in "monstros:Monstros" "magias:Magias"; do
+		LINK="${PAG%%:*}"; NOME="${PAG#*:}"
+		if [ -z "$(mysql "$DB_NOME" -N -e "SELECT id FROM myaac_menu WHERE template = 'folgaot' AND link = '$LINK'")" ]; then
+			mysql --default-character-set=utf8mb4 "$DB_NOME" -e "INSERT INTO myaac_menu (template, name, link, blank, color, category, ordering, enabled)
+				SELECT 'folgaot', '$NOME', '$LINK', 0, '', category, ordering, 1 FROM myaac_menu WHERE template = 'folgaot' AND link = 'ots-info' LIMIT 1;"
+		fi
+	done
 	# menu Conta: pagina Suporte (sites instalados antes dela; os menus ficam no banco desde a primeira instalacao)
 	if [ -z "$(mysql "$DB_NOME" -N -e "SELECT id FROM myaac_menu WHERE template = 'folgaot' AND link = 'suporte'")" ]; then
 		mysql --default-character-set=utf8mb4 "$DB_NOME" -e "INSERT INTO myaac_menu (template, name, link, blank, color, category, ordering, enabled)
