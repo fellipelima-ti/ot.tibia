@@ -141,5 +141,13 @@ Cada etapa é testada no servidor e no cliente antes de seguir.
      Ctrl+R ou !montar); um cliente 8.60 comum continua igual. Não se monta em protection zone e quem entra montado
      desce. As montarias vêm das quests do Canary (player:addMount) e do comando da equipe /montaria; !montarias lista
      as suas.
-9. **Site**: contas, personagens, rankings.
+9. **Site** ✅: MyAAC 1.9.7 com o tema do FolgaOt (`site/templates/folgaot`). `sudo ./instalar-site.sh` instala nginx,
+   PHP e o MyAAC, copia o tema e gera as imagens e os nomes dos itens a partir dos gráficos do Tibia 15.25
+   (`tools/gerar_imagens_site.py`: o id do item no servidor é o mesmo do cliente). Na primeira vez, termine no navegador
+   (`/install`: Server path = a pasta do servidor, Client = 8.60) e rode o `./instalar-site.sh` de novo para fixar o tema.
+   - Do MyAAC: criar conta e personagem, gerenciar conta, personagens (com o equipamento desenhado), quem está online,
+     ranking de level e skills, últimas mortes, casas, guilds, notícias.
+   - Do FolgaOt: Sistemas, Comandos, Regras, Baixar cliente, **Rankings** (bestiário, bosses e guilds, lidos do KV do
+     servidor) e **Mercado** (as ofertas do jogo, com busca e imagens).
+   - Falta: páginas de monstros e magias (os do servidor são scripts Lua do Canary, que o MyAAC não lê).
 10. **VPS**: instalação e atualização automática.
