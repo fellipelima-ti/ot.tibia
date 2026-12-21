@@ -405,3 +405,26 @@ registerMonsterType.defenses = function(mtype, mask)
 		end
 	end
 end
+
+-- Bestiario e Bosstiary do Canary (monster.raceId, monster.Bestiary, monster.bosstiary): guardados por nome do monstro
+-- para data/scripts/sistemas/bestiario.lua
+BESTIARIO_OT = BESTIARIO_OT or {porNome = {}, porRaca = {}}
+registerMonsterType.raceId = function(mtype, mask)
+	if not mask.raceId and not mask.bosstiary then
+		return
+	end
+	local b = mask.Bestiary or {}
+	local info = {
+		nome = mtype:name(), raceId = mask.raceId, classe = b.class, raca = b.race, total = b.toKill,
+		primeiro = b.FirstUnlock, segundo = b.SecondUnlock, charms = b.CharmsPoints, estrelas = b.Stars,
+		ocorrencia = b.Occurrence, locais = b.Locations,
+	}
+	if mask.bosstiary then
+		info.bossRaceId = mask.bosstiary.bossRaceId
+		info.bossRaridade = mask.bosstiary.bossRace
+	end
+	BESTIARIO_OT.porNome[mtype:name():lower()] = info
+	if mask.raceId then
+		BESTIARIO_OT.porRaca[mask.raceId] = info
+	end
+end

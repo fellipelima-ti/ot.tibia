@@ -88,7 +88,13 @@ Cada etapa é testada no servidor e no cliente antes de seguir.
    - Correção no motor: um segundo `register()` no mesmo evento usava memória liberada.
    - Ficam para a etapa 7 as funções de sistemas que o TFS não tem (store inbox, bênçãos novas, Soul Pit, Forja, zonas de
      verdade, treino offline...): os scripts que dependem delas carregam, mas essas partes ainda não funcionam.
-7. **Sistemas do Tibia atual**: Prey, Bestiário, Bosstiary, Imbuements, Forja, Daily Reward, Market.
+7. **Sistemas do Tibia atual**: Prey, Bestiário, Bosstiary, Imbuements, Forja, Daily Reward, Market. (em andamento)
+   - ✅ Funções de jogador, vocação e NPC do Canary que o TFS não tem (`data/lib/canary/compat_jogador.lua`): promoção,
+     montarias e pontos de tarefa guardados no KV, e "não tem" para o que o 8.60 não tem (store inbox, ícones, familiar...).
+   - ✅ Bestiário, pontos de charm e Bosstiary (`data/scripts/sistemas/bestiario.lua`): mortes contadas para todos que causaram
+     dano, desbloqueio de detalhes, pontos de charm ao completar e níveis de boss (Prowess, Expertise, Mastery) com os números
+     do Canary. Comandos `!bestiario [monstro]` e `!bosstiary [boss]`. Os efeitos dos charms e as janelas vêm depois.
+   - Falta: efeitos dos charms, Prey, Imbuements, Forja, Daily Reward, Market.
 8. **Cliente**: OTClient com os gráficos do Tibia atual falando o protocolo 8.60.
 9. **Site**: contas, personagens, rankings.
 10. **VPS**: instalação e atualização automática.
