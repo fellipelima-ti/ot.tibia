@@ -102,42 +102,266 @@ IsRetroPVP = IsRetroPVP or function() return false end
 -- KV do Canary (progresso das quests novas), guardado no banco
 dofile("data/lib/canary/kv.lua")
 
--- Zone do Canary (areas do mapa com regras proprias, ex.: Soul War). Por enquanto e so o basico para os scripts
--- carregarem; as zonas de verdade entram com os sistemas da etapa 7.
-if not Zone then
+-- Zone do Canary (areas do mapa com regras proprias: salas de boss, Soul War, Soul Pit...). Implementada em Lua:
+-- cada zona e uma lista de retangulos (addArea, subtractArea); quem esta dentro vem das criaturas a vista da area.
+-- Os eventos de entrar e sair (ZoneEvent) sao disparados por data/scripts/sistemas/zonas.lua, que confere as zonas
+-- a cada meio segundo. O "antes de entrar/sair" do Canary (barrar a entrada) nao e possivel assim e fica sem efeito.
+if not Zone or not ZONAS_OT_REAL then
+	ZONAS_OT_REAL = true
 	ZONAS_OT = ZONAS_OT or {}
 	local Z = {}
+	Zone = Zone or {}
 	Z.__index = function(t, k)
 		local m = rawget(Z, k)
+		if m ~= nil then return m end
+		m = rawget(Zone, k) -- metodos de data/lib/canary/libs/systems/zones.lua (randomPosition, countMonsters...)
 		if m ~= nil then return m end
 		-- metodo que ainda nao existe: nao faz nada (get... devolve lista vazia, count... devolve 0)
 		if type(k) == "string" and k:sub(1, 3) == "get" then return function() return {} end end
 		if type(k) == "string" and k:sub(1, 5) == "count" then return function() return 0 end end
 		return function() return nil end
 	end
+
+	local function caixa(de, ate)
+		return {x1 = math.min(de.x, ate.x), x2 = math.max(de.x, ate.x), y1 = math.min(de.y, ate.y), y2 = math.max(de.y, ate.y),
+			z1 = math.min(de.z, ate.z), z2 = math.max(de.z, ate.z)}
+	end
+	local function dentro(c, pos)
+		return pos.x >= c.x1 and pos.x <= c.x2 and pos.y >= c.y1 and pos.y <= c.y2 and pos.z >= c.z1 and pos.z <= c.z2
+	end
+
 	function Z:getName() return self.nome end
-	function Z:addArea(de, ate) self.areas[#self.areas + 1] = {de, ate} return true end
+	function Z:addArea(de, ate) self.areas[#self.areas + 1] = caixa(de, ate) return true end
+	function Z:subtractArea(de, ate) self.fora[#self.fora + 1] = caixa(de, ate) return true end
 	function Z:isInZone(pos)
-		for _, a in ipairs(self.areas) do
-			local de, ate = a[1], a[2]
-			if pos.z >= math.min(de.z, ate.z) and pos.z <= math.max(de.z, ate.z) and pos.x >= de.x and pos.x <= ate.x and pos.y >= de.y and pos.y <= ate.y then
-				return true
-			end
+		if not pos then return false end
+		for _, c in ipairs(self.fora) do
+			if dentro(c, pos) then return false end
+		end
+		for _, c in ipairs(self.areas) do
+			if dentro(c, pos) then return true end
 		end
 		return false
 	end
-	function Z:getPlayers() return {} end
-	function Z:getMonsters() return {} end
-	function Z:getCreatures() return {} end
-	function Z:countPlayers() return 0 end
-	function Z:countMonsters() return 0 end
-	function Z:getPositions() return {} end
-	Zone = setmetatable({}, {__call = function(_, nome)
+	function Z:setRemoveDestination(pos) self.destino = pos end
+	function Z:getRemoveDestination() return self.destino end
+	function Z:refresh() return true end
+
+	-- criaturas dentro da zona (pelas criaturas a vista de cada retangulo, andar por andar)
+	local function criaturas(self, filtro)
+		local lista, vistos = {}, {}
+		for _, c in ipairs(self.areas) do
+			local cx, cy = math.floor((c.x1 + c.x2) / 2), math.floor((c.y1 + c.y2) / 2)
+			local rx, ry = cx - c.x1 + 1, cy - c.y1 + 1
+			for z = c.z1, c.z2 do
+				for _, cr in ipairs(Game.getSpectators(Position(cx, cy, z), false, filtro == "player", rx, rx, ry, ry) or {}) do
+					local id = cr:getId()
+					if not vistos[id] and self:isInZone(cr:getPosition())
+						and (filtro == nil or filtro == "player" or (filtro == "monster" and cr:isMonster()) or (filtro == "npc" and cr:isNpc())) then
+						vistos[id] = true
+						lista[#lista + 1] = cr
+					end
+				end
+			end
+		end
+		return lista
+	end
+	function Z:getCreatures() return criaturas(self) end
+	function Z:getPlayers() return criaturas(self, "player") end
+	function Z:getMonsters() return criaturas(self, "monster") end
+	function Z:getNpcs() return criaturas(self, "npc") end
+	function Z:getPositions()
+		local lista = {}
+		for _, c in ipairs(self.areas) do
+			for z = c.z1, c.z2 do
+				for x = c.x1, c.x2 do
+					for y = c.y1, c.y2 do
+						local pos = Position(x, y, z)
+						if self:isInZone(pos) then
+							lista[#lista + 1] = pos
+							if #lista >= 50000 then return lista end
+						end
+					end
+				end
+			end
+		end
+		return lista
+	end
+	function Z:getTiles()
+		local lista = {}
+		for _, pos in ipairs(self:getPositions()) do
+			local tile = Tile(pos)
+			if tile then lista[#lista + 1] = tile end
+		end
+		return lista
+	end
+	function Z:getItems()
+		local lista = {}
+		for _, tile in ipairs(self:getTiles()) do
+			for _, item in ipairs(tile:getItems() or {}) do lista[#lista + 1] = item end
+		end
+		return lista
+	end
+	function Z:removePlayers()
+		for _, p in ipairs(self:getPlayers()) do
+			local destino = self.destino or p:getTown():getTemplePosition()
+			p:teleportTo(destino)
+			destino:sendMagicEffect(CONST_ME_TELEPORT)
+		end
+	end
+	function Z:removeMonsters()
+		for _, m in ipairs(self:getMonsters()) do m:remove() end
+	end
+	function Z:removeNpcs()
+		for _, n in ipairs(self:getNpcs()) do n:remove() end
+	end
+
+	setmetatable(Zone, {__call = function(_, nome)
 		nome = tostring(nome)
-		ZONAS_OT[nome] = ZONAS_OT[nome] or setmetatable({nome = nome, areas = {}}, Z)
+		ZONAS_OT[nome] = ZONAS_OT[nome] or setmetatable({nome = nome, areas = {}, fora = {}}, Z)
 		return ZONAS_OT[nome]
 	end})
-	function Zone.getByName(nome) return ZONAS_OT[tostring(nome)] end
+	-- o boss pode carregar antes do script que cria a zona: devolve a zona (vazia ate ganhar areas)
+	function Zone.getByName(nome) return Zone(nome) end
+	function Zone.getAll()
+		local lista = {}
+		for _, z in pairs(ZONAS_OT) do lista[#lista + 1] = z end
+		return lista
+	end
+	function Zone.getByPosition(pos)
+		local lista = {}
+		for _, z in pairs(ZONAS_OT) do
+			if z:isInZone(pos) then lista[#lista + 1] = z end
+		end
+		return lista
+	end
+	if Position then
+		function Position.getZones(self) return Zone.getByPosition(self) end
+	end
+
+	-- eventos das zonas (ZoneEvent do Canary): guardados aqui e disparados por data/scripts/sistemas/zonas.lua
+	ZONAS_EVENTOS = ZONAS_EVENTOS or {}
+	function registrarEventoZona(evento)
+		if evento and evento.zone then
+			ZONAS_EVENTOS[#ZONAS_EVENTOS + 1] = evento
+		end
+		return true
+	end
+end
+
+-- Condicoes do Tibia atual que o 8.60 nao tem:
+--  * CONDITION_SPELLGROUPCOOLDOWN (subid = grupo) e CONDITION_SPELLCOOLDOWN (subid = id da magia): viram as recargas
+--    do servidor (player:bloquearGrupoMagia / player:recargaMagia) quando a condicao e posta num jogador;
+--  * fear, root, serene, powerless, intense hex e mentor other: ainda sem efeito (a condicao "vazia" deixa os scripts
+--    carregarem; as magias de monstro que as usam continuam dando o dano delas).
+if Condition and not CONDICOES_OT then
+	CONDICOES_OT = {}
+	local FALSAS = {"CONDITION_SPELLGROUPCOOLDOWN", "CONDITION_SPELLCOOLDOWN", "CONDITION_FEARED", "CONDITION_ROOTED",
+		"CONDITION_SERENE", "CONDITION_POWERLESS", "CONDITION_INTENSEHEX", "CONDITION_MENTOROTHER"}
+	for i, nome in ipairs(FALSAS) do
+		if _G[nome] == nil then
+			_G[nome] = -1000 - i
+			CONDICOES_OT[-1000 - i] = nome
+		end
+	end
+	-- ids de magias do Tibia atual usados em CONDITION_SPELLCOOLDOWN
+	local MAGIA_POR_ID = {[258] = "Divine Grenade"}
+	local Falsa = {}
+	Falsa.__index = function(t, k)
+		local m = rawget(Falsa, k)
+		if m ~= nil then return m end
+		return function() return true end
+	end
+	function Falsa:setParameter(p, v)
+		if p == CONDITION_PARAM_SUBID then self.subid = v elseif p == CONDITION_PARAM_TICKS then self.ticks = v end
+		return true
+	end
+	function Falsa:setTicks(v) self.ticks = v return true end
+	function Falsa:getTicks() return self.ticks or 0 end
+	function Falsa:getType() return self.tipo end
+	function Falsa:clone() return setmetatable({tipo = self.tipo, subid = self.subid, ticks = self.ticks, nome = self.nome}, Falsa) end
+	function Falsa:aplicar(criatura)
+		local player = criatura and criatura:getPlayer()
+		if not player then return true end
+		if self.nome == "CONDITION_SPELLGROUPCOOLDOWN" and player.bloquearGrupoMagia then
+			player:bloquearGrupoMagia(self.subid or 1, self.ticks or 0)
+		elseif self.nome == "CONDITION_SPELLCOOLDOWN" and player.recargaMagia and MAGIA_POR_ID[self.subid or 0] then
+			player:recargaMagia(MAGIA_POR_ID[self.subid], self.ticks or 0)
+		end
+		return true
+	end
+	CondicaoFalsaOT = Falsa
+
+	local mt = getmetatable(Condition)
+	local criarOriginal = mt and mt.__call
+	if criarOriginal then
+		mt.__call = function(self, tipo, id, subid, ...)
+			local nome = CONDICOES_OT[tipo]
+			if nome then
+				return setmetatable({tipo = tipo, nome = nome, subid = subid, ticks = 0}, Falsa)
+			end
+			return criarOriginal(self, tipo, id, subid, ...)
+		end
+	end
+	local addOriginal = Creature and Creature.addCondition
+	if addOriginal then
+		Creature.addCondition = function(self, condicao, ...)
+			if getmetatable(condicao) == Falsa then
+				return condicao:aplicar(self)
+			end
+			return addOriginal(self, condicao, ...)
+		end
+	end
+	local combatOriginal = Combat and Combat.addCondition
+	if combatOriginal then
+		Combat.addCondition = function(self, condicao, ...)
+			if getmetatable(condicao) == Falsa then
+				return true -- sem efeito pelo combate (a magia continua dando o dano dela)
+			end
+			return combatOriginal(self, condicao, ...)
+		end
+	end
+	local removeOriginal = Creature and Creature.removeCondition
+	if removeOriginal then
+		Creature.removeCondition = function(self, tipo, ...)
+			if CONDICOES_OT[tipo] then return true end
+			return removeOriginal(self, tipo, ...)
+		end
+	end
+	local hasOriginal = Creature and Creature.hasCondition
+	if hasOriginal then
+		Creature.hasCondition = function(self, tipo, ...)
+			if CONDICOES_OT[tipo] then return false end
+			return hasOriginal(self, tipo, ...)
+		end
+	end
+	local getOriginal = Creature and Creature.getCondition
+	if getOriginal then
+		Creature.getCondition = function(self, tipo, ...)
+			if CONDICOES_OT[tipo] then return nil end
+			return getOriginal(self, tipo, ...)
+		end
+	end
+end
+
+-- Avisos do Canary para o Discord (Webhook) e canais: sem efeito aqui (os avisos do FolgaOt vao pelo jogo)
+Webhook = Webhook or {sendMessage = function() return true end, send = function() return true end}
+announcementChannels = announcementChannels or setmetatable({}, {__index = function() return "" end})
+-- save do Canary (save_interval.lua): desligado no config; os valores so evitam o erro ao carregar
+SAVE_INTERVAL_TYPE = SAVE_INTERVAL_TYPE or "hour"
+SAVE_INTERVAL_CONFIG_TIME = SAVE_INTERVAL_CONFIG_TIME or 1
+SAVE_INTERVAL_TIME = SAVE_INTERVAL_TIME or 60 * 60 * 1000
+
+-- tabelas globais do Canary (data/global.lua dele)
+dofile("data/lib/canary/global_canary.lua")
+
+-- escadas de mao e bonecos de treino (listas do items.xml do Canary: tools/gerar_tipos_itens.py)
+dofile("data/lib/canary/tipos_itens.lua")
+if Game and not Game.getLadderIds then
+	function Game.getLadderIds() return ESCADAS_OT end
+end
+if Game and not Game.getDummies then
+	function Game.getDummies() return BONECOS_OT end
 end
 
 -- Action:position(pos[, itemId]) do Canary: liga a acao ao item de uma posicao do mapa (alavancas, baus de quest...).

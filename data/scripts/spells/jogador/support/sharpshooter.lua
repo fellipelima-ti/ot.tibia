@@ -18,6 +18,8 @@ local spell = Spell("instant")
 
 function spell.onCastSpell(creature, variant)
 	if combat:execute(creature, variant) then
+		-- FolgaOt: trava as magias de cura pelo tempo da magia (como no Tibia atual)
+		creature:addCondition(exhaustHealGroup)
 		local skill = Condition(CONDITION_ATTRIBUTES)
 		skill:setParameter(CONDITION_PARAM_SUBID, AttrSubId_Sharpshooter)
 		skill:setParameter(CONDITION_PARAM_TICKS, spellDuration)

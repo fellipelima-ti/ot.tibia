@@ -947,6 +947,8 @@ class LuaScriptInterface
 		static int luaPlayerHasMount(lua_State* L);
 		static int luaPlayerIsMounted(lua_State* L);
 		static int luaPlayerToggleMount(lua_State* L);
+		static int luaPlayerBloquearGrupoMagia(lua_State* L);
+		static int luaPlayerRecargaMagia(lua_State* L);
 		static int luaGameGetMounts(lua_State* L);
 		static int luaPlayerAddOutfitAddon(lua_State* L);
 		static int luaPlayerRemoveOutfit(lua_State* L);

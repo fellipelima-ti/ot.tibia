@@ -550,7 +550,8 @@ bool Spell::playerSpellCheck(Player* player) const
 		bool exhaust = false;
 		if (group != SPELLGROUP_NONE) {
 			// FolgaOt: recarga da magia e do grupo dela (Tibia atual)
-			exhaust = player->magiaRecarregando(this, OTSYS_TIME());
+			exhaust = player->magiaRecarregando(this, OTSYS_TIME()) ||
+				player->hasCondition(aggressive ? CONDITION_EXHAUST_COMBAT : CONDITION_EXHAUST_HEAL);
 		} else if (aggressive) {
 			if (player->hasCondition(CONDITION_EXHAUST_COMBAT)) {
 				exhaust = true;

@@ -2545,6 +2545,8 @@ void LuaScriptInterface::registerFunctions()
 	registerMethod("Player", "hasMount", LuaScriptInterface::luaPlayerHasMount);
 	registerMethod("Player", "isMounted", LuaScriptInterface::luaPlayerIsMounted);
 	registerMethod("Player", "toggleMount", LuaScriptInterface::luaPlayerToggleMount);
+	registerMethod("Player", "bloquearGrupoMagia", LuaScriptInterface::luaPlayerBloquearGrupoMagia);
+	registerMethod("Player", "recargaMagia", LuaScriptInterface::luaPlayerRecargaMagia);
 	registerMethod("Game", "getMounts", LuaScriptInterface::luaGameGetMounts);
 	registerMethod("Player", "addOutfitAddon", LuaScriptInterface::luaPlayerAddOutfitAddon);
 	registerMethod("Player", "removeOutfit", LuaScriptInterface::luaPlayerRemoveOutfit);
@@ -9444,6 +9446,41 @@ int LuaScriptInterface::luaPlayerToggleMount(lua_State* L)
 		return 1;
 	}
 	pushBoolean(L, player->toggleMount(getBoolean(L, 2)));
+	return 1;
+}
+
+int LuaScriptInterface::luaPlayerBloquearGrupoMagia(lua_State* L)
+{
+	// player:bloquearGrupoMagia(grupo, ms) - trava um grupo de magias (1 ataque, 2 cura, 3 suporte) por ms
+	Player* player = getUserdata<Player>(L, 1);
+	if (!player) {
+		lua_pushnil(L);
+		return 1;
+	}
+	player->bloquearGrupo(getNumber<uint8_t>(L, 2), getNumber<int64_t>(L, 3));
+	pushBoolean(L, true);
+	return 1;
+}
+
+int LuaScriptInterface::luaPlayerRecargaMagia(lua_State* L)
+{
+	// player:recargaMagia(nome ou palavras, ms) - poe a magia em recarga por ms
+	Player* player = getUserdata<Player>(L, 1);
+	if (!player) {
+		lua_pushnil(L);
+		return 1;
+	}
+	const std::string nome = getString(L, 2);
+	InstantSpell* spell = g_spells->getInstantSpellByName(nome);
+	if (!spell) {
+		spell = g_spells->getInstantSpell(nome);
+	}
+	if (!spell) {
+		pushBoolean(L, false);
+		return 1;
+	}
+	player->recargaDaMagia(spell, getNumber<int64_t>(L, 3));
+	pushBoolean(L, true);
 	return 1;
 }
 

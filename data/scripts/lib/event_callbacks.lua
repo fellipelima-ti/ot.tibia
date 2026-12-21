@@ -122,7 +122,17 @@ setmetatable(EventCallback, {
 	end,
 
 	__call = function (self, eventCallback, ...)
+		-- FolgaOt: EventCallback("nome", ...) e o formato do Canary (eventos que o TFS 1.5 nao tem): objeto inerte
+		if type(eventCallback) == "string" then
+			return setmetatable({}, {__index = function(t, k)
+				if k == "register" then return function() return true end end
+				return function() return true end
+			end})
+		end
 		local eventData = EventCallbackData[eventCallback]
+		if not eventData then
+			return nil
+		end
 		local results = {}
 		local eventDataCount = #eventData
 		local args = table.pack(...)

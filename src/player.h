@@ -1128,6 +1128,8 @@ class Player final : public Creature, public Cylinder
 	public:
 		bool magiaRecarregando(const Spell* spell, int64_t agora) const;
 		void comecarRecarga(const Spell* spell, int64_t agora);
+		void bloquearGrupo(uint8_t grupo, int64_t ms) { recargaGrupo[grupo] = std::max(recargaGrupo[grupo], OTSYS_TIME() + ms); }
+		void recargaDaMagia(const Spell* spell, int64_t ms) { recargaMagia[spell] = OTSYS_TIME() + ms; }
 	private:
 		int64_t lastPong;
 		int64_t nextAction = 0;
