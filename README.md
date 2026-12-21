@@ -63,7 +63,17 @@ Cada etapa é testada no servidor e no cliente antes de seguir.
      condição que não é de dano era tratada como de dano.
    - Ficam para as próximas etapas: sistemas que alguns monstros usam (Soul War, zonas, Hazard/feras primais,
      condições "fear" e "root" do Tibia atual) e os eventos de morte de quests (tasks, Spike, Warzones...).
-5. **Magias e vocações**: magias do Tibia atual adaptadas ao 8.60.
+5. **Magias e vocações**: 235 magias e runas do Tibia atual, armas e equipamentos com as regras do Canary, e o Monk. ✅
+   - Magias e runas do Canary em `data/scripts/spells/jogador` (o TFS 1.5 usa o mesmo formato); os sons e o tipo de magia
+     do Monk ficam sem efeito (`data/scripts/lib/canary_magias.lua`).
+   - As magias de velocidade (utani hur, utani gran hur, charge, swift foot, sharpshooter, paralyze) usam a fórmula do 8.60:
+     a do Canary é calibrada para o motor novo e dava velocidade demais.
+   - `tools/gerar_armas_movimentos.py <canary/data/items/items.xml>`: gera `weapons.xml` (653 armas: varinhas e rods com
+     dano e mana, level e vocação das armas, munição que gasta) e `movements.xml` (1.300 equipamentos com level e vocação,
+     45 campos de fogo/veneno/energia).
+   - Vocações: as 8 do 8.60 e o Monk / Exalted Monk (ids 9 e 10), no formato do TFS.
+   - Ainda sem efeito: grupos de cooldown novos do Tibia atual (focus, virtue, ultimate strikes...) e as magias
+     Mentor Other e Sharpshooter, que dependem deles.
 6. **Quests**: quests do Canary portadas, com o quest log.
 7. **Sistemas do Tibia atual**: Prey, Bestiário, Bosstiary, Imbuements, Forja, Daily Reward, Market.
 8. **Cliente**: OTClient com os gráficos do Tibia atual falando o protocolo 8.60.

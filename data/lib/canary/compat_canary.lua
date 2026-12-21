@@ -87,3 +87,6 @@ if Game and Game.getStorageValue and not CANARY_STORAGE_GLOBAL_OK then
 		return v
 	end
 end
+
+-- arma de arremesso (estrelas, lancas): no TFS 1.5 e uma arma de distancia
+WEAPON_MISSILE = WEAPON_MISSILE or WEAPON_DISTANCE

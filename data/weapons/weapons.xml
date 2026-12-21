@@ -1,444 +1,1505 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Gerado por tools/gerar_armas_movimentos.py a partir do items.xml do Canary -->
 <weapons>
-	<!-- Rods -->
-	<wand id="2182" level="7" mana="2" min="8" max="18" type="earth"> <!-- Snakebit Rod -->
+	<melee id="660" action="removecharge" />
+	<melee id="661" level="50" unproperly="1" action="removecharge" />
+	<melee id="662" level="60" unproperly="1" action="removecharge" />
+	<melee id="663" level="35" unproperly="1" action="removecharge">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="664" level="45" unproperly="1" action="removecharge">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="665" level="20" unproperly="1" action="removecharge" />
+	<melee id="666" level="25" unproperly="1" action="removecharge" />
+	<melee id="667" level="60" unproperly="1" action="removecharge" />
+	<melee id="668" level="35" unproperly="1" action="removecharge">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="669" level="65" unproperly="1" action="removecharge">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="670" level="20" unproperly="1" action="removecharge" />
+	<melee id="671" level="35" unproperly="1" action="removecharge" />
+	<melee id="672" level="60" unproperly="1" action="removecharge" />
+	<melee id="673" level="35" unproperly="1" action="removecharge" />
+	<melee id="674" level="50" unproperly="1" action="removecharge">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="679" action="removecharge" />
+	<melee id="680" level="50" unproperly="1" action="removecharge" />
+	<melee id="681" level="60" unproperly="1" action="removecharge" />
+	<melee id="682" level="35" unproperly="1" action="removecharge">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="683" level="45" unproperly="1" action="removecharge">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="684" level="20" unproperly="1" action="removecharge" />
+	<melee id="685" level="25" unproperly="1" action="removecharge" />
+	<melee id="686" level="60" unproperly="1" action="removecharge" />
+	<melee id="687" level="35" unproperly="1" action="removecharge">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="688" level="65" unproperly="1" action="removecharge">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="689" level="20" unproperly="1" action="removecharge" />
+	<melee id="690" level="35" unproperly="1" action="removecharge" />
+	<melee id="691" level="60" unproperly="1" action="removecharge" />
+	<melee id="692" level="35" unproperly="1" action="removecharge" />
+	<melee id="693" level="50" unproperly="1" action="removecharge">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<distance id="761" level="20" unproperly="1" action="removecount" />
+	<distance id="762" level="20" unproperly="1" action="removecount" />
+	<distance id="763" level="20" unproperly="1" action="removecount" />
+	<distance id="774" level="20" unproperly="1" action="removecount" />
+	<melee id="779" action="removecharge" />
+	<melee id="780" level="50" unproperly="1" action="removecharge" />
+	<melee id="781" level="60" unproperly="1" action="removecharge" />
+	<melee id="782" level="35" unproperly="1" action="removecharge">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="783" level="45" unproperly="1" action="removecharge">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="784" level="20" unproperly="1" action="removecharge" />
+	<melee id="785" level="25" unproperly="1" action="removecharge" />
+	<melee id="786" level="60" unproperly="1" action="removecharge" />
+	<melee id="787" level="35" unproperly="1" action="removecharge">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="788" level="65" unproperly="1" action="removecharge">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="789" level="20" unproperly="1" action="removecharge" />
+	<melee id="790" level="35" unproperly="1" action="removecharge" />
+	<melee id="791" level="60" unproperly="1" action="removecharge" />
+	<melee id="792" level="35" unproperly="1" action="removecharge" />
+	<melee id="793" level="50" unproperly="1" action="removecharge">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="794" action="removecharge" />
+	<melee id="795" level="50" unproperly="1" action="removecharge" />
+	<melee id="796" level="60" unproperly="1" action="removecharge" />
+	<melee id="797" level="35" unproperly="1" action="removecharge">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="798" level="45" unproperly="1" action="removecharge">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="801" level="20" unproperly="1" action="removecharge" />
+	<melee id="802" level="25" unproperly="1" action="removecharge" />
+	<melee id="803" level="60" unproperly="1" action="removecharge" />
+	<melee id="804" level="35" unproperly="1" action="removecharge">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="805" level="65" unproperly="1" action="removecharge">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="806" level="20" unproperly="1" action="removecharge" />
+	<melee id="807" level="35" unproperly="1" action="removecharge" />
+	<melee id="808" level="60" unproperly="1" action="removecharge" />
+	<melee id="809" level="35" unproperly="1" action="removecharge" />
+	<melee id="810" level="50" unproperly="1" action="removecharge">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="860" />
+	<distance id="1781" breakchance="3" />
+	<distance id="2992" action="removecount" />
+	<wand id="3065" level="26" mana="8" min="37" max="53" type="earth">
 		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
 	</wand>
-	<wand id="2186" level="13" mana="3" min="13" max="25" type="ice"> <!-- Moonlight Rod -->
+	<wand id="3066" level="6" mana="2" min="8" max="18" type="earth">
 		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
 	</wand>
-	<wand id="2185" level="19" mana="5" min="27" max="33" type="death"> <!-- Necrotic Rod -->
+	<wand id="3067" level="33" mana="13" min="56" max="74" type="ice">
 		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
 	</wand>
-	<wand id="8911" level="22" mana="5" min="27" max="33" type="ice"> <!-- Northwind Rod -->
+	<wand id="3069" level="19" mana="5" min="23" max="37" type="death">
 		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
 	</wand>
-	<wand id="2181" level="26" mana="8" min="42" max="48" type="earth"> <!-- Terra Rod -->
+	<wand id="3070" level="13" mana="3" min="13" max="25" type="ice">
 		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
 	</wand>
-	<wand id="2183" level="33" mana="13" min="55" max="75" type="ice"> <!-- Hailstorm Rod -->
-		<vocation name="Druid" />
-	</wand>
-	<wand id="8912" level="37" mana="13" min="55" max="75" type="earth"> <!-- Springsprout Rod -->
-		<vocation name="Druid" />
-	</wand>
-	<wand id="8910" level="42" mana="13" min="55" max="75" type="death"> <!-- Underworld Rod -->
-		<vocation name="Druid" />
-	</wand>
-
-	<!-- Wands -->
-	<wand id="2190" level="7" mana="2" min="8" max="18" type="energy"> <!-- Wand of Vortex -->
+	<wand id="3071" level="33" mana="8" min="56" max="74" type="fire">
 		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
 	</wand>
-	<wand id="2191" level="13" mana="3" min="13" max="25" type="fire"> <!-- Wand of Dragonbreath -->
+	<wand id="3072" level="19" mana="5" min="23" max="37" type="death">
 		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
 	</wand>
-	<wand id="2188" level="19" mana="5" min="27" max="33" type="death"> <!-- Wand of Decay -->
+	<wand id="3073" level="26" mana="8" min="37" max="53" type="energy">
 		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
 	</wand>
-	<wand id="8921" level="22" mana="5" min="27" max="33" type="fire"> <!-- Wand of Draconia -->
+	<wand id="3074" level="6" mana="1" min="8" max="18" type="energy">
 		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
 	</wand>
-	<wand id="2189" level="26" mana="8" min="42" max="48" type="energy"> <!-- Wand of Cosmic Energy -->
+	<wand id="3075" level="13" mana="3" min="13" max="25" type="fire">
 		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
 	</wand>
-	<wand id="2187" level="33" mana="13" min="55" max="75" type="fire"> <!-- Wand of Inferno -->
-		<vocation name="Sorcerer" />
-	</wand>
-	<wand id="8920" level="37" mana="13" min="55" max="75" type="energy"> <!-- Wand of Starmstorm -->
-		<vocation name="Sorcerer" />
-	</wand>
-	<wand id="8922" level="42" mana="13" min="55" max="75" type="death"> <!-- Wand of Voodoo -->
-		<vocation name="Sorcerer" />
-	</wand>
-
-	<!-- Swords -->
-	<melee id="2396" action="removecharge" />
-	<melee id="2413" unproperly="1">
+	<melee id="3208" />
+	<melee id="3264" />
+	<melee id="3265" level="20" unproperly="1">
 		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
 	</melee>
-	<melee id="7385" level="20" unproperly="1" />
-	<melee id="2377" level="20" unproperly="1">
+	<melee id="3266" unproperly="1">
 		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
 	</melee>
-	<melee id="7408" level="25" unproperly="1" />
-	<melee id="7449" level="25" unproperly="1">
+	<melee id="3267" />
+	<melee id="3268" />
+	<melee id="3269" level="25" unproperly="1" />
+	<melee id="3270" />
+	<melee id="3271" />
+	<melee id="3272" />
+	<melee id="3273" />
+	<melee id="3274" />
+	<melee id="3275" level="25" unproperly="1">
 		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
 	</melee>
-	<melee id="2392" level="30" unproperly="1" />
-	<melee id="2407" level="30" unproperly="1" />
-	<melee id="2438" level="30" unproperly="1" />
-	<melee id="7407" level="30" unproperly="1">
+	<melee id="3276" />
+	<distance id="3277" breakchance="3" />
+	<melee id="3278" level="140" unproperly="1">
 		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
 	</melee>
-	<melee id="7424" level="30" unproperly="1" />
-	<melee id="7406" level="35" unproperly="1">
+	<melee id="3279" level="50" unproperly="1">
 		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
 	</melee>
-	<melee id="2451" level="35" unproperly="1" />
-	<melee id="7404" level="40" unproperly="1" />
-	<melee id="7386" level="40" unproperly="1">
+	<melee id="3280" level="30" unproperly="1" />
+	<melee id="3281" level="55" unproperly="1">
 		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
 	</melee>
-	<melee id="2446" level="45" unproperly="1" />
-	<melee id="7402" level="45" unproperly="1">
+	<melee id="3282" />
+	<melee id="3283" />
+	<melee id="3284" action="removecharge" />
+	<melee id="3285" />
+	<melee id="3286" />
+	<distance id="3287" breakchance="10" />
+	<melee id="3288" level="80" unproperly="1" />
+	<melee id="3289" />
+	<melee id="3290" />
+	<melee id="3291" />
+	<melee id="3292" />
+	<melee id="3293" />
+	<melee id="3294" />
+	<melee id="3295" level="30" unproperly="1" />
+	<melee id="3296" level="120" unproperly="1">
 		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
 	</melee>
-	<melee id="7383" level="50" unproperly="1" />
-	<melee id="7391" level="50" unproperly="1">
+	<melee id="3297" />
+	<distance id="3298" breakchance="7" />
+	<melee id="3299" />
+	<melee id="3300" />
+	<melee id="3301">
 		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
 	</melee>
-	<melee id="7416" level="55" unproperly="1" />
-	<melee id="2393" level="55" unproperly="1">
+	<melee id="3302" level="60" unproperly="1" />
+	<melee id="3303" level="95" unproperly="1">
 		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
 	</melee>
-	<melee id="7384" level="60" unproperly="1" />
-	<melee id="7382" level="60" unproperly="1">
+	<melee id="3304" />
+	<melee id="3305" />
+	<melee id="3306" />
+	<melee id="3307" />
+	<melee id="3308" />
+	<melee id="3309" level="85" unproperly="1" />
+	<melee id="3310" />
+	<melee id="3311" level="20" unproperly="1" />
+	<melee id="3312" level="45" unproperly="1" />
+	<melee id="3313" level="20" unproperly="1" />
+	<melee id="3314" level="25" unproperly="1" />
+	<melee id="3315" level="55" unproperly="1" />
+	<melee id="3316" />
+	<melee id="3317" level="20" unproperly="1" />
+	<melee id="3318" level="25" unproperly="1" />
+	<melee id="3319" level="90" unproperly="1" />
+	<melee id="3320" level="35" unproperly="1" />
+	<melee id="3321" />
+	<melee id="3322" level="25" unproperly="1" />
+	<melee id="3323" level="20" unproperly="1" />
+	<melee id="3324" level="30" unproperly="1" />
+	<melee id="3325" />
+	<melee id="3326" level="30" unproperly="1" />
+	<melee id="3327" />
+	<melee id="3328" level="25" unproperly="1">
 		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
 	</melee>
-	<melee id="7417" level="65" unproperly="1" />
-	<melee id="7403" level="65" unproperly="1">
+	<melee id="3329" />
+	<melee id="3330" />
+	<melee id="3331" level="70" unproperly="1" />
+	<melee id="3332" level="65" unproperly="1">
 		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
 	</melee>
-	<melee id="7418" level="70" unproperly="1" />
-	<melee id="7405" level="70" unproperly="1">
+	<melee id="3333" level="35" unproperly="1" />
+	<melee id="3334" level="45" unproperly="1" />
+	<melee id="3335" level="50" unproperly="1">
 		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
 	</melee>
-	<melee id="7390" level="75" unproperly="1" />
-	<melee id="6528" level="75" unproperly="1">
+	<melee id="3336" />
+	<melee id="3337" />
+	<melee id="3338" />
+	<melee id="3339" level="35" unproperly="1" />
+	<melee id="3340" level="70" unproperly="1" />
+	<melee id="3341" level="75" unproperly="1" />
+	<melee id="3342" level="65" unproperly="1">
 		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
 	</melee>
-	<melee id="2400" level="80" unproperly="1" />
-	<melee id="8930" level="100" unproperly="1" />
-	<melee id="8931" level="120" unproperly="1" />
-	<melee id="8932" level="100" unproperly="1">
+	<melee id="3343" level="40" unproperly="1" />
+	<melee id="3344" level="30" unproperly="1" />
+	<melee id="3345" />
+	<melee id="3346" />
+	<distance id="3347" level="20" unproperly="1" breakchance="6" />
+	<melee id="3348" />
+	<distance id="3349" />
+	<distance id="3350" />
+	<distance id="3446" action="removecount" />
+	<distance id="3447" action="removecount" />
+	<distance id="3450" level="55" unproperly="1" action="removecount" />
+	<melee id="3453" />
+	<melee id="6101" />
+	<melee id="6527" level="75" unproperly="1">
 		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
 	</melee>
-	<melee id="2408" level="120" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="2390" level="140" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="11306" level="50" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="11307" level="55" unproperly="1" />
-
-	<!-- Fire -->
-	<melee id="7744" action="removecharge" />
-	<melee id="7745" level="50" action="removecharge" unproperly="1" />
-	<melee id="7746" level="60" action="removecharge" unproperly="1" />
-	<melee id="7747" level="35" action="removecharge" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="7748" level="45" action="removecharge" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-
-	<!-- Ice -->
-	<melee id="7763" action="removecharge" />
-	<melee id="7764" level="50" action="removecharge" unproperly="1" />
-	<melee id="7765" level="60" action="removecharge" unproperly="1" />
-	<melee id="7766" level="35" action="removecharge" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="7767" level="45" action="removecharge" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-
-	<!-- Earth -->
-	<melee id="7854" action="removecharge" />
-	<melee id="7855" level="50" action="removecharge" unproperly="1" />
-	<melee id="7856" level="60" action="removecharge" unproperly="1" />
-	<melee id="7857" level="35" action="removecharge" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="7858" level="45" action="removecharge" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-
-	<!-- Energy -->
-	<melee id="7869" action="removecharge" />
-	<melee id="7870" level="50" action="removecharge" unproperly="1" />
-	<melee id="7871" level="60" action="removecharge" unproperly="1" />
-	<melee id="7872" level="35" action="removecharge" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="7873" level="45" action="removecharge" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-
-	<!-- Axes -->
-	<melee id="2378" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="2429" level="20" unproperly="1" />
-	<melee id="2435" level="20" unproperly="1" />
-	<melee id="2425" level="20" unproperly="1" />
-	<melee id="2430" level="25" unproperly="1" />
-	<melee id="2387" level="25" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="2381" level="25" unproperly="1" />
-	<melee id="2440" level="25" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="2426" level="25" unproperly="1" />
-	<melee id="3962" level="30" unproperly="1" />
-	<melee id="7454" level="30" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="2432" level="35" unproperly="1" />
-	<melee id="7380" level="35" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="7456" level="35" unproperly="1" />
-	<melee id="7419" level="40" unproperly="1" />
-	<melee id="7413" level="40" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="7412" level="45" unproperly="1" />
-	<melee id="7436" level="45" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="7411" level="50" unproperly="1" />
-	<melee id="7435" level="85" unproperly="1" />
-	<melee id="2447" level="50" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="7388" level="55" unproperly="1" />
-	<melee id="2427" level="55" unproperly="1" />
-	<melee id="7389" level="60" unproperly="1" />
-	<melee id="2414" level="60" unproperly="1" />
-	<melee id="2454" level="65" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="2443" level="70" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="7420" level="70" unproperly="1" />
-	<melee id="7434" level="75" unproperly="1" />
-	<melee id="7433" level="65" unproperly="1" />
+	<distance id="6528" level="110" unproperly="1" action="removecount" />
 	<melee id="6553" level="75" unproperly="1">
 		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
 	</melee>
-	<melee id="7453" level="85" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="2431" level="90" unproperly="1" />
-	<melee id="2415" level="95" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="8924" level="110" unproperly="1" />
-	<melee id="8925" level="130" unproperly="1" />
-	<melee id="8926" level="120" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="11305" level="60" unproperly="1" />
-	<melee id="11309" level="20" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="11323" level="25" unproperly="1" />
-
-	<!-- Fire -->
-	<melee id="7749" level="20" action="removecharge" unproperly="1" />
-	<melee id="7750" level="25" action="removecharge" unproperly="1" />
-	<melee id="7751" level="60" action="removecharge" unproperly="1" />
-	<melee id="7752" level="35" action="removecharge" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="7753" level="65" action="removecharge" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-
-	<!-- Ice -->
-	<melee id="7768" level="20" action="removecharge" unproperly="1" />
-	<melee id="7769" level="25" action="removecharge" unproperly="1" />
-	<melee id="7770" level="60" action="removecharge" unproperly="1" />
-	<melee id="7771" level="35" action="removecharge" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="7772" level="65" action="removecharge" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-
-	<!-- Earth -->
-	<melee id="7859" level="20" action="removecharge" unproperly="1" />
-	<melee id="7860" level="25" action="removecharge" unproperly="1" />
-	<melee id="7861" level="60" action="removecharge" unproperly="1" />
-	<melee id="7862" level="35" action="removecharge" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="7863" level="65" action="removecharge" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-
-	<!-- Energy -->
-	<melee id="7874" level="20" action="removecharge" />
-	<melee id="7875" level="25" action="removecharge" unproperly="1" />
-	<melee id="7876" level="60" action="removecharge" unproperly="1" />
-	<melee id="7877" level="35" action="removecharge" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="7878" level="65" action="removecharge" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-
-	<!--Clubs -->
-	<melee id="2423" level="20" unproperly="1" />
-	<melee id="7381" level="20" unproperly="1" />
-	<melee id="7425" level="20" unproperly="1" />
-	<melee id="7432" level="20" unproperly="1" />
-	<melee id="2434" level="25" unproperly="1" />
-	<melee id="7387" level="25" unproperly="1" />
+	<distance id="7363" level="30" unproperly="1" action="removecount" />
+	<distance id="7364" level="20" unproperly="1" action="removecount" />
+	<distance id="7365" level="40" unproperly="1" action="removecount" />
+	<distance id="7367" level="42" unproperly="1" breakchance="1" />
+	<distance id="7368" level="80" unproperly="1" breakchance="33" />
+	<distance id="7378" level="25" unproperly="1" breakchance="3" />
 	<melee id="7379" level="25" unproperly="1" />
-	<melee id="7430" level="30" unproperly="1" />
-	<melee id="2436" level="30" unproperly="1" />
-	<melee id="7437" level="30" unproperly="1" />
-	<melee id="3961" level="40" unproperly="1" />
-	<melee id="7452" level="30" unproperly="1">
+	<melee id="7380" level="35" unproperly="1">
 		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="7381" level="20" unproperly="1" />
+	<melee id="7382" level="60" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="7383" level="50" unproperly="1" />
+	<melee id="7384" level="60" unproperly="1" />
+	<melee id="7385" level="20" unproperly="1" />
+	<melee id="7386" level="40" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="7387" level="25" unproperly="1" />
+	<melee id="7388" level="55" unproperly="1" />
+	<melee id="7389" level="60" unproperly="1" />
+	<melee id="7390" level="75" unproperly="1" />
+	<melee id="7391" level="50" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="7392" level="35" unproperly="1" />
+	<melee id="7402" level="45" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="7403" level="65" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="7404" level="40" unproperly="1" />
+	<melee id="7405" level="70" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="7406" level="35" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="7407" level="30" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="7408" level="25" unproperly="1" />
+	<melee id="7409" level="50" unproperly="1" />
+	<melee id="7410" level="55" unproperly="1" />
+	<melee id="7411" level="50" unproperly="1" />
+	<melee id="7412" level="45" unproperly="1" />
+	<melee id="7413" level="40" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="7414" level="60" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="7415" level="60" unproperly="1" />
+	<melee id="7416" level="55" unproperly="1" />
+	<melee id="7417" level="65" unproperly="1" />
+	<melee id="7418" level="70" unproperly="1" />
+	<melee id="7419" level="40" unproperly="1" />
+	<melee id="7420" level="70" unproperly="1" />
+	<melee id="7421" level="65" unproperly="1" />
+	<melee id="7422" level="70" unproperly="1" />
+	<melee id="7423" level="85" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="7424" level="30" unproperly="1" />
+	<melee id="7425" level="20" unproperly="1" />
+	<melee id="7426" level="40" unproperly="1" />
+	<melee id="7427" level="45" unproperly="1" />
+	<melee id="7428" level="55" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="7429" level="75" unproperly="1" />
+	<melee id="7430" level="30" unproperly="1" />
+	<melee id="7431" level="80" unproperly="1" />
+	<melee id="7432" level="20" unproperly="1" />
+	<melee id="7433" level="65" unproperly="1" />
+	<melee id="7434" level="75" unproperly="1" />
+	<melee id="7435" level="85" unproperly="1" />
+	<melee id="7436" level="45" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="7437" level="30" unproperly="1" />
+	<distance id="7438" />
+	<melee id="7449" level="25" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
 	</melee>
 	<melee id="7450" level="120" unproperly="1">
 		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
 	</melee>
-	<melee id="2445" level="35" unproperly="1" />
 	<melee id="7451" level="35" unproperly="1" />
-	<melee id="2424" level="45" unproperly="1" />
+	<melee id="7452" level="30" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="7453" level="85" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="7454" level="30" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
 	<melee id="7455" level="80" unproperly="1" />
-	<melee id="7392" level="35" unproperly="1" />
-	<melee id="7426" level="40" unproperly="1" />
-	<melee id="7427" level="45" unproperly="1" />
-	<melee id="2391" level="50" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="7410" level="55" unproperly="1" />
-	<melee id="7428" level="55" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="7415" level="60" unproperly="1" />
-	<melee id="7414" level="60" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="2444" level="65" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="7421" level="65" unproperly="1" />
-	<melee id="2452" level="70" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="7422" level="75" unproperly="1" />
-	<melee id="7429" level="75" unproperly="1" />
-	<melee id="2453" level="75" unproperly="1" />
-	<melee id="7431" level="80" unproperly="1" />
-	<melee id="7409" level="50" unproperly="1" />
-	<melee id="7423" level="85" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="2421" level="85" unproperly="1" />
-	<melee id="8928" level="100" unproperly="1" />
-	<melee id="8929" level="100" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-	<melee id="8927" level="120" unproperly="1" />
-	<melee id="11308" level="55" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-
-	<!-- Fire -->
-	<melee id="7754" level="20" action="removecharge" unproperly="1" />
-	<melee id="7755" level="35" action="removecharge" unproperly="1" />
-	<melee id="7756" level="60" action="removecharge" unproperly="1" />
-	<melee id="7757" level="35" action="removecharge" unproperly="1" />
-	<melee id="7758" level="50" action="removecharge" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-
-	<!-- Ice -->
-	<melee id="7773" level="20" action="removecharge" unproperly="1" />
-	<melee id="7774" level="35" action="removecharge" unproperly="1" />
-	<melee id="7775" level="60" action="removecharge" unproperly="1" />
-	<melee id="7776" level="35" action="removecharge" unproperly="1" />
-	<melee id="7777" level="50" action="removecharge" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-
-	<!-- Earth -->
-	<melee id="7864" level="20" action="removecharge" unproperly="1" />
-	<melee id="7865" level="35" action="removecharge" unproperly="1" />
-	<melee id="7866" level="60" action="removecharge" unproperly="1" />
-	<melee id="7867" level="35" action="removecharge" unproperly="1" />
-	<melee id="7868" level="50" action="removecharge" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-
-	<!-- Energy -->
-	<melee id="7879" level="20" action="removecharge" unproperly="1" />
-	<melee id="7880" level="35" action="removecharge" unproperly="1" />
-	<melee id="7881" level="60" action="removecharge" unproperly="1" />
-	<melee id="7882" level="35" action="removecharge" unproperly="1" />
-	<melee id="7883" level="50" action="removecharge" unproperly="1">
-		<vocation name="Knight" />
-	</melee>
-
-	<!-- Bows and Crossbows -->
-	<distance id="5803" level="75" unproperly="1"> <!-- Arbalest -->
+	<melee id="7456" level="35" unproperly="1" />
+	<melee id="7773" />
+	<melee id="7774" />
+	<distance id="8021" level="45" unproperly="1">
 		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
 	</distance>
-	<distance id="8849" level="45" unproperly="1"> <!-- Modified Crossbow -->
+	<distance id="8022" level="60" unproperly="1">
 		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
 	</distance>
-	<distance id="8850" level="60" unproperly="1"> <!-- Chain Bolter -->
+	<distance id="8023" level="130" unproperly="1">
 		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
 	</distance>
-	<distance id="8853" level="80" unproperly="1"> <!-- Ironworker -->
+	<distance id="8024" level="100" unproperly="1">
 		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
 	</distance>
-	<distance id="8852" level="100" unproperly="1"> <!-- Devileye -->
+	<distance id="8025" level="80" unproperly="1">
 		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
 	</distance>
-	<distance id="8851" level="130" unproperly="1"> <!-- Royal Crossbow -->
+	<distance id="8026" level="80" unproperly="1">
 		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
 	</distance>
-	<distance id="8857" level="40" unproperly="1"> <!-- Silkweaver Bow -->
+	<distance id="8027" level="50" unproperly="1">
 		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
 	</distance>
-	<distance id="8855" level="50" unproperly="1"> <!-- Composite Hornbow -->
+	<distance id="8028" level="60" unproperly="1">
 		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
 	</distance>
-	<distance id="8856" level="60" unproperly="1"> <!-- Yol's Bow -->
+	<distance id="8029" level="40" unproperly="1">
 		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
 	</distance>
-	<distance id="8858" level="70" unproperly="1"> <!-- Elethriel's Elemental Bow -->
+	<distance id="8030" level="70" unproperly="1">
 		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
 	</distance>
-	<distance id="8854" level="80" unproperly="1"> <!-- Warsinger Bow -->
+	<wand id="8082" level="42" mana="13" min="56" max="74" type="death">
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+	</wand>
+	<wand id="8083" level="22" mana="5" min="23" max="37" type="ice">
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+	</wand>
+	<wand id="8084" level="37" mana="13" min="56" max="74" type="earth">
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+	</wand>
+	<wand id="8092" level="37" mana="13" min="56" max="74" type="energy">
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="8093" level="22" mana="5" min="23" max="37" type="fire">
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="8094" level="42" mana="13" min="56" max="74" type="death">
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+	</wand>
+	<melee id="8096" level="110" unproperly="1" />
+	<melee id="8097" level="130" unproperly="1" />
+	<melee id="8098" level="120" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="8099" level="120" unproperly="1" />
+	<melee id="8100" level="100" unproperly="1" />
+	<melee id="8101" level="100" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="8102" level="100" unproperly="1" />
+	<melee id="8103" level="120" unproperly="1" />
+	<melee id="8104" level="100" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="9373" />
+	<melee id="9375" />
+	<melee id="9376" />
+	<distance id="9378" />
+	<melee id="9384" />
+	<melee id="9385" />
+	<melee id="9386" />
+	<melee id="9387" />
+	<melee id="9396" />
+	<melee id="10388" level="60" unproperly="1" />
+	<melee id="10389" level="50" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="10390" level="55" unproperly="1" />
+	<melee id="10392" level="20" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="10406" level="25" unproperly="1" />
+	<melee id="11657" level="58" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="11692" level="82" unproperly="1" />
+	<melee id="11693" level="82" unproperly="1" />
+	<wand id="12603" level="37" mana="9" min="44" max="62" type="death">
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+	</wand>
+	<melee id="12673" />
+	<melee id="12683" level="25" unproperly="1" />
+	<melee id="12731" level="40" unproperly="1" />
+	<wand id="12732" level="40" mana="13" min="56" max="74" type="ice">
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+	</wand>
+	<distance id="12733" level="40" unproperly="1">
 		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
 	</distance>
-
-	<!-- Ammunition -->
-	<distance id="1294" breakchance="3" /> <!-- small stone -->
-	<distance id="2111" action="removecount" /> <!-- snowball -->
-	<distance id="2389" breakchance="3" /> <!-- spear -->
-	<distance id="2399" breakchance="10" /> <!-- throwing star -->
-	<distance id="2410" breakchance="7" /> <!-- throwing knife -->
-	<distance id="2543" action="removecount" /> <!-- bolt -->
-	<distance id="2544" action="removecount" /> <!-- arrow -->
-	<distance id="2545" action="removecount" script="poison_arrow.lua" />
-	<distance id="2546" action="removecount" script="burst_arrow.lua" />
-	<distance id="2547" action="removecount" unproperly="1" level="55" /> <!-- Power Bolt -->
-	<distance id="3965" breakchance="6" unproperly="1" level="20" /> <!-- Hunting Spear -->
-	<distance id="6529" action="removecount" unproperly="1" level="110" /> <!-- Infernal Bolt -->
-	<distance id="7363" action="removecount" unproperly="1" level="30" /> <!-- Piercing Bolt -->
-	<distance id="7364" action="removecount" unproperly="1" level="20" /> <!-- Sniper Arrow -->
-	<distance id="7365" action="removecount" unproperly="1" level="40" /> <!-- Onyx Arrow -->
-	<distance id="7366" breakchance="9" script="viper_star.lua" />
-	<distance id="7367" breakchance="1" unproperly="1" level="42" /> <!-- Enchanted Spear -->
-	<distance id="7368" breakchance="33" unproperly="1" level="80" /> <!-- Assassin Star -->
-	<distance id="7378" breakchance="3" unproperly="1" level="25" /> <!-- Royal Spear -->
-	<distance id="7838" action="removecount" unproperly="1" level="20" /> <!-- Flash Arrow -->
-	<distance id="7839" action="removecount" unproperly="1" level="20" /> <!-- Shiver Arrow -->
-	<distance id="7840" action="removecount" unproperly="1" level="20" /> <!-- Flaming Arrow -->
-	<distance id="7850" action="removecount" unproperly="1" level="20" /> <!-- Earth Arrow -->
+	<wand id="12741" level="40" mana="13" min="56" max="74" type="energy">
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+	</wand>
+	<melee id="13987" level="38" unproperly="1" />
+	<melee id="13991" level="80" unproperly="1" />
+	<melee id="14001" level="90" unproperly="1" />
+	<melee id="14040" level="40" unproperly="1" />
+	<melee id="14043" level="50" unproperly="1" />
+	<melee id="14089" level="70" unproperly="1" />
+	<distance id="14246" level="85" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<distance id="14247" level="50" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<melee id="14250" level="48" unproperly="1" />
+	<distance id="14251" level="30" unproperly="1" action="removecount" />
+	<distance id="14252" level="40" unproperly="1" action="removecount" />
+	<distance id="14768" level="150" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<distance id="15793" level="90" unproperly="1" action="removecount" />
+	<wand id="16096" level="65" mana="17" min="75" max="95" type="energy">
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="16115" level="65" mana="17" min="75" max="95" type="fire">
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="16117" level="65" mana="17" min="75" max="95" type="earth">
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+	</wand>
+	<wand id="16118" level="65" mana="17" min="75" max="95" type="ice">
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+	</wand>
+	<distance id="16141" level="90" unproperly="1" action="removecount" />
+	<distance id="16142" level="70" unproperly="1" action="removecount" />
+	<distance id="16143" level="70" unproperly="1" action="removecount" />
+	<melee id="16160" level="62" unproperly="1" />
+	<melee id="16161" level="120" unproperly="1" />
+	<melee id="16162" level="120" unproperly="1" />
+	<distance id="16163" level="90" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<distance id="16164" level="105" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<melee id="16175" level="120" unproperly="1" />
+	<melee id="17109" unproperly="1" />
+	<distance id="17110" breakchance="3" />
+	<wand id="17111" level="1" mana="2" min="8" max="18" type="energy">
+	</wand>
+	<melee id="17812" level="15" unproperly="1" />
+	<melee id="17813" level="15" unproperly="1" />
+	<melee id="17824" />
+	<melee id="17859" level="20" unproperly="1" />
+	<distance id="19356" level="70" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<distance id="19362" unproperly="1" />
+	<melee id="19400" level="75" unproperly="1" />
+	<melee id="20064" level="75" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="20065" level="120" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="20066" level="250" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="20067" level="75" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="20068" level="120" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="20069" level="250" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="20070" level="75" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="20071" level="120" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="20072" level="250" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="20073" level="75" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="20074" level="120" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="20075" level="250" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="20076" level="75" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="20077" level="120" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="20078" level="250" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="20079" level="75" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="20080" level="120" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="20081" level="250" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<distance id="20082" level="75" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<distance id="20083" level="120" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<distance id="20084" level="250" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<distance id="20085" level="75" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<distance id="20086" level="120" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<distance id="20087" level="250" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<distance id="21158" level="60" unproperly="1" breakchance="2" />
+	<melee id="21171" level="55" unproperly="1" />
+	<melee id="21172" level="25" unproperly="1" />
+	<melee id="21173" level="60" unproperly="1" />
+	<melee id="21174" level="45" unproperly="1" />
+	<melee id="21176" level="55" unproperly="1" />
+	<melee id="21177" level="25" unproperly="1" />
+	<melee id="21178" level="75" unproperly="1" action="removecharge">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="21179" level="75" unproperly="1" action="removecharge">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="21180" level="75" unproperly="1" action="removecharge">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="21219" level="70" unproperly="1" />
+	<wand id="21348" level="1" mana="1" min="4" max="8" type="fire">
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="21350" level="1" mana="1" min="4" max="8" type="ice">
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+	</wand>
+	<distance id="21470" action="removecount" />
+	<melee id="22171" level="50" unproperly="1" />
+	<melee id="22172" level="25" unproperly="1" />
+	<wand id="22183" level="37" mana="13" min="56" max="74" type="earth">
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+	</wand>
+	<melee id="22727" level="70" unproperly="1" />
+	<melee id="22759" level="150" unproperly="1" />
+	<melee id="22760" level="150" unproperly="1" />
+	<melee id="22762" level="150" unproperly="1" />
+	<melee id="22764" level="100" unproperly="1" />
+	<wand id="22765" level="65" mana="17" min="65" max="95" type="energy">
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="22766" level="100" mana="19" min="80" max="110" type="energy">
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+	</wand>
+	<distance id="22866" level="120" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<distance id="22867" level="120" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<wand id="25700" level="80" mana="18" min="63" max="77" type="energy">
+		<vocation name="Sorcerer" />
+		<vocation name="Druid" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Elder Druid" showInDescription="0" />
+	</wand>
+	<distance id="25735" level="60" unproperly="1" breakchance="40" />
+	<distance id="25758" level="150" unproperly="1" action="removecount" />
+	<distance id="25759" level="120" unproperly="1" breakchance="30" />
+	<wand id="25760" level="41" mana="15" min="80" max="100" type="death">
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+	</wand>
+	<melee id="25915" />
+	<melee id="25916" />
+	<melee id="25917" />
+	<melee id="25918" />
+	<melee id="25919" />
+	<melee id="25920" />
+	<melee id="25921" />
+	<melee id="25922" />
+	<melee id="25923" />
+	<melee id="25924" />
+	<melee id="25925" />
+	<melee id="25926" />
+	<melee id="25927" />
+	<melee id="25928" />
+	<melee id="25929" />
+	<melee id="25930" />
+	<melee id="25931" />
+	<melee id="25932" />
+	<melee id="25933" />
+	<melee id="25934" />
+	<melee id="25935" />
+	<melee id="25936" />
+	<melee id="25937" />
+	<melee id="25938" />
+	<melee id="25939" />
+	<melee id="25940" />
+	<melee id="25941" />
+	<melee id="25942" />
+	<melee id="25943" />
+	<melee id="25944" />
+	<melee id="25945" />
+	<melee id="25946" />
+	<melee id="25947" />
+	<melee id="25948" />
+	<melee id="25949" />
+	<melee id="25950" />
+	<melee id="25951" />
+	<melee id="25952" />
+	<melee id="25953" />
+	<melee id="25954" />
+	<melee id="25955" />
+	<melee id="25956" />
+	<melee id="25957" />
+	<melee id="25958" />
+	<melee id="25959" />
+	<melee id="25960" />
+	<melee id="25961" />
+	<melee id="25962" />
+	<melee id="25963" />
+	<melee id="25964" />
+	<melee id="25965" />
+	<melee id="25966" />
+	<melee id="25967" />
+	<melee id="25968" />
+	<melee id="25969" />
+	<melee id="25970" />
+	<melee id="25971" />
+	<melee id="25972" />
+	<melee id="25973" />
+	<melee id="25974" />
+	<melee id="25983" />
+	<melee id="25984" />
+	<melee id="25985" />
+	<melee id="25986" />
+	<melee id="25987" />
+	<melee id="25988" />
+	<melee id="25989" />
+	<melee id="25990" />
+	<melee id="25991" />
+	<melee id="25992" />
+	<melee id="25993" />
+	<melee id="25994" />
+	<melee id="25995" />
+	<melee id="25996" />
+	<melee id="25997" />
+	<melee id="25998" />
+	<melee id="25999" />
+	<melee id="26000" />
+	<melee id="26014" />
+	<melee id="26015" />
+	<melee id="26016" />
+	<melee id="26017" />
+	<melee id="26018" />
+	<melee id="26019" />
+	<melee id="26020" />
+	<melee id="26021" />
+	<melee id="26022" />
+	<melee id="26023" />
+	<melee id="26024" />
+	<melee id="26025" />
+	<melee id="26026" />
+	<melee id="26027" />
+	<melee id="26028" />
+	<melee id="26029" />
+	<melee id="26030" />
+	<melee id="26031" />
+	<melee id="26044" />
+	<melee id="26045" />
+	<melee id="26046" />
+	<melee id="26047" />
+	<melee id="26048" />
+	<melee id="26049" />
+	<melee id="26050" />
+	<melee id="26051" />
+	<melee id="26052" />
+	<melee id="26053" />
+	<melee id="26054" />
+	<melee id="26055" />
+	<melee id="26056" />
+	<melee id="26057" />
+	<melee id="26058" />
+	<melee id="26059" />
+	<melee id="26060" />
+	<melee id="26061" />
+	<melee id="27449" level="200" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="27450" level="200" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="27451" level="200" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="27452" level="200" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="27453" level="200" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="27454" level="200" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<distance id="27455" level="200" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<distance id="27456" level="200" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<wand id="27457" level="200" mana="20" min="80" max="110" type="energy">
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="27458" level="200" mana="20" min="80" max="110" type="ice">
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+	</wand>
+	<melee id="27523" />
+	<melee id="27525" />
+	<melee id="27651" level="250" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="28464" />
+	<distance id="28465" />
+	<wand id="28466" level="0" mana="0" min="0" max="0" type="energy">
+	</wand>
+	<distance id="28478" />
+	<wand id="28479" level="0" mana="0" min="0" max="0" type="energy">
+	</wand>
+	<wand id="28716" level="300" mana="20" min="87" max="101" type="earth">
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+	</wand>
+	<wand id="28717" level="300" mana="21" min="86" max="102" type="energy">
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+	</wand>
+	<distance id="28718" level="300" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<melee id="28723" level="300" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="28724" level="300" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="28725" level="300" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<wand id="28825" level="180" mana="23" min="86" max="98" type="ice">
+		<vocation name="Sorcerer" />
+		<vocation name="Druid" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Elder Druid" showInDescription="0" />
+	</wand>
+	<wand id="28826" level="230" mana="23" min="80" max="120" type="ice">
+		<vocation name="Sorcerer" />
+		<vocation name="Druid" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Elder Druid" showInDescription="0" />
+	</wand>
+	<melee id="28829" level="80" unproperly="1" />
+	<melee id="28830" level="80" unproperly="1" />
+	<melee id="28831" level="80" unproperly="1" />
+	<melee id="28832" level="80" unproperly="1" />
+	<melee id="29286" />
+	<distance id="29417" level="220" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<melee id="29419" level="230" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="29421" level="200" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="29422" level="200" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<wand id="29425" level="180" mana="24" min="88" max="108" type="fire">
+		<vocation name="Sorcerer" />
+		<vocation name="Druid" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Elder Druid" showInDescription="0" />
+	</wand>
+	<melee id="30283" />
+	<distance id="30393" level="220" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<melee id="30395" level="220" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="30396" level="220" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="30398" level="220" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<wand id="30399" level="270" mana="22" min="94" max="100" type="energy">
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="30400" level="220" mana="21" min="70" max="110" type="earth">
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+	</wand>
+	<melee id="31580" level="220" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<distance id="31581" level="250" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<melee id="31614" level="250" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="32093" />
+	<melee id="32616" level="180" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="34082" level="400" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="34083" level="400" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="34084" level="400" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="34085" level="400" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="34086" level="400" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="34087" level="400" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<distance id="34088" level="400" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<distance id="34089" level="400" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<wand id="34090" level="400" mana="21" min="100" max="120" type="death">
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="34091" level="400" mana="21" min="98" max="118" type="ice">
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+	</wand>
+	<distance id="34150" level="270" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<wand id="34151" level="270" mana="20" min="85" max="105" type="ice">
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+	</wand>
+	<wand id="34152" level="220" mana="21" min="89" max="109" type="ice">
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+	</wand>
+	<melee id="34155" level="270" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="34253" level="270" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="34254" level="270" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="35514" level="150" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="35515" level="150" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<distance id="35518" level="150" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<wand id="35521" level="150" mana="19" min="80" max="100" type="ice">
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+	</wand>
+	<wand id="35522" level="150" mana="19" min="80" max="100" type="earth">
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+	</wand>
+	<distance id="35902" level="150" unproperly="1" action="removecount" />
+	<melee id="36657" level="270" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="36658" level="270" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="36659" level="270" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="36660" level="270" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="36661" level="270" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="36662" level="270" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<distance id="36664" level="250" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<distance id="36665" level="250" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<wand id="36668" level="250" mana="22" min="85" max="105" type="fire">
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="36669" level="250" mana="22" min="85" max="105" type="fire">
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="36674" level="250" mana="22" min="85" max="105" type="ice">
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+	</wand>
+	<wand id="36675" level="250" mana="22" min="85" max="105" type="ice">
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+	</wand>
+	<melee id="39155" level="300" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="39156" level="300" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="39157" level="300" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<distance id="39159" level="300" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<wand id="39162" level="250" mana="21" min="90" max="120" type="energy">
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="39163" level="250" mana="22" min="90" max="110" type="ice">
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+	</wand>
+	<melee id="40530" />
+	<melee id="43864" level="600" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="43865" level="600" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="43866" level="600" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="43867" level="600" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="43868" level="600" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="43869" level="600" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="43870" level="600" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="43871" level="600" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="43872" level="600" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="43873" level="600" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="43874" level="600" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="43875" level="600" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<distance id="43877" level="600" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<distance id="43878" level="600" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<distance id="43879" level="600" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<distance id="43880" level="600" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<wand id="43882" level="600" mana="21" min="113" max="125" type="fire">
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="43883" level="600" mana="21" min="103" max="125" type="energy">
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="43885" level="600" mana="20" min="100" max="124" type="earth">
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+	</wand>
+	<wand id="43886" level="600" mana="20" min="100" max="124" type="earth">
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+	</wand>
+	<melee id="47368" level="330" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="47369" level="330" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="47370" level="330" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<distance id="47371" level="330" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<wand id="47372" level="330" mana="20" min="82" max="95" type="energy">
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="47373" level="330" mana="20" min="80" max="95" type="ice">
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+	</wand>
+	<melee id="47374" level="330" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="47375" level="330" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="47376" level="330" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<distance id="47377" level="330" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<distance id="49520" level="300" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<distance id="49522" level="300">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<melee id="49523" level="300" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="49524" level="300" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="49525" level="300" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="49526" level="300" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="49527" level="300" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<wand id="49528" level="300" mana="21" min="95" max="115" type="death">
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="49529" level="300" mana="20" min="90" max="110" type="earth">
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+	</wand>
+	<melee id="49530" level="300" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<distance id="49858" level="300" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<distance id="49859" level="300">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<distance id="49860" level="300" unproperly="1">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<distance id="49861" level="300">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<distance id="49862" level="300">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<distance id="49863" level="300">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+	</distance>
+	<melee id="49864" level="300" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="49865" level="300" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="49866" level="300" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="49867" level="300" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="49868" level="300" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="49869" level="300" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="49870" level="300" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="49871" level="300" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="49872" level="300" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="49873" level="300" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="49874" level="300" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="49875" level="300" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="49876" level="300" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="49877" level="300" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="49878" level="300" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="49879" level="300" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="49880" level="300" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<melee id="49881" level="300" unproperly="1">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+	</melee>
+	<wand id="49882" level="300" mana="21" min="95" max="115" type="death">
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="49883" level="300" mana="21" min="95" max="115" type="death">
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="49884" level="300" mana="21" min="95" max="115" type="death">
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="49885" level="300" mana="20" min="90" max="110" type="earth">
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+	</wand>
+	<wand id="49886" level="300" mana="20" min="90" max="110" type="earth">
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+	</wand>
+	<wand id="49887" level="300" mana="20" min="90" max="110" type="earth">
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+	</wand>
 </weapons>
