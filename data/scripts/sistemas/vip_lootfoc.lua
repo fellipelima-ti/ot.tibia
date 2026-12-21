@@ -267,8 +267,12 @@ function folgaotGuardarNaLootFoc(bolsa, item)
 	return false
 end
 
--- procura a LootFOC no inventario (dentro de mochilas tambem)
+-- procura a LootFOC: no lugar fixo dela (CONST_SLOT_LOOTFOC) e, das compras antigas, no inventario e nas mochilas
 function folgaotAcharLootFoc(player)
+	local fixa = player:getSlotItem(CONST_SLOT_LOOTFOC)
+	if fixa and fixa:isContainer() and fixa:getActionId() == LOOTFOC.actionId then
+		return fixa
+	end
 	local function procurar(container, prof)
 		if prof > 5 then
 			return nil
@@ -315,21 +319,50 @@ function folgaotCriarLootFoc()
 	return bolsa
 end
 
+-- A LootFOC fica presa no personagem, num lugar proprio do inventario (no cliente: o botao embaixo do PvP).
+-- O jogador nao consegue tirar, trocar nem perder ao morrer; so abre e usa.
+function folgaotTemLootFoc(player)
+	return folgaotAcharLootFoc(player) ~= nil
+end
+
 function folgaotEntregarLootFoc(player)
+	if player:getSlotItem(CONST_SLOT_LOOTFOC) then
+		return false, "Voce ja tem a LootFOC (botao embaixo do PvP, no inventario)."
+	end
 	local bolsa = folgaotCriarLootFoc()
 	if not bolsa then
 		return false, "Nao foi possivel criar a LootFOC. Avise um GM."
 	end
-	if player:addItemEx(bolsa) ~= RETURNVALUE_NOERROR then
+	if player:addItemEx(bolsa, false, CONST_SLOT_LOOTFOC) ~= RETURNVALUE_NOERROR then
 		bolsa:remove()
-		return false, "Voce nao tem espaco para a LootFOC. Libere um espaco e tente de novo."
+		return false, "Nao foi possivel entregar a LootFOC. Avise um GM."
 	end
+	player:sendTextMessage(MESSAGE_INFO_DESCR, "Sua LootFOC fica presa no personagem: abra pelo botao dela no inventario, embaixo do PvP.")
 	return true
+end
+
+-- LootFOC comprada antes (solta na mochila) vai para o lugar fixo, com tudo dentro
+local function prenderLootFoc(player)
+	if player:getSlotItem(CONST_SLOT_LOOTFOC) then
+		return
+	end
+	local bolsa = folgaotAcharLootFoc(player)
+	if not bolsa then
+		return
+	end
+	local copia = bolsa:clone()
+	if copia and player:addItemEx(copia, false, CONST_SLOT_LOOTFOC) == RETURNVALUE_NOERROR then
+		bolsa:remove()
+		player:sendTextMessage(MESSAGE_INFO_DESCR, "Sua LootFOC agora fica presa no personagem: abra pelo botao dela no inventario, embaixo do PvP.")
+	elseif copia then
+		copia:remove()
+	end
 end
 
 -- LootFOCs antigas (jewelled backpack) viram a mochila com o desenho do FolgaOt, com tudo dentro
 local trocar = CreatureEvent("FolgaOtLootFocAparencia")
 function trocar.onLogin(player)
+	prenderLootFoc(player)
 	local bolsa = folgaotAcharLootFoc(player)
 	if bolsa then
 		if bolsa:getId() == LOOTFOC.itemAntigo then

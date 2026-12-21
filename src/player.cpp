@@ -2416,6 +2416,13 @@ ReturnValue Player::queryAdd(int32_t index, const Thing& thing, uint32_t count, 
 			break;
 		}
 
+		case CONST_SLOT_LOOTFOC: {
+			// so a propria LootFOC fica nesse lugar
+			const Container* bolsa = item->getContainer();
+			ret = (bolsa && bolsa->isLootFoc()) ? RETURNVALUE_NOERROR : RETURNVALUE_NOTPOSSIBLE;
+			break;
+		}
+
 		case CONST_SLOT_WHEREEVER:
 		case -1:
 			ret = RETURNVALUE_NOTENOUGHROOM;
@@ -2528,11 +2535,16 @@ ReturnValue Player::queryMaxCount(int32_t index, const Thing& thing, uint32_t co
 	return RETURNVALUE_NOERROR;
 }
 
-ReturnValue Player::queryRemove(const Thing& thing, uint32_t count, uint32_t flags, Creature* /*= nullptr*/) const
+ReturnValue Player::queryRemove(const Thing& thing, uint32_t count, uint32_t flags, Creature* actor /*= nullptr*/) const
 {
 	int32_t index = getThingIndex(&thing);
 	if (index == -1) {
 		return RETURNVALUE_NOTPOSSIBLE;
+	}
+
+	// FolgaOt: a LootFOC fica presa no personagem (o jogador nao tira; so os scripts do servidor)
+	if (index == CONST_SLOT_LOOTFOC && actor) {
+		return RETURNVALUE_NOTMOVEABLE;
 	}
 
 	const Item* item = thing.getItem();

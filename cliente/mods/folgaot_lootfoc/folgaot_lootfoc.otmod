@@ -1,0 +1,10 @@
+Module
+  name: folgaot_lootfoc
+  description: FolgaOt - botao da LootFOC no inventario (embaixo do PvP)
+  author: FolgaOt
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1010
+  scripts: [ folgaot_lootfoc ]
+  @onLoad: init()
+  @onUnload: terminate()

@@ -2494,6 +2494,10 @@ void Game::playerRequestTrade(uint32_t playerId, const Position& pos, uint8_t st
 	}
 
 	Item* tradeItem = tradeThing->getItem();
+	if (tradeItem->getParent() == player && player->getThingIndex(tradeItem) == CONST_SLOT_LOOTFOC) {
+		player->sendCancelMessage(RETURNVALUE_NOTMOVEABLE); // FolgaOt: a LootFOC fica presa no personagem
+		return;
+	}
 	if (tradeItem->getClientID() != spriteId || !tradeItem->isPickupable() || tradeItem->hasAttribute(ITEM_ATTRIBUTE_UNIQUEID)) {
 		player->sendCancelMessage(RETURNVALUE_NOTPOSSIBLE);
 		return;
