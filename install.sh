@@ -86,6 +86,17 @@ if [ ! -f "$DIR/config.lua" ]; then
 	    "$DIR/config.lua.dist" > "$DIR/config.lua"
 else
 	sed -i "s/^ip = .*/ip = \"$IP\"/" "$DIR/config.lua"
+	# estagios de experiencia: se o config.lua ainda tem os de fabrica do TFS, passa para os do FolgaOt (config.lua.dist)
+	python3 - "$DIR/config.lua" "$DIR/config.lua.dist" <<'PYESTAGIOS'
+import re, sys
+cfg, dist = sys.argv[1], sys.argv[2]
+s, d = open(cfg).read(), open(dist).read()
+padrao = re.compile(r"experienceStages = \{.*?\n\}", re.S)
+atual, novo = padrao.search(s), padrao.search(d)
+if atual and novo and "multiplier = 7 }" in atual.group(0) and "minlevel = 101, multiplier = 3 }" in atual.group(0):
+	open(cfg, "w").write(s[:atual.start()] + novo.group(0) + s[atual.end():])
+	print("   estagios de experiencia do FolgaOt aplicados no config.lua")
+PYESTAGIOS
 fi
 chmod 640 "$DIR/config.lua"
 echo "   IP do servidor: $IP"

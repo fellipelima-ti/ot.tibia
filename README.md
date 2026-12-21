@@ -184,6 +184,9 @@ Cada etapa é testada no servidor e no cliente antes de seguir.
   (`cliente/init.lua`, imagens em `cliente/data/images`), com a atualização automática. O `montar-cliente.sh` também põe
   os módulos do OTClient que o FolgaOt muda (`cliente/modules`: Cyclopedia no 8.60, FPS e ping no canto) e tira o bot do
   OTClient (`game_bot`): o único bot é o Assistente.
+- ✅ **Ritmo das hunts**: experiência por estágios (levels 1-50: 50x, 51-100: 35x, 101-200: 20x, 201-300: 12x,
+  301+: 8x; `experienceStages` no config.lua), skills 3x, magic level 3x, loot 2x, respawn normal. Na VPS o `install.sh`
+  troca os estágios de fábrica do TFS pelos do FolgaOt (se você já mudou os seus, ele não mexe).
 - ✅ **Recargas das magias como no Tibia atual** (`src/spells.cpp`, `Player::magiaRecarregando`): cada magia tem a sua
   recarga e o grupo (ataque, cura, suporte) só trava pelo `groupCooldown` (2 s). O 8.60 usava uma exaustão só para todas
   as magias de ataque, com a duração da magia lançada: depois de um `utori kor` (30 s) o knight ficava 30 s sem atacar.
