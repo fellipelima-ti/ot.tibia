@@ -7,7 +7,7 @@
 	A FOC fica na conta (accounts.coins): data/lib/canary/compat_canary.lua (FOLGACOINS).
 
 	Ofertas: servicos (XP Boost, bencaos, teleporte), pocoes, runas, outfits, utilidades e montarias.
-	Ainda nao: VIP, LootFOC, moveis/casks/camas para casa, coringas de prey (precisam dos sistemas deles aqui).
+	VIP e LootFOC: data/scripts/sistemas/vip_lootfoc.lua. Ainda nao: moveis/casks/camas para casa, coringas de prey.
 ]]
 
 local OPCODE = 201
@@ -283,6 +283,29 @@ local function montar()
 		return
 	end
 	montado = true
+
+	-- VIP (data/scripts/sistemas/vip_lootfoc.lua)
+	if FOLGAOT_VIP and folgaotVipDar then
+		local V = FOLGAOT_VIP
+		categoria("VIP", 20, 0)
+		local imagens = {[30] = "vip30", [90] = "vip90"}
+		for _, p in ipairs(V.pacotes) do
+			oferta("VIP", 0, string.format("VIP %d dias", p.dias), imagens[p.dias] or "vip30", p.preco, 1,
+				string.format("%d dias de VIP para todos os personagens da conta.\n\n+%d%% de experi\234ncia de monstros, barco e tapete gr\225tis nos NPCs de viagem, autoloot (!autoloot) e recompensa VIP di\225ria (!vip recompensa).\n\nComprar com o VIP ativo soma os dias.",
+					p.dias, V.bonusExp),
+				function(player)
+					return folgaotVipDar(player, p.dias)
+				end)
+		end
+	end
+
+	-- Itens exclusivos
+	if LOOTFOC and folgaotEntregarLootFoc then
+		categoria("Itens FolgaOt", 9, CAT_ITEM)
+		oferta("Itens FolgaOt", CAT_ITEM, "LootFOC", LOOTFOC.itemId, LOOTFOC.preco, 1,
+			"Bolsa m\225gica que N\195O PESA e tem 1.017 espa\231os (4 p\225ginas de bolsa: a principal e mais 3 dentro dela).\n\nCom ela no invent\225rio, os itens da sua lista do !autoloot (VIP) v\227o direto para ela.",
+			folgaotEntregarLootFoc)
+	end
 
 	-- Servicos
 	local servicos = "Servi\231os"

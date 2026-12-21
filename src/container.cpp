@@ -116,6 +116,9 @@ bool Container::unserializeItemNode(OTB::Loader& loader, const OTB::Node& node, 
 void Container::updateItemWeight(int32_t diff)
 {
 	totalWeight += diff;
+	if (isLootFoc()) {
+		return; // o conteudo da LootFOC nao pesa para quem a carrega
+	}
 	if (Container* parentContainer = getParentContainer()) {
 		parentContainer->updateItemWeight(diff);
 	}
@@ -123,6 +126,9 @@ void Container::updateItemWeight(int32_t diff)
 
 uint32_t Container::getWeight() const
 {
+	if (isLootFoc()) {
+		return Item::getWeight(); // FolgaOt: so o peso da bolsa
+	}
 	return Item::getWeight() + totalWeight;
 }
 

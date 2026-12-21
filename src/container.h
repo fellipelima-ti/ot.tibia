@@ -84,8 +84,12 @@ class Container : public Item, public Cylinder
 		bool empty() const {
 			return itemlist.empty();
 		}
+		// FolgaOt: a LootFOC (action id LOOTFOC_ACTIONID) nao pesa e tem 255 espacos
+		bool isLootFoc() const {
+			return getActionId() == LOOTFOC_ACTIONID;
+		}
 		uint32_t capacity() const {
-			return maxSize;
+			return isLootFoc() ? LOOTFOC_CAPACITY : maxSize;
 		}
 
 		ContainerIterator iterator() const;

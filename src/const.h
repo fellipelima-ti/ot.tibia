@@ -689,6 +689,10 @@ static constexpr int32_t PSTRG_MOUNTS_RANGE_START = (PSTRG_RESERVED_RANGE_START 
 static constexpr int32_t PSTRG_MOUNTS_RANGE_SIZE = 10;
 static constexpr int32_t PSTRG_MOUNTS_CURRENTMOUNT = (PSTRG_MOUNTS_RANGE_START + 10);
 
+// FolgaOt: LootFOC (bolsa com este action id) nao pesa e tem 255 espacos; o resto em data/scripts/sistemas/vip_lootfoc.lua
+static constexpr uint16_t LOOTFOC_ACTIONID = 47600;
+static constexpr uint32_t LOOTFOC_CAPACITY = 255;
+
 #define IS_IN_KEYRANGE(key, range) (key >= PSTRG_##range##_START && ((key - PSTRG_##range##_START) <= PSTRG_##range##_SIZE))
 
 #endif

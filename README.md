@@ -173,7 +173,8 @@ Cada etapa é testada no servidor e no cliente antes de seguir.
       baixa só os arquivos que mudaram (de `/cliente_atual/`) e reinicia sozinho.
     - `criar-conta.sh conta "Nome" vocacao [--admin]` (pede a senha na tela) e `virar-gm.sh "Nome"` para a equipe.
     - FolgaCoins (FOC), a moeda do FolgaOt antigo: fica na conta (`accounts.coins`). `!coins` mostra o saldo e o God usa `/coins Nome, 100` (negativo tira). As "tibia coins" dos scripts do Canary são a mesma FOC.
-    - Store de FOC (`data/scripts/sistemas/store_foc.lua`, janela `cliente/modules/game_shop`, botão "Store shop" do cliente): serviços (XP Boost, bênçãos, teleporte), poções, runas, 88 outfits do Tibia atual, utilidades e montarias. O GM muda preços com `/preco nome, valor`. VIP, LootFOC e itens de casa ainda não estão nela.
+    - Store de FOC (`data/scripts/sistemas/store_foc.lua`, janela `cliente/modules/game_shop`, botão "Store shop" do cliente): serviços (XP Boost, bênçãos, teleporte), poções, runas, 88 outfits do Tibia atual, utilidades e montarias. O GM muda preços com `/preco nome, valor`. Itens de casa ainda não estão nela.
+    - VIP (`accounts.vip_ate`, 30 dias = 30 FOC, 90 dias = 80 FOC): +30% de experiência de monstros, barco e tapete grátis, autoloot e recompensa diária (`!vip`, `!vip comprar 30`, `!vip recompensa`; o GM usa `/vip Nome, dias`). LootFOC (450 FOC): bolsa que não pesa, com 1.017 espaços, que recebe o `!autoloot`. Tudo em `data/scripts/sistemas/vip_lootfoc.lua`; o peso zero e os 255 espaços ficam no C++ (`LOOTFOC_ACTIONID`).
 
 ## Depois do roteiro
 

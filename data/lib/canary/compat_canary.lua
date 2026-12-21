@@ -699,6 +699,44 @@ GROUP_TYPE_NONE, GROUP_TYPE_NORMAL, GROUP_TYPE_TUTOR = GROUP_TYPE_NONE or 0, GRO
 GROUP_TYPE_SENIORTUTOR, GROUP_TYPE_GAMEMASTER = GROUP_TYPE_SENIORTUTOR or 3, GROUP_TYPE_GAMEMASTER or 4
 GROUP_TYPE_COMMUNITYMANAGER, GROUP_TYPE_GOD = GROUP_TYPE_COMMUNITYMANAGER or 5, GROUP_TYPE_GOD or 6
 
+-- VIP do FolgaOt (como no FolgaOt antigo): fica na conta (accounts.vip_ate = fim em segundos) e vale para todos os
+-- personagens dela. Comandos e vantagens em data/scripts/sistemas/vip_lootfoc.lua; os NPCs de barco nao cobram do VIP.
+FOLGAOT_VIP = FOLGAOT_VIP or {
+	pacotes = {{dias = 30, preco = 30}, {dias = 90, preco = 80}}, -- dias e preco em FOC
+	bonusExp = 30,        -- % a mais de experiencia de monstros
+	viagemGratis = true,  -- NPCs de barco/tapete nao cobram
+	recompensa = {gold = 20000, pocoes = 30, cada = 7, coinsExtra = 5}, -- !vip recompensa (uma por dia por conta)
+}
+FOLGAOT_VIP.cache = FOLGAOT_VIP.cache or {}
+function FOLGAOT_VIP.fim(accountId, semCache)
+	local c = FOLGAOT_VIP.cache[accountId]
+	if c and not semCache and os.time() - c.quando < 60 then
+		return c.fim
+	end
+	local fim = 0
+	local r = db.storeQuery("SELECT `vip_ate` FROM `accounts` WHERE `id` = " .. tonumber(accountId))
+	if r then
+		fim = result.getNumber(r, "vip_ate")
+		result.free(r)
+	end
+	FOLGAOT_VIP.cache[accountId] = {fim = fim, quando = os.time()}
+	return fim
+end
+function FOLGAOT_VIP.adicionar(accountId, dias)
+	local ok = db.query(string.format("UPDATE `accounts` SET `vip_ate` = GREATEST(`vip_ate`, %d) + %d WHERE `id` = %d",
+		os.time(), math.floor(dias * 86400), tonumber(accountId)))
+	FOLGAOT_VIP.cache[accountId] = nil
+	return ok
+end
+if Player then
+	function Player.isVip(self) return FOLGAOT_VIP.fim(self:getAccountId()) > os.time() end
+	function Player.getVipTime(self) return FOLGAOT_VIP.fim(self:getAccountId()) end
+	function Player.getVipDays(self)
+		local resto = FOLGAOT_VIP.fim(self:getAccountId()) - os.time()
+		return resto > 0 and math.ceil(resto / 86400) or 0
+	end
+end
+
 LIGHT_STATE_DAY = LIGHT_STATE_DAY or 0
 LIGHT_STATE_NIGHT = LIGHT_STATE_NIGHT or 1
 LIGHT_STATE_SUNSET = LIGHT_STATE_SUNSET or 2
