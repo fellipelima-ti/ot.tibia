@@ -102,7 +102,9 @@ ConditionDamage* Monsters::getDamageCondition(ConditionType_t conditionType,
 	// fazia o static_cast escrever fora do objeto
 	ConditionDamage* condition = dynamic_cast<ConditionDamage*>(base);
 	if (!condition) {
-		std::cout << "[Warning - Monsters::getDamageCondition] condicao " << conditionType << " nao e de dano; ignorada" << std::endl;
+		if (conditionType != CONDITION_DRUNK) { // "drunk" tem o seu proprio caminho em deserializeSpell
+			std::cout << "[Warning - Monsters::getDamageCondition] condicao " << conditionType << " nao e de dano; ignorada" << std::endl;
+		}
 		delete base;
 		return nullptr;
 	}

@@ -421,6 +421,7 @@ MESSAGE_EXPERIENCE = MESSAGE_EXPERIENCE or MESSAGE_EVENT_ADVANCE
 MESSAGE_POTION = MESSAGE_POTION or MESSAGE_STATUS_SMALL
 MESSAGE_ADMINISTRATOR = MESSAGE_ADMINISTRATOR or MESSAGE_STATUS_WARNING
 MESSAGE_TRADE = MESSAGE_TRADE or MESSAGE_INFO_DESCR
+Result = Result or result -- Canary: Result.getNumber(...); TFS: result.getNumber(...)
 dofile("data/lib/canary/compat_jogador.lua")
 
 -- Configuracoes do Canary que o config.lua do TFS nao tem: configKeys.X desconhecida vira o proprio nome ("X") e
@@ -483,6 +484,33 @@ if GlobalEvent and rawgetmetatable and not GLOBALEVENT_EXTRA_PENDENTE then
 		end
 		return registrar(self, ...)
 	end
+end
+
+-- pronomes do Canary (libs/functions/pronouns.lua): o TFS nao guarda; vem do sexo do personagem
+PLAYERPRONOUN_UNSET = PLAYERPRONOUN_UNSET or 0
+PLAYERPRONOUN_THEY = PLAYERPRONOUN_THEY or 1
+PLAYERPRONOUN_SHE = PLAYERPRONOUN_SHE or 2
+PLAYERPRONOUN_HE = PLAYERPRONOUN_HE or 3
+PLAYERPRONOUN_ZE = PLAYERPRONOUN_ZE or 4
+if Player and not Player.getPronoun then
+	function Player.getPronoun(self)
+		return self:getSex() == PLAYERSEX_FEMALE and PLAYERPRONOUN_SHE or PLAYERPRONOUN_HE
+	end
+end
+
+-- Forja do Canary (monstros influenced/fiendish): o TFS nao tem; sem monstros fiendish, a lib carrega e o
+-- "find fiend" responde que nao ha nenhum
+FORGE_NORMAL_MONSTER = FORGE_NORMAL_MONSTER or 0
+FORGE_INFLUENCED_MONSTER = FORGE_INFLUENCED_MONSTER or 1
+FORGE_FIENDISH_MONSTER = FORGE_FIENDISH_MONSTER or 2
+if Game and not Game.getFiendishMonsters then
+	function Game.getFiendishMonsters() return {} end
+end
+if Game and not Game.getInfluencedMonsters then
+	function Game.getInfluencedMonsters() return {} end
+end
+if Creature and not Creature.getForgeStack then
+	function Creature.getForgeStack() return 0 end
 end
 
 LIGHT_STATE_DAY = LIGHT_STATE_DAY or 0

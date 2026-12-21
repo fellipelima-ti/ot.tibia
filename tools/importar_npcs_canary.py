@@ -60,13 +60,18 @@ def main():
 		if not f.endswith('.lua'):
 			continue
 		t = open(os.path.join(base, f), encoding='utf-8', errors='replace').read()
-		m = re.search(r'internalNpcName\s*=\s*"([^"]+)"', t)
+		# nome que o jogador ve: internalNpcName, ou a variavel npcName, ou npcConfig.name / description, ou o do createNpcType
+		m = (re.search(r'internalNpcName\s*=\s*"([^"]+)"', t) or re.search(r'local\s+npcName\s*=\s*"([^"]+)"', t)
+			or re.search(r'npcConfig\.name\s*=\s*"([^"]+)"', t) or re.search(r'npcConfig\.description\s*=\s*"([^"]+)"', t)
+			or re.search(r'Game\.createNpcType\(\s*"([^"]+)"', t))
 		if not m:
 			sem_nome.append(f)
 			continue
 		nome = m.group(1)  # nome que o jogador ve
 		# nome do tipo (o do spawn no mapa e o do arquivo .xml): Game.createNpcType("Buddel (Helheim)") -> "Buddel"
 		tipo = re.search(r'Game\.createNpcType\(\s*"([^"]+)"', t)
+		if not tipo:
+			tipo = re.search(r'Game\.createNpcType\(\s*npcName\s*\)', t) and m
 		arquivo = tipo.group(1) if tipo else nome
 		if nome.lower() in PULAR:
 			continue

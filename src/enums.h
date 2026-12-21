@@ -152,6 +152,14 @@ enum SpellGroup_t : uint8_t {
 	SPELLGROUP_HEALING = 2,
 	SPELLGROUP_SUPPORT = 3,
 	SPELLGROUP_SPECIAL = 4,
+	// grupos secundarios do Tibia atual (mesmos numeros do Canary): recarga compartilhada
+	SPELLGROUP_CONJURE = 5,
+	SPELLGROUP_CRIPPLING = 6,
+	SPELLGROUP_FOCUS = 7,
+	SPELLGROUP_ULTIMATESTRIKES = 8,
+	SPELLGROUP_BURSTS_OF_NATURE = 9,
+	SPELLGROUP_GREAT_BEAMS = 10,
+	SPELLGROUP_VIRTUE = 11,
 };
 
 enum SpellType_t : uint8_t {

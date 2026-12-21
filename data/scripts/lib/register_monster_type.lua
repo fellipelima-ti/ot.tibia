@@ -60,9 +60,11 @@ registerMonsterType.maxSummons = function(mtype, mask)
 		mtype:maxSummons(mask.maxSummons)
 	end
 end
+-- racas novas do Canary que o TFS nao tem: o sangue mais parecido
+local RACAS_CANARY = {ink = "venom", candy = "blood", chocolate = "blood"}
 registerMonsterType.race = function(mtype, mask)
 	if mask.race then
-		mtype:race(mask.race)
+		mtype:race(RACAS_CANARY[mask.race] or mask.race)
 	end
 end
 registerMonsterType.manaCost = function(mtype, mask)
@@ -307,6 +309,13 @@ local function AbilityTableToSpell(ability)
 			end
 			if ability.speedChange and not ability.speed then -- Canary usa speedChange
 				ability.speed = ability.speedChange
+			end
+			if ability.name == "speed" and not ability.speed then
+				-- alguns monstros do Canary nao trazem o valor: usa o "dano" (ex.: Ice Dragon -400) ou uma lentidao padrao,
+				-- como o Canary faz quando falta (paralyze)
+				local valor = ability.maxDamage ~= 0 and ability.maxDamage or ability.minDamage
+				ability.speed = (valor and valor ~= 0) and valor or -350
+				ability.minDamage, ability.maxDamage = nil, nil
 			end
 			if ability.speed then
 				if type(ability.speed) ~= "table" then
