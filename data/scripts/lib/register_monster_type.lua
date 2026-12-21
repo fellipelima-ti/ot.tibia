@@ -285,8 +285,13 @@ local function AbilityTableToSpell(ability)
 			end
 		else
 			spell:setType(ability.name)
+			local ehCondicao = ability.name == "condition" -- Canary: type = CONDITION_*, dano vai para a condicao
 			if ability.type then
-				spell:setCombatType(ability.type)
+				if ehCondicao then
+					spell:setConditionType(ability.type)
+				else
+					spell:setCombatType(ability.type)
+				end
 			end
 			if ability.interval then
 				spell:setInterval(ability.interval)
@@ -328,7 +333,11 @@ local function AbilityTableToSpell(ability)
 				spell:setCombatRing(ability.ring)
 			end
 			if ability.minDamage and ability.maxDamage then
-				spell:setCombatValue(ability.minDamage, ability.maxDamage)
+				if ehCondicao then
+					spell:setConditionDamage(ability.minDamage, ability.maxDamage, ability.startDamage or 0)
+				else
+					spell:setCombatValue(ability.minDamage, ability.maxDamage)
+				end
 			end
 			if ability.effect then
 				spell:setCombatEffect(ability.effect)

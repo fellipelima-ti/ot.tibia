@@ -428,6 +428,16 @@ dofile("data/lib/canary/compat_jogador.lua")
 if configKeys and configManager and not CONFIG_CANARY then
 	CONFIG_CANARY = {
 		ADVENTURERSBLESSING_LEVEL = 21,
+		GLOBAL_SERVER_SAVE_TIME = "09:55:00", -- o mesmo do data/scripts/sistemas/server_save.lua
+		GLOBAL_SERVER_SAVE_NOTIFY_DURATION = 5,
+		RATE_BOSS_HEALTH = 1.0,
+		RATE_SPELL_COOLDOWN = 1.0,
+		RATE_EXERCISE_TRAINING_SPEED = 1.0,
+		RATE_OFFLINE_TRAINING_SPEED = 1.0,
+		FORGE_AMOUNT_MULTIPLIER = 3.0,
+		LOYALTY_BONUS_PERCENTAGE_MULTIPLIER = 1.0,
+		PARTY_SHARE_LOOT_BOOSTS_DIMINISHING_FACTOR = 0.7,
+		MARKET_OFFER_DURATION = 30 * 24 * 60 * 60,
 	}
 	setmetatable(configKeys, {__index = function(_, k) return k end})
 	local num, bool, str = configManager.getNumber, configManager.getBoolean, configManager.getString
@@ -442,5 +452,90 @@ if configKeys and configManager and not CONFIG_CANARY then
 	configManager.getString = function(k)
 		if type(k) == "string" then return type(CONFIG_CANARY[k]) == "string" and CONFIG_CANARY[k] or "" end
 		return str(k)
+	end
+	configManager.getFloat = configManager.getFloat or function(k)
+		if type(k) == "string" then return tonumber(CONFIG_CANARY[k]) or 0 end
+		return num(k)
+	end
+end
+
+-- GlobalEvent do Canary com tipos que o TFS nao tem: onSave (server save) e onPeriodChange (dia/noite).
+-- Ficam guardados aqui e sao disparados por data/scripts/sistemas/eventos_globais_canary.lua.
+EVENTOS_GLOBAIS_CANARY = EVENTOS_GLOBAIS_CANARY or {onSave = {}, onPeriodChange = {}}
+if GlobalEvent and rawgetmetatable and not GLOBALEVENT_EXTRA_PENDENTE then
+	GLOBALEVENT_EXTRA_PENDENTE = setmetatable({}, {__mode = "k"})
+	local mt = rawgetmetatable("GlobalEvent")
+	local anterior = mt.__newindex
+	mt.__newindex = function(self, key, value)
+		if EVENTOS_GLOBAIS_CANARY[key] then
+			GLOBALEVENT_EXTRA_PENDENTE[self] = {tipo = key, fn = value}
+			return
+		end
+		return anterior(self, key, value)
+	end
+	local registrar = GlobalEvent.register
+	GlobalEvent.register = function(self, ...)
+		local extra = GLOBALEVENT_EXTRA_PENDENTE[self]
+		if extra then
+			table.insert(EVENTOS_GLOBAIS_CANARY[extra.tipo], extra.fn)
+			GLOBALEVENT_EXTRA_PENDENTE[self] = nil
+			return true
+		end
+		return registrar(self, ...)
+	end
+end
+
+LIGHT_STATE_DAY = LIGHT_STATE_DAY or 0
+LIGHT_STATE_NIGHT = LIGHT_STATE_NIGHT or 1
+LIGHT_STATE_SUNSET = LIGHT_STATE_SUNSET or 2
+LIGHT_STATE_SUNRISE = LIGHT_STATE_SUNRISE or 3
+
+-- periodo do dia pelo relogio do Tibia (mesmos limites do game.h: 06:00, 08:00, 18:00, 20:00)
+function periodoDoDiaCanary()
+	local t = getWorldTime()
+	if t >= 360 and t < 480 then
+		return LIGHT_STATE_SUNRISE
+	elseif t >= 480 and t < 1080 then
+		return LIGHT_STATE_DAY
+	elseif t >= 1080 and t < 1200 then
+		return LIGHT_STATE_SUNSET
+	end
+	return LIGHT_STATE_NIGHT
+end
+
+if TalkAction and not TalkAction.groupType then
+	-- Canary: "normal" = qualquer jogador; outro grupo = so equipe
+	function TalkAction.groupType(self, grupo)
+		if grupo ~= "normal" and self.access then
+			self:access(true)
+		end
+		return true
+	end
+end
+
+if Item and not Item.setDuration then
+	-- item:setDuration(minDuration, maxDuration = 0, decayTo = 0, showDuration = true) - duracao em segundos
+	function Item.setDuration(self, minimo, maximo)
+		local duracao = minimo or 0
+		if maximo and maximo > duracao then
+			duracao = math.random(duracao, maximo)
+		end
+		return self:setAttribute(ITEM_ATTRIBUTE_DURATION, duracao * 1000)
+	end
+end
+
+if Game and not Game.getSoulCoreItems then
+	local soulCores
+	function Game.getSoulCoreItems()
+		if not soulCores then
+			soulCores = {}
+			for id = 40000, 65000 do
+				local it = ItemType(id)
+				if it and it:getId() == id and it:getName():sub(-10) == " soul core" then
+					soulCores[#soulCores + 1] = it
+				end
+			end
+		end
+		return soulCores
 	end
 end

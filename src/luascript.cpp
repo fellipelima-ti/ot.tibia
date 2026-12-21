@@ -6415,8 +6415,18 @@ int LuaScriptInterface::luaItemSetAttribute(lua_State* L)
 
 	if (ItemAttributes::isIntAttrType(attribute)) {
 		if (attribute == ITEM_ATTRIBUTE_UNIQUEID) {
-			reportErrorFunc(L, "Attempt to set protected key \"uid\"");
-			pushBoolean(L, false);
+			// Canary (tabelas de startup): troca o uid de um item do mapa, como o setAttribute do Canary
+			const int32_t uid = getNumber<int32_t>(L, 3);
+			if (uid <= 0 || uid > 0xFFFF || !item->getParent()) {
+				pushBoolean(L, false);
+				return 1;
+			}
+			if (item->getUniqueId() != 0) {
+				g_game.removeUniqueItem(item->getUniqueId());
+				item->removeAttribute(ITEM_ATTRIBUTE_UNIQUEID);
+			}
+			item->setUniqueId(static_cast<uint16_t>(uid));
+			pushBoolean(L, item->getUniqueId() == uid);
 			return 1;
 		}
 

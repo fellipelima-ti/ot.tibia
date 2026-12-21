@@ -55,6 +55,10 @@ Cada etapa é testada no servidor e no cliente antes de seguir.
      `data/scripts/lib/register_monster_type.lua` aceita o que o Canary escreve diferente (loot pelo nome, `speedChange`)
      e `mType.onSpawn` funciona pelo evento de spawn do TFS (`data/scripts/canary_monstros.lua`).
    - Magias próprias dos monstros em `data/scripts/spells/monster` e as áreas de magia do Canary em `data/scripts/lib/areas_canary.lua`.
+   - A pasta `data/scripts/monsters` carrega por último (`src/script.cpp`), depois de todas as magias que os monstros usam.
+   - Tabelas de startup do Canary (baús de quest, portas, alavancas, teleports, placas) em `data/lib/canary/startup`, aplicadas no boot pelo `map_attributes_loader.lua`.
+   - Mapas extras do Canary (world changes e quests) em `data/world/world_changes` e `data/world/quest`.
+   - Server save em `data/scripts/sistemas/server_save.lua`; ele também dispara os eventos `onSave` dos scripts do Canary (`onPeriodChange` é disparado por `eventos_globais_canary.lua`).
    - NPCs: `tools/importar_npcs_canary.py <pasta do canary>` grava um .xml por NPC e roda o script do Canary pela camada
      `data/npc/lib/canary_compat.lua` (lojas na janela de troca, interação com vários jogadores).
    - `Storage.*` do Canary em `data/lib/canary/storages.lua` (mesmos números do Canary, para as quests das próximas etapas).

@@ -11,10 +11,11 @@ local function createRandomMonster(position, availableMonsters)
 
 	local monsterName = availableMonsters[math.random(#availableMonsters)]
 	local monster = Game.createMonster(monsterName, position)
-	if monster then
+	if monster and monster.setSpawnPosition then
 		monster:setSpawnPosition()
 		monster:remove()
 	end
+	-- FolgaOt (TFS): sem setSpawnPosition o monstro fica no mapa durante a lua cheia, sem respawn
 	return true
 end
 

@@ -66,7 +66,17 @@ bool Scripts::loadScripts(std::string folderName, bool isLib, bool reload)
 			v.push_back(it->path());
 		}
 	}
-	sort(v.begin(), v.end());
+	// a pasta data/scripts/monsters vai por ultimo: os monstros procuram as magias pelo nome ao registrar
+	// (magias de monstro e de jogador do Canary ficam em data/scripts/spells)
+	const auto monstros = (dir / "monsters").string();
+	std::sort(v.begin(), v.end(), [&monstros](const fs::path& a, const fs::path& b) {
+		const bool ma = a.string().compare(0, monstros.size(), monstros) == 0;
+		const bool mb = b.string().compare(0, monstros.size(), monstros) == 0;
+		if (ma != mb) {
+			return mb;
+		}
+		return a < b;
+	});
 	std::string redir;
 	for (auto it = v.begin(); it != v.end(); ++it) {
 		const std::string scriptFile = it->string();

@@ -209,8 +209,12 @@ bool IOMap::parseMapDataAttributes(OTB::Loader& loader, const OTB::Node& mapNode
 				break;
 
 			default:
-				setLastErrorString("Unknown header node.");
-				return false;
+				// mapas do Canary trazem o arquivo de NPCs e de zonas no cabecalho: sao textos, o TFS so pula
+				if (!propStream.readString(tmp)) {
+					setLastErrorString("Unknown header node.");
+					return false;
+				}
+				break;
 		}
 	}
 	return true;
