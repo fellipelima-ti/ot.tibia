@@ -7,7 +7,7 @@
 	A FOC fica na conta (accounts.coins): data/lib/canary/compat_canary.lua (FOLGACOINS).
 
 	Ofertas: servicos (XP Boost, bencaos, teleporte), pocoes, runas, outfits, utilidades e montarias.
-	VIP e LootFOC: data/scripts/sistemas/vip_lootfoc.lua. Ainda nao: moveis/casks/camas para casa, coringas de prey.
+	VIP e LootFOC: data/scripts/sistemas/vip_lootfoc.lua. Casa: data/scripts/sistemas/kits_casa.lua e data/scripts/lib/store_casa.lua. Ainda nao: coringas de prey.
 ]]
 
 local OPCODE = 201
@@ -389,6 +389,65 @@ local function montar()
 				return true
 			end)
 	end)
+
+	-- Casa: decoracoes, moveis, upgrades, casks/kegs e camas vem num kit (data/scripts/sistemas/kits_casa.lua)
+	if STORE_CASA and folgaotCriarKit then
+		local function darKit(id, nome, extra)
+			return function(player)
+				local kit = folgaotCriarKit(id, nome, extra)
+				if not kit then
+					return false, "Nao foi possivel criar o kit."
+				end
+				if player:addItemEx(kit) ~= RETURNVALUE_NOERROR then
+					kit:remove()
+					return false, "Voce nao tem espaco na mochila. Libere e tente de novo."
+				end
+				return true
+			end
+		end
+		local KIT_TEXTO = "\n\nVem num kit: use o kit dentro da sua casa, olhando para um piso livre, para montar. Para guardar de novo, !embrulhar olhando para o m\243vel."
+		categoria("Casa", 13, CAT_ITEM)
+		local function casa(titulo, lista, texto)
+			categoria(titulo, 13, CAT_ITEM, "Casa")
+			for _, k in ipairs(lista) do
+				oferta(titulo, CAT_ITEM, k[1], k[2], k[4], 1, k[1] .. ".\n\n" .. texto .. KIT_TEXTO, darKit(k[2], k[1]))
+			end
+		end
+		-- listas grandes viram faixas de letras (a mensagem de cada categoria tem tamanho maximo)
+		local function emFaixas(base, lista, texto)
+			local ord = {}
+			for _, k in ipairs(lista) do ord[#ord + 1] = k end
+			table.sort(ord, function(x, y) return x[1]:lower() < y[1]:lower() end)
+			local n = math.max(1, math.ceil(#ord / 45))
+			local por = math.ceil(#ord / n)
+			for c = 1, n do
+				local parte = {}
+				for x = (c - 1) * por + 1, math.min(#ord, c * por) do parte[#parte + 1] = ord[x] end
+				if #parte > 0 then
+					local titulo = n == 1 and base or string.format("%s %s-%s", base, parte[1][1]:sub(1, 1):upper(), parte[#parte][1]:sub(1, 1):upper())
+					casa(titulo, parte, texto)
+				end
+			end
+		end
+		emFaixas("Decora\231\245es", STORE_CASA.decoracoes, "Decora\231\227o para a sua casa.")
+		emFaixas("M\243veis", STORE_CASA.moveis, "M\243vel para a sua casa.")
+		casa("Upgrades da casa", STORE_CASA.upgrades, "Funciona de verdade: caixa de correio, santu\225rio de imbuement e santu\225rio de recompensa di\225ria.")
+		categoria("Casks e kegs", 13, CAT_ITEM, "Casa")
+		for _, lista in ipairs({STORE_CASA.casks, STORE_CASA.kegs}) do
+			for _, k in ipairs(lista) do
+				oferta("Casks e kegs", CAT_ITEM, k[1], k[2], k[4], 1,
+					string.format("%s com %d cargas.\n\nMonte na sua casa e use para encher os frascos vazios (empty potion flask) da sua mochila: cada carga vira uma po\231\227o.", k[1], k[3]) .. KIT_TEXTO,
+					darKit(k[2], k[1], {cargas = k[3]}))
+			end
+		end
+		categoria("Camas", 13, CAT_ITEM, "Casa")
+		for _, k in ipairs(STORE_CASA.camas) do
+			oferta("Camas", CAT_ITEM, k[1], k[2], k[4], 1,
+				k[1] .. ".\n\nDurma para recuperar vida e mana e treinar enquanto estiver fora. O kit monta as 2 partes: olhe para um piso livre da casa com outro piso livre depois dele.",
+				darKit(k[2], k[1], {par = k[3], dir = k[5]}))
+		end
+		ofertas["Casa"] = nil -- a categoria de cima so agrupa
+	end
 
 	-- Utilidades
 	categoria("Utilidades", 17, CAT_EXTRA)
