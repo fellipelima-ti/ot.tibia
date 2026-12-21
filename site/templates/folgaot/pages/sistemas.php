@@ -27,6 +27,9 @@ $title = 'Sistemas do FolgaOt';
 		<p>Ponha itens à venda e compre de outros jogadores, mesmo com o vendedor desligado. <a href="<?php echo getLink('mercado'); ?>">Ver ofertas</a></p></div>
 	<div class="fo-card"><h3>&#127873; Recompensa diária</h3>
 		<p>Entre todo dia para pegar o prêmio: ouro, poções, experiência em dobro e exalted cores.</p></div>
+	<div class="fo-card"><h3>&#129302; Assistente (bot do FolgaOt)</h3>
+		<p>O único bot permitido: cura, rotação de magias de ataque (cada magia com a sua recarga), cavebot que caça sozinho
+		e explora a cave, anel e amuleto, amigos e mais. No cliente FolgaOt, botão Assistente ou Ctrl+J.</p></div>
 	<div class="fo-card"><h3>&#128014; Montarias</h3>
 		<p>As 236 montarias do Tibia atual, ganhas nas quests. Aparecem no cliente FolgaOt.</p></div>
 </div>

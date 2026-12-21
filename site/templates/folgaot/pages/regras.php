@@ -3,7 +3,7 @@ defined('MYAAC') or die('Direct access not allowed!');
 $title = 'Regras';
 $regras = [
 	'Respeite os outros jogadores. Ofensas, racismo e assédio dão banimento.',
-	'Programas de bot, macro ou trapaça (MageBot, ElfBot, NeoBot, vBot e parecidos) são proibidos.',
+	'Bot: só é permitido o Assistente que já vem no cliente FolgaOt (botão Assistente ou Ctrl+J). Programas externos de bot, macro ou trapaça (MageBot, ElfBot, NeoBot, vBot e parecidos) são proibidos.',
 	'Proibido usar bugs. Achou um? Avise a equipe.',
 	'Nomes ofensivos ou que imitem a equipe (GM, God, Admin) serão trocados ou banidos.',
 	'Vender personagens ou itens por dinheiro real fora do jogo é proibido.',

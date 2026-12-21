@@ -47,6 +47,7 @@ class Party;
 class SchedulerTask;
 class Bed;
 class Guild;
+class Spell;
 
 enum skillsid_t {
 	SKILLVALUE_LEVEL = 0,
@@ -1119,6 +1120,15 @@ class Player final : public Creature, public Cylinder
 		int64_t lastWalkthroughAttempt = 0;
 		int64_t lastPing;
 		int64_t lastToggleMount = 0;
+
+		// FolgaOt: recargas como no Tibia atual - cada magia tem a sua e cada grupo (ataque, cura, suporte) trava so
+		// pelo groupCooldown da magia lancada (o 8.60 tinha uma exaustao so para todas as magias de ataque)
+		std::unordered_map<const Spell*, int64_t> recargaMagia;
+		std::map<uint8_t, int64_t> recargaGrupo;
+	public:
+		bool magiaRecarregando(const Spell* spell, int64_t agora) const;
+		void comecarRecarga(const Spell* spell, int64_t agora);
+	private:
 		int64_t lastPong;
 		int64_t nextAction = 0;
 

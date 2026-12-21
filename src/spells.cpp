@@ -548,7 +548,10 @@ bool Spell::playerSpellCheck(Player* player) const
 
 	if (!player->hasFlag(PlayerFlag_HasNoExhaustion)) {
 		bool exhaust = false;
-		if (aggressive) {
+		if (group != SPELLGROUP_NONE) {
+			// FolgaOt: recarga da magia e do grupo dela (Tibia atual)
+			exhaust = player->magiaRecarregando(this, OTSYS_TIME());
+		} else if (aggressive) {
 			if (player->hasCondition(CONDITION_EXHAUST_COMBAT)) {
 				exhaust = true;
 			}
@@ -740,7 +743,9 @@ void Spell::postCastSpell(Player* player, bool finishedCast /*= true*/, bool pay
 {
 	if (finishedCast) {
 		if (!player->hasFlag(PlayerFlag_HasNoExhaustion)) {
-			if (cooldown > 0) {
+			if (group != SPELLGROUP_NONE) {
+				player->comecarRecarga(this, OTSYS_TIME());
+			} else if (cooldown > 0) {
 				if (aggressive) {
 					player->addCombatExhaust(cooldown);
 				} else {

@@ -30,6 +30,7 @@
 #include "monster.h"
 #include "movement.h"
 #include "scheduler.h"
+#include "spells.h"
 #include "weapons.h"
 
 #include <fmt/format.h>
@@ -4662,5 +4663,38 @@ void Player::updateRegeneration()
 		condition->setParam(CONDITION_PARAM_HEALTHTICKS, vocation->getHealthGainTicks() * 1000);
 		condition->setParam(CONDITION_PARAM_MANAGAIN, vocation->getManaGainAmount());
 		condition->setParam(CONDITION_PARAM_MANATICKS, vocation->getManaGainTicks() * 1000);
+	}
+}
+
+// ===================== FolgaOt: recargas das magias (Tibia atual) =====================
+bool Player::magiaRecarregando(const Spell* spell, int64_t agora) const
+{
+	auto it = recargaMagia.find(spell);
+	if (it != recargaMagia.end() && it->second > agora) {
+		return true;
+	}
+	auto grupo = recargaGrupo.find(spell->getGroup());
+	if (grupo != recargaGrupo.end() && grupo->second > agora) {
+		return true;
+	}
+	if (spell->getSecondaryGroup() != SPELLGROUP_NONE) {
+		auto segundo = recargaGrupo.find(spell->getSecondaryGroup());
+		if (segundo != recargaGrupo.end() && segundo->second > agora) {
+			return true;
+		}
+	}
+	return false;
+}
+
+void Player::comecarRecarga(const Spell* spell, int64_t agora)
+{
+	if (spell->getCooldown() > 0) {
+		recargaMagia[spell] = agora + spell->getCooldown();
+	}
+	if (spell->getGroupCooldown() > 0) {
+		recargaGrupo[spell->getGroup()] = agora + spell->getGroupCooldown();
+	}
+	if (spell->getSecondaryGroup() != SPELLGROUP_NONE && spell->getSecondaryCooldown() > 0) {
+		recargaGrupo[spell->getSecondaryGroup()] = agora + spell->getSecondaryCooldown();
 	}
 }

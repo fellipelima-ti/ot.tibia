@@ -16,6 +16,14 @@ $grupos = [
 		['!montar', 'monta ou desmonta (no cliente FolgaOt: Ctrl+R)'],
 		['!montarias', 'lista as suas montarias'],
 	],
+	'Assistente (o bot do FolgaOt)' => [
+		['Ctrl+J', 'abre o Assistente: cura, combate com rotação de magias, suporte, equipamento, cavebot e outros'],
+		['Montar rotação / Montar cura', 'na aba Combate ou Cura: preenche a lista com as magias da sua vocação e level'],
+	],
+	'Suporte' => [
+		['!ticket &lt;mensagem&gt;', 'abre um chamado com a equipe (ou use a janela Suporte / a página Suporte do site)'],
+		['!tickets', 'mostra os seus chamados'],
+	],
 	'Partes do equipamento' => [
 		['cabeca, amuleto, armadura, arma, escudo, pernas, botas, anel', 'os nomes usados em !imbuir e !forja'],
 	],

@@ -1,0 +1,331 @@
+AssistAba < Button
+  height: 24
+  width: 80
+  margin-right: 3
+  font: verdana-11px-antialised
+
+AssistLinha < Panel
+  height: 38
+  background-color: #2a221f
+  border-width: 1
+  border-color: #3d2d26
+  margin-bottom: 2
+  focusable: true
+  $focus:
+    background-color: #3a302b
+
+  UIWidget
+    id: icone
+    size: 32 32
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 3
+    phantom: true
+
+  Item
+    id: item
+    size: 32 32
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 3
+    virtual: true
+    phantom: true
+
+  Label
+    id: nome
+    anchors.left: parent.left
+    anchors.top: parent.top
+    margin-left: 40
+    margin-top: 4
+    width: 170
+    color: #e8d8c0
+    font: verdana-11px-antialised
+
+  Label
+    id: sub
+    anchors.left: nome.left
+    anchors.top: nome.bottom
+    margin-top: 1
+    width: 170
+    color: #a89a88
+    font: verdana-11px-antialised
+
+  Label
+    id: cond
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 215
+    width: 110
+    text-align: center
+    color: #e88b7c
+
+  Label
+    id: soSe
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 330
+    width: 105
+    text-align: center
+    color: #c8bba8
+
+  Label
+    id: prio
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 440
+    width: 20
+    text-align: center
+
+  Button
+    id: subir
+    text: ^
+    size: 18 16
+    anchors.left: prio.right
+    anchors.top: parent.top
+    margin-top: 2
+
+  Button
+    id: descer
+    text: v
+    size: 18 16
+    anchors.left: prio.right
+    anchors.bottom: parent.bottom
+    margin-bottom: 2
+
+  Button
+    id: editar
+    text: Editar
+    size: 46 20
+    anchors.right: apagar.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 3
+
+  Button
+    id: apagar
+    text: X
+    size: 22 20
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 4
+
+AssistCampo < Panel
+  height: 24
+  margin-top: 4
+
+  Label
+    id: rotulo
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    width: 135
+    color: #e0aa48
+
+MainWindow
+  id: assistWindow
+  text: Assistente FolgaOt
+  size: 700 500
+  @onEscape: modules.folgaot_assistente.fechar()
+
+  Panel
+    id: abas
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 26
+    layout:
+      type: horizontalBox
+
+  Label
+    id: titulo
+    anchors.top: abas.bottom
+    anchors.left: parent.left
+    margin-top: 8
+    color: #e0aa48
+    text-auto-resize: true
+
+  Button
+    id: ligado
+    anchors.top: abas.bottom
+    anchors.right: parent.right
+    margin-top: 4
+    size: 90 22
+
+  Button
+    id: adicionar
+    text: + Adicionar
+    anchors.top: abas.bottom
+    anchors.right: ligado.left
+    margin-top: 4
+    margin-right: 4
+    size: 90 22
+
+  Button
+    id: rotacao
+    !text: tr('Montar rotacao')
+    anchors.top: abas.bottom
+    anchors.right: adicionar.left
+    margin-top: 4
+    margin-right: 4
+    size: 110 22
+    !tooltip: tr('Preenche a lista com as magias da sua vocacao e level: ataque (as mais fortes primeiro) ou cura.')
+
+  Panel
+    id: cabecalho
+    anchors.top: ligado.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 4
+    height: 18
+    background-color: #1a1412
+
+    Label
+      text: Fonte
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 40
+      color: #c8bba8
+    Label
+      id: hCond
+      text: Condição
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 215
+      width: 110
+      text-align: center
+      color: #c8bba8
+    Label
+      id: hSoSe
+      text: Só se
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 330
+      width: 105
+      text-align: center
+      color: #c8bba8
+    Label
+      text: Prioridade
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 430
+      color: #c8bba8
+    Label
+      text: Ações
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 22
+      color: #c8bba8
+
+  ScrollablePanel
+    id: lista
+    anchors.top: cabecalho.bottom
+    anchors.left: parent.left
+    anchors.right: listaBarra.left
+    anchors.bottom: rodape.top
+    margin-top: 2
+    margin-bottom: 6
+    vertical-scrollbar: listaBarra
+    layout:
+      type: verticalBox
+
+  VerticalScrollBar
+    id: listaBarra
+    anchors.top: cabecalho.bottom
+    anchors.bottom: rodape.top
+    margin-top: 2
+    margin-bottom: 6
+    anchors.right: parent.right
+    step: 40
+    pixels-scroll: true
+
+  Panel
+    id: opcoes
+    anchors.top: cabecalho.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: rodape.top
+    margin-top: 4
+    visible: false
+    layout:
+      type: verticalBox
+
+  Panel
+    id: rodape
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 26
+
+    Button
+      id: geral
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      size: 110 22
+
+    Label
+      id: status
+      anchors.left: geral.right
+      anchors.right: fecharBotao.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 8
+      color: #a89a88
+
+    Button
+      id: fecharBotao
+      text: Fechar
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      size: 70 22
+      @onClick: modules.folgaot_assistente.fechar()
+
+AssistItemBotao < Item
+  size: 34 34
+  virtual: true
+  margin: 1
+  border-width: 1
+  border-color: #3d2d26
+  $hover:
+    border-color: #e0aa48
+
+AssistGrade < Panel
+  height: 112
+  margin-top: 4
+  layout:
+    type: grid
+    cell-size: 36 36
+    cell-spacing: 1
+    flow: true
+
+AssistEditor < MainWindow
+  text: Regra
+  size: 400 460
+  @onEscape: self:destroy()
+
+  Panel
+    id: campos
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: botoes.top
+    layout:
+      type: verticalBox
+
+  Panel
+    id: botoes
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 24
+
+    Button
+      id: salvar
+      text: Salvar
+      anchors.right: cancelar.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 6
+      size: 70 22
+
+    Button
+      id: cancelar
+      text: Cancelar
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      size: 70 22

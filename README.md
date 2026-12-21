@@ -172,4 +172,12 @@ Cada etapa é testada no servidor e no cliente antes de seguir.
   <mensagem>` / `!tickets`) e no site (página Suporte). Os dois usam as mesmas tabelas (`folgaot_tickets` e
   `folgaot_ticket_msgs`, criadas ao ligar o servidor). A equipe (grupo com acesso no jogo, conta tipo 3+ no site) vê
   todos os chamados abertos, responde e fecha; o jogador recebe aviso no jogo, inclusive ao entrar.
-- Bot do FolgaOt (caça sozinho, rotação de magias): a seguir.
+- ✅ **Assistente (o bot do FolgaOt, o único permitido)**: `cliente/mods/folgaot_assistente` (Ctrl+J). Cura, combate com
+  **rotação de magias** (cada magia com a sua recarga, tirada da lista de magias do cliente; pula as que estão
+  recarregando, sem mana ou acima do level; a recarga só conta quando a magia sai de verdade), suporte, anel e amuleto,
+  amigos, cavebot (pontos gravados ou auto explore: caça sozinho) e outros. Os botões **Montar rotação** e **Montar cura**
+  preenchem as listas com as magias da vocação e do level. A vocação vem do servidor (opcode 210,
+  `data/scripts/sistemas/vocacao_cliente.lua`), e a barra de atalhos mostra a recarga das magias e runas.
+- ✅ **Recargas das magias como no Tibia atual** (`src/spells.cpp`, `Player::magiaRecarregando`): cada magia tem a sua
+  recarga e o grupo (ataque, cura, suporte) só trava pelo `groupCooldown` (2 s). O 8.60 usava uma exaustão só para todas
+  as magias de ataque, com a duração da magia lançada: depois de um `utori kor` (30 s) o knight ficava 30 s sem atacar.
