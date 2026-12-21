@@ -88,7 +88,7 @@ Cada etapa é testada no servidor e no cliente antes de seguir.
    - Correção no motor: um segundo `register()` no mesmo evento usava memória liberada.
    - Ficam para a etapa 7 as funções de sistemas que o TFS não tem (store inbox, bênçãos novas, Soul Pit, Forja, zonas de
      verdade, treino offline...): os scripts que dependem delas carregam, mas essas partes ainda não funcionam.
-7. **Sistemas do Tibia atual**: Prey, Bestiário, Bosstiary, Imbuements, Forja, Daily Reward, Market. (em andamento)
+7. **Sistemas do Tibia atual**: Prey, Bestiário, Bosstiary, Imbuements, Forja, Daily Reward, Market. ✅ (por comandos; as janelas vêm na etapa 8)
    - ✅ Funções de jogador, vocação e NPC do Canary que o TFS não tem (`data/lib/canary/compat_jogador.lua`): promoção,
      montarias e pontos de tarefa guardados no KV, e "não tem" para o que o 8.60 não tem (store inbox, ícones, familiar...).
    - ✅ Bestiário, pontos de charm e Bosstiary (`data/scripts/sistemas/bestiario.lua`): mortes contadas para todos que causaram
@@ -108,7 +108,15 @@ Cada etapa é testada no servidor e no cliente antes de seguir.
    - ✅ Correções no `items.xml` gerado: o lugar de vestir que o Canary guarda no bloco "moveevent" (707 itens: armaduras,
      capacetes, mochilas, anéis...) e o valor das moedas, que o Canary guarda no C++.
    - Configurações do Canary que o TFS não tem voltam o padrão do Canary (`CONFIG_CANARY` em `compat_canary.lua`).
-   - Falta: Forja, Daily Reward, Market.
+   - ✅ Forja (`data/scripts/sistemas/forja.lua`; classificação dos itens gerada por `tools/gerar_forja.py` do appearances.dat):
+     tiers 0 a 10 conforme a classificação, fusão (50%) e transferência com dust, exalted cores e os preços do Canary;
+     Onslaught na arma e Ruse na armadura; dust ao matar monstros; tier aparece no look. Comando `!forja`.
+     Ainda sem efeito: Momentum, Transcendence e Amplification.
+   - ✅ Daily Reward (`data/scripts/sistemas/recompensa_diaria.lua`): 7 dias em sequência (ouro, poções da vocação, 1 hora de
+     +50% de experiência, exalted core); pular um dia recomeça. Comando `!diario`.
+   - ✅ Market (`data/scripts/sistemas/mercado.lua`): ofertas de venda no banco, compra com ouro da mochila e do banco,
+     vendedor recebe no banco mesmo desligado, taxa de 2%. Comando `!mercado`. Ainda não escolhe qual unidade do item sai
+     da mochila (um item com imbuement ou tier pode ir junto) e não tem ofertas de compra.
 8. **Cliente**: OTClient com os gráficos do Tibia atual falando o protocolo 8.60.
 9. **Site**: contas, personagens, rankings.
 10. **VPS**: instalação e atualização automática.
