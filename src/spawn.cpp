@@ -332,7 +332,11 @@ bool Spawn::spawnMonster(uint32_t spawnId, MonsterType* mType, const Position& p
 
 	if (startup) {
 		//No need to send out events to the surrounding since there is no one out there to listen!
-		if (!g_game.internalPlaceCreature(monster_ptr.get(), pos, true)) {
+		// como no respawn (forced): aceita o piso do spawn se ele so tem campo (ex.: Dragon Lord sobre fogo)
+		Tile* tile = g_game.map.getTile(pos);
+		bool pisoAceito = tile && tile->getGround() && !tile->hasFlag(TILESTATE_BLOCKSOLID) && !tile->hasFlag(TILESTATE_PROTECTIONZONE);
+		if (!g_game.internalPlaceCreature(monster_ptr.get(), pos, true) &&
+			!(pisoAceito && g_game.internalPlaceCreature(monster_ptr.get(), pos, false, true))) {
 			std::cout << "[Warning - Spawns::startup] Couldn't spawn monster \"" << monster_ptr->getName() << "\" on position: " << pos << '.' << std::endl;
 			return false;
 		}

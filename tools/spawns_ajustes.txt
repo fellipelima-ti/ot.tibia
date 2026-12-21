@@ -1,0 +1,359 @@
+# Spawns do Canary que nao funcionam no mapa: 'mover' leva o monstro ao piso livre mais proximo,
+# 'remover' tira (area sem mapa, dentro de montanha ou em area protegida). Aplicado por tools/ajustar_spawns.py.
+# formato: x y z nome|mover nx ny nz  ou  x y z nome|remover
+33583 32984 14 Emerald Tortoise|mover 33586 32981 14
+33586 32984 14 Hulking Prehemoth|mover 33588 32982 14
+33590 32984 14 Gore Horn|mover 33588 32982 14
+33747 32981 14 Mantosaurus|mover 33744 32978 14
+33708 32948 14 Mercurial Menace|mover 33706 32949 14
+33754 32954 14 Mantosaurus|mover 33752 32952 14
+33710 32932 14 Mantosaurus|mover 33708 32934 14
+33669 32941 14 Gorerilla|mover 33667 32943 14
+33571 32930 14 Sabretooth|mover 33573 32933 14
+33737 32932 14 Noxious Ripptor|mover 33735 32933 14
+33594 32922 14 Gorerilla|mover 33592 32920 14
+33593 32924 14 Hulking Prehemoth|mover 33590 32921 14
+33593 32926 14 Gore Horn|mover 33595 32927 14
+33675 32911 14 Noxious Ripptor|mover 33676 32913 14
+33548 32916 14 Hulking Prehemoth|mover 33550 32914 14
+33554 32916 14 Sabretooth|mover 33552 32914 14
+33718 32900 14 Headpecker|mover 33720 32902 14
+33719 32900 14 Mercurial Menace|mover 33720 32902 14
+33698 32891 14 Shrieking Cry-Stal|mover 33700 32893 14
+33739 32890 14 Mercurial Menace|mover 33737 32888 14
+33735 32891 14 Mercurial Menace|mover 33733 32889 14
+33760 32842 14 Headpecker|mover 33758 32840 14
+33757 32846 14 Mercurial Menace|mover 33759 32848 14
+33690 32820 14 Undertaker|mover 33692 32818 14
+33667 32807 14 Undertaker|mover 33669 32805 14
+33424 32753 14 Vexclaw|mover 33422 32755 14
+33424 32746 14 Vexclaw|mover 33421 32743 14
+33424 32749 14 Dark Torturer|remover
+33426 32735 14 Vexclaw|mover 33424 32734 14
+33426 32737 14 Dark Torturer|mover 33424 32735 14
+33680 32719 14 Fury|remover
+33680 32717 14 Vexclaw|remover
+33677 32716 14 Fury|remover
+33676 32713 14 Vexclaw|remover
+33435 32701 14 Hellflayer|remover
+33434 32702 14 Vexclaw|remover
+33429 32700 14 Grimeleech|remover
+33430 32702 14 Dark Torturer|remover
+33432 32682 14 Hellflayer|remover
+33437 32681 14 Dark Torturer|mover 33439 32684 14
+33492 32675 14 Dark Torturer|mover 33489 32678 14
+33484 32675 14 Vexclaw|mover 33481 32678 14
+33476 32674 14 Vexclaw|remover
+33468 32675 14 Dark Torturer|mover 33465 32678 14
+33460 32675 14 Vexclaw|mover 33457 32678 14
+33454 32675 14 Dark Torturer|mover 33451 32678 14
+33448 32675 14 Vexclaw|mover 33445 32678 14
+33421 32670 14 Hellflayer|remover
+33417 32672 14 Vexclaw|remover
+12061 12142 14 Lich|remover
+11805 12034 14 Vicious Manbat|remover
+12150 12001 14 Despair|remover
+12152 11993 14 Vexclaw|remover
+12197 11975 14 Vexclaw|remover
+12172 11968 14 Fire Elemental|remover
+12153 11958 14 Hellflayer|remover
+12171 11948 14 Hellflayer|remover
+12139 11944 14 Hellflayer|remover
+12176 11940 14 Hellflayer|remover
+12172 11940 14 Vexclaw|remover
+12141 11936 14 Hellflayer|remover
+33421 32734 13 Vexclaw|mover 33421 32731 13
+33422 32736 13 Vexclaw|mover 33424 32733 13
+33494 32737 13 Dark Torturer|mover 33491 32739 13
+33421 32722 13 Dark Torturer|mover 33419 32724 13
+33697 32701 13 Hellfire Fighter|remover
+33697 32698 13 Vexclaw|mover 33694 32695 13
+33658 32679 13 Vexclaw|mover 33659 32682 13
+33536 32053 13 Glooth Battery|mover 33539 32053 13
+33535 32054 13 High Voltage Elemental|remover
+33289 31439 13 Dark Torturer|mover 33292 31436 13
+12148 12028 13 Grimeleech|remover
+12163 12027 13 Grimeleech|remover
+12157 12027 13 Vexclaw|remover
+12141 12023 13 Grimeleech|remover
+12172 12021 13 Vexclaw|remover
+12142 12020 13 Vexclaw|remover
+12174 12019 13 Grimeleech|remover
+12177 12017 13 Grimeleech|remover
+12136 12017 13 Demon|remover
+12175 12015 13 Vexclaw|remover
+12135 12013 13 Vexclaw|remover
+12156 12012 13 Grimeleech|remover
+12161 12010 13 Demon|remover
+12135 12010 13 Vexclaw|remover
+12183 12008 13 Grimeleech|remover
+12165 12008 13 Grimeleech|remover
+12156 12008 13 Grimeleech|remover
+12171 12006 13 Grimeleech|remover
+12173 12005 13 Vexclaw|remover
+12179 12001 13 Demon|remover
+12143 12001 13 Vexclaw|remover
+12151 11999 13 Grimeleech|remover
+12145 11999 13 Grimeleech|remover
+12182 11996 13 Demon|remover
+12143 11996 13 Vexclaw|remover
+12222 11990 13 Hellflayer|remover
+12210 11987 13 Blightwalker|remover
+12213 11986 13 Undead Dragon|remover
+12149 11976 13 Grimeleech|remover
+12156 11966 13 Vexclaw|remover
+12154 11965 13 Grimeleech|remover
+12192 11964 13 Grimeleech|remover
+12165 11962 13 Vexclaw|remover
+12146 11962 13 Grimeleech|remover
+12216 11960 13 Hellflayer|remover
+12168 11959 13 Grimeleech|remover
+12144 11957 13 Vexclaw|remover
+12140 11957 13 Vexclaw|remover
+12141 11954 13 Vexclaw|remover
+12213 11953 13 Undead Dragon|remover
+12156 11951 13 Vexclaw|remover
+12225 11936 13 Blightwalker|remover
+11900 12155 12 Demon Skeleton|remover
+12118 12015 12 Koshei the Deathless|remover
+10318 10226 12 Askarak Demon|remover
+10316 10222 12 Askarak Demon|remover
+10263 10217 12 Shaburak Demon|remover
+10301 10212 12 Askarak Demon|remover
+10319 10210 12 Askarak Demon|remover
+10313 10206 12 Askarak Demon|remover
+10271 10204 12 Shaburak Demon|remover
+10253 10201 12 Shaburak Demon|remover
+10201 10145 12 Giant Spider|remover
+32798 32809 11 Hellspawn|mover 32798 32811 11
+32811 32802 11 True Dawnfire Asura|mover 32809 32800 11
+32850 32800 11 True Frost Flower Asura|mover 32848 32802 11
+32811 32785 11 True Frost Flower Asura|mover 32809 32783 11
+32811 32782 11 True Frost Flower Asura|mover 32809 32780 11
+32811 32778 11 True Dawnfire Asura|mover 32809 32776 11
+32807 32769 11 Hellspawn|mover 32806 32771 11
+32835 32768 11 True Frost Flower Asura|mover 32833 32770 11
+32824 32768 11 True Frost Flower Asura|mover 32822 32770 11
+33652 32626 11 Vexclaw|mover 33654 32624 11
+33436 32410 11 Hellflayer|mover 33434 32408 11
+33405 32384 11 Vexclaw|mover 33403 32382 11
+33420 32350 11 Hellflayer|mover 33418 32348 11
+33432 32341 11 Undead Dragon|mover 33430 32339 11
+33397 32341 11 Undead Dragon|mover 33395 32339 11
+33455 31345 11 Fish|remover
+33459 31342 11 Deepling Spellsinger|remover
+14038 14061 11 Worker Golem|remover
+13936 14029 11 Dragon|remover
+12984 13035 10 Quara Pincher|remover
+12981 13033 10 Quara Hydromancer|remover
+12986 13032 10 Quara Predator|remover
+12983 13021 10 Quara Predator|remover
+12966 13020 10 Quara Predator|remover
+12981 13019 10 Quara Predator|remover
+12981 13016 10 Quara Hydromancer|remover
+12978 13015 10 Quara Pincher|remover
+12982 13012 10 Quara Hydromancer|remover
+12981 13010 10 Quara Pincher|remover
+12987 13008 10 Quara Hydromancer|remover
+12985 13002 10 Quara Pincher|remover
+12987 12997 10 Quara Predator|remover
+12980 12991 10 Quara Pincher|remover
+12058 12098 10 Rotworm|remover
+12147 12093 10 Nomad|remover
+12153 12092 10 Nomad|remover
+11960 11987 10 Rat|remover
+10442 10327 10 Metal Gargoyle|remover
+10343 10316 10 Dwarf Guard|remover
+10273 10150 10 Carrion Worm|remover
+32846 32740 9 Frost Flower Asura|mover 32847 32742 9
+32097 32162 9 Blood Crab|remover
+14026 14068 9 Worker Golem|remover
+12971 13036 9 Quara Hydromancer|remover
+12980 13029 9 Quara Hydromancer|remover
+12971 13015 9 Quara Pincher|remover
+12976 12997 9 Quara Predator|remover
+12965 12990 9 Quara Hydromancer|remover
+11872 12156 9 Behemoth|remover
+11864 12152 9 Behemoth|remover
+11952 12149 9 Blue Djinn|remover
+11862 12148 9 Behemoth|remover
+11955 12142 9 Stone Golem|remover
+11996 12139 9 Scarab|remover
+11990 12137 9 Blue Djinn|remover
+11976 12136 9 Blue Djinn|remover
+11901 12132 9 Behemoth|remover
+11863 12130 9 Behemoth|remover
+11995 12128 9 Marid|remover
+11863 12127 9 Behemoth|remover
+11905 12124 9 Behemoth|remover
+11858 12122 9 Behemoth|remover
+11994 12121 9 Scarab|remover
+11855 12121 9 Behemoth|remover
+12016 12119 9 Lion|remover
+11968 12118 9 Fire Elemental|remover
+11945 12118 9 Marid|remover
+11908 12117 9 Behemoth|remover
+11994 12111 9 Scarab|remover
+11902 12110 9 Behemoth|remover
+11905 12109 9 Behemoth|remover
+11898 12107 9 Behemoth|remover
+12036 12106 9 Nomad|remover
+11991 12105 9 Fire Elemental|remover
+12019 12104 9 Marid|remover
+12012 12104 9 Fire Elemental|remover
+11998 12104 9 Blue Djinn|remover
+11870 12104 9 Behemoth|remover
+11888 12102 9 Behemoth|remover
+11872 12102 9 Behemoth|remover
+11894 12101 9 Behemoth|remover
+12058 12071 9 Terramite|remover
+12048 12068 9 Terramite|remover
+12048 12062 9 Terramite|remover
+12056 12061 9 Terramite|remover
+12045 12061 9 Terramite|remover
+12056 12057 9 Terramite|remover
+12047 12049 9 Terramite|remover
+12057 12042 9 Terramite|remover
+12055 12042 9 Terramite|remover
+12050 12042 9 Terramite|remover
+12043 12040 9 Terramite|remover
+12054 12039 9 Terramite|remover
+12043 12037 9 Terramite|remover
+12058 12035 9 Terramite|remover
+12051 12035 9 Terramite|remover
+12048 12035 9 Terramite|remover
+12043 12033 9 Terramite|remover
+12082 12024 9 Terramite|remover
+12076 12019 9 Terramite|remover
+12088 12018 9 Terramite|remover
+12037 12018 9 Terramite|remover
+12068 12015 9 Terramite|remover
+12051 12014 9 Terramite|remover
+12047 12014 9 Terramite|remover
+12055 12008 9 Terramite|remover
+12086 12007 9 Terramite|remover
+12039 12005 9 Terramite|remover
+12076 11999 9 Terramite|remover
+12178 11959 9 Rotworm|remover
+12175 11956 9 Rotworm|remover
+10346 10303 9 Dwarf Guard|remover
+10271 10206 9 Rotworm|remover
+10258 10195 9 Rotworm|remover
+10334 10164 9 Diamond Servant|remover
+10078 10119 9 Goblin|remover
+10263 10118 9 Rotworm|remover
+10082 10108 9 Goblin|remover
+10259 10033 9 Cave Rat|remover
+10265 10029 9 Cave Rat|remover
+10196 10022 9 Bog Raider|remover
+33152 32866 8 Fire Elemental|mover 33150 32864 8
+33152 32868 8 Vampire|mover 33150 32866 8
+14010 14030 8 Cave Rat|remover
+14010 14012 8 Cave Rat|remover
+13928 14005 8 Poison Spider|remover
+11886 12159 8 Behemoth|remover
+11794 12155 8 Tarantula|remover
+11856 12153 8 Behemoth|remover
+11886 12152 8 Behemoth|remover
+11851 12150 8 Behemoth|remover
+11979 12147 8 Blue Djinn|remover
+11887 12146 8 Behemoth|remover
+11947 12143 8 Stone Golem|remover
+11814 12143 8 Giant Spider|remover
+11809 12143 8 Tarantula|remover
+11998 12140 8 Lion|remover
+11989 12136 8 Scarab|remover
+11963 12136 8 Stone Golem|remover
+11951 12136 8 Blue Djinn|remover
+11943 12136 8 Blue Djinn|remover
+12000 12134 8 Blue Djinn|remover
+11949 12130 8 Stone Golem|remover
+12093 12125 8 Nomad|remover
+11979 12122 8 Blue Djinn|remover
+11954 12111 8 Terramite|remover
+11945 12110 8 Terramite|remover
+11952 12108 8 Terramite|remover
+12038 12101 8 Terramite|remover
+11980 12100 8 Terramite|remover
+11973 12100 8 Terramite|remover
+11958 12100 8 Terramite|remover
+12014 12099 8 Terramite|remover
+11987 12099 8 Terramite|remover
+11956 12099 8 Terramite|remover
+12039 12096 8 Terramite|remover
+12013 12093 8 Terramite|remover
+12017 12092 8 Terramite|remover
+11974 12090 8 Terramite|remover
+12025 12084 8 Terramite|remover
+12025 12072 8 Terramite|remover
+12035 12070 8 Terramite|remover
+12026 12070 8 Terramite|remover
+12024 12059 8 Terramite|remover
+12091 11927 8 Rotworm|remover
+12002 11917 8 Mummy|remover
+10345 10326 8 Dwarf Soldier|remover
+10351 10325 8 Dwarf|remover
+10376 10324 8 Dwarf|remover
+10368 10323 8 Dwarf Soldier|remover
+10351 10312 8 Dwarf Soldier|remover
+10282 10224 8 Rotworm|remover
+10287 10188 8 Rotworm|remover
+32609 32723 7 Centipede|mover 32608 32722 7
+32380 32582 7 Parrot|mover 32378 32581 7
+32347 32368 7 Snake|mover 32346 32369 7
+32479 32289 7 Rabbit|mover 32480 32288 7
+32477 32292 7 Rabbit|mover 32480 32289 7
+32292 32289 7 Snake|mover 32291 32287 7
+33474 32241 7 Pooka|mover 33472 32240 7
+33476 32241 7 Boogy|mover 33474 32243 7
+33538 32207 7 Dark Faun|remover
+33537 32205 7 Boogy|mover 33535 32203 7
+33536 32204 7 Boogy|mover 33535 32203 7
+33646 31652 7 Clomp|mover 33643 31655 7
+33511 31607 7 Clomp|mover 33510 31607 7
+13914 14082 7 Elf Scout|remover
+14031 14055 7 Bandit|remover
+14036 14051 7 Crazed Beggar|remover
+14028 14046 7 Wolf|remover
+13873 14043 7 Centipede|remover
+13890 14031 7 Carniphila|remover
+13889 13944 7 Mutated Human|remover
+13899 13943 7 Slime|remover
+13878 13939 7 Slime|remover
+13965 13923 7 Blue Djinn|remover
+11787 12158 7 Centipede|remover
+11802 12157 7 Massive Earth Elemental|remover
+11852 12151 7 Centipede|remover
+11791 12147 7 Carniphila|remover
+11841 12141 7 Hydra|remover
+11783 12136 7 Spit Nettle|remover
+11795 12127 7 Spit Nettle|remover
+12028 12123 7 Dromedary|remover
+12033 12119 7 Dromedary|remover
+12028 12118 7 Dromedary|remover
+12030 12114 7 Dromedary|remover
+11784 12113 7 Cobra|remover
+11963 12089 7 Terramite|remover
+11975 12086 7 Dromedary|remover
+11986 12081 7 Dromedary|remover
+11997 12037 7 Dromedary|remover
+12002 12033 7 Dromedary|remover
+12012 12022 7 Dromedary|remover
+12019 12018 7 Dromedary|remover
+12009 12011 7 Dromedary|remover
+11995 11973 7 Scorpion|remover
+11851 11970 7 Sandcrawler|remover
+11957 11952 7 Wasp|remover
+12120 11879 7 Lion|remover
+10358 10297 7 Dwarf Soldier|remover
+10346 10238 7 Rabbit|remover
+10241 10019 7 Bear|remover
+13992 14087 6 Amazon|remover
+14044 13923 6 Green Djinn|remover
+13892 14074 5 Orc Berserker|remover
+13882 14063 5 Orc Warlord|remover
+14043 13928 5 Green Djinn|remover
+10234 10041 5 Wyvern|remover
+33532 32301 4 Faun|mover 33531 32302 4
+12026 12156 3 Energy Elemental|remover
+

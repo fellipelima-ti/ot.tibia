@@ -6,6 +6,7 @@ Canary: otservbr-monster.xml (<monsters><monster centerx..><monster name .../></
         otservbr-npc.xml (<npcs><npc centerx..><npc name .../></npc>).
 TFS 1.5: <spawns><spawn centerx centery centerz radius><monster .../><npc .../></spawn></spawns>
 As posicoes dentro do spawn ja sao relativas ao centro nos dois formatos, entao passam direto.
+No fim aplica tools/spawns_ajustes.txt (tools/ajustar_spawns.py).
 
 Uso:
   python3 tools/converter_spawns.py <canary/data-otservbr-global/world> [data/world/otservbr-spawn.xml]
@@ -48,6 +49,10 @@ def main():
 	linhas.append('</spawns>')
 	open(saida, 'w', encoding='utf-8').write('\n'.join(linhas) + '\n')
 	print('%d monstros e %d NPCs em %s' % (cont['monster'], cont['npc'], saida))
+	# ajustes de spawns que nao funcionam no mapa (tools/spawns_ajustes.txt)
+	import ajustar_spawns
+	sys.argv = [sys.argv[0], saida]
+	ajustar_spawns.main()
 
 
 if __name__ == '__main__':
