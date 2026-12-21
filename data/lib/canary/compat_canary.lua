@@ -791,3 +791,7 @@ if Game and not Game.getSoulCoreItems then
 		return soulCores
 	end
 end
+
+-- O login do Canary chama DailyReward.init; o FolgaOt tem a recompensa diaria propria (sistemas/recompensa_diaria.lua)
+DailyReward = DailyReward or {}
+DailyReward.init = DailyReward.init or function() end

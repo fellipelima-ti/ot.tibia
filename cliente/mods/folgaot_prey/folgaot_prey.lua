@@ -1,5 +1,5 @@
 -- FolgaOt: janela do Prey (servidor: data/scripts/sistemas/prey.lua e janela_prey.lua, opcode 206).
--- As abas Tarefas de caca e Loja de tarefas (opcode 211) ficam escondidas ate o servidor ter esse sistema.
+-- Abas Tarefas de caca e Loja de tarefas: opcode 211 (servidor: data/scripts/sistemas/tarefas_caca.lua).
 local OPCODE = 206
 local OPCODE_TAREFAS = 211
 local janela, botao = nil, nil
@@ -427,9 +427,6 @@ function alternar()
   end
   aba = 'prey'
   janela = g_ui.displayUI('folgaot_prey')
-  -- o FolgaOt ainda nao tem Tarefas de caca: so a aba do Prey
-  janela.abaTarefas:hide()
-  janela.abaLoja:hide()
   if false then
     -- a Prey fica so na janela oficial (Prey Dialog): aqui ficam as Tarefas de caca e a Loja de tarefas
     janela.abaPrey:hide()
