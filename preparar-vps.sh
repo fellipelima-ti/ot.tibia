@@ -40,6 +40,18 @@ if [ "$MEM_GB" -lt 7 ]; then
 	echo "   AVISO: a VPS tem ${MEM_GB} GB de RAM. Com o mapa inteiro o servidor usa uns 4 GB; o ideal e 8 GB."
 fi
 
+# FolgaOt antigo (otserver-860, servico "helblazer" em /opt/helblazer) na mesma VPS: ele usa as portas 7171/7172 e o
+# site em /var/www/folgaot. Desliga o servico antigo (os arquivos e o banco dele ficam como estao) e guarda o site antigo.
+if systemctl list-unit-files 2> /dev/null | grep -q '^helblazer\.service'; then
+	echo "   FolgaOt antigo encontrado: desligando o servico helblazer (arquivos em /opt/helblazer e banco ficam guardados)."
+	systemctl disable --now helblazer > /dev/null 2>&1 || true
+fi
+if [ -f /var/www/folgaot/config.local.php ] && grep -q "/opt/helblazer" /var/www/folgaot/config.local.php; then
+	ANTIGO="/var/www/folgaot-antigo-$(date +%F-%H%M)"
+	mv /var/www/folgaot "$ANTIGO"
+	echo "   Site antigo guardado em $ANTIGO (o site novo vai para /var/www/folgaot)."
+fi
+
 echo ">> [2/6] Baixando o FolgaOt em $DIR..."
 git config --global --get-all safe.directory 2>/dev/null | grep -qxF "$DIR" || git config --global --add safe.directory "$DIR"
 if [ -d "$DIR/.git" ]; then
