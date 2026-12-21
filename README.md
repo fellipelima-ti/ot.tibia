@@ -173,6 +173,7 @@ Cada etapa é testada no servidor e no cliente antes de seguir.
       baixa só os arquivos que mudaram (de `/cliente_atual/`) e reinicia sozinho.
     - `criar-conta.sh conta "Nome" vocacao [--admin]` (pede a senha na tela) e `virar-gm.sh "Nome"` para a equipe.
     - FolgaCoins (FOC), a moeda do FolgaOt antigo: fica na conta (`accounts.coins`). `!coins` mostra o saldo e o God usa `/coins Nome, 100` (negativo tira). As "tibia coins" dos scripts do Canary são a mesma FOC.
+    - Store de FOC (`data/scripts/sistemas/store_foc.lua`, janela `cliente/modules/game_shop`, botão "Store shop" do cliente): serviços (XP Boost, bênçãos, teleporte), poções, runas, 88 outfits do Tibia atual, utilidades e montarias. O GM muda preços com `/preco nome, valor`. VIP, LootFOC e itens de casa ainda não estão nela.
 
 ## Depois do roteiro
 

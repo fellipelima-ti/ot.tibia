@@ -123,10 +123,7 @@ function playerLoginGlobal.onLogin(player)
 		end
 	end
 
-	-- Set Ghost Mode
-	if player:getGroup():getId() >= GROUP_TYPE_GAMEMASTER then
-		player:setGhostMode(true)
-	end
+	-- FolgaOt: o GM entra visivel (no Canary entrava invisivel); para sumir, use /ghost
 
 	-- Resets
 	if _G.OnExerciseTraining[player:getId()] then
