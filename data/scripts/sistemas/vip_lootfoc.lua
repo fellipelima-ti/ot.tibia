@@ -8,7 +8,7 @@
 	  /vip Nome, 30           (GM) da dias de VIP para a conta do jogador (negativo tira)
 	  Vantagens: +30% de experiencia de monstros, barco/tapete gratis (NPCs de viagem), autoloot e recompensa diaria.
 
-	LootFOC: bolsa que NAO PESA (jewelled backpack com action id 47600, ver LOOTFOC_ACTIONID em src/const.h),
+	LootFOC: bolsa que NAO PESA (item 53074 com desenho proprio e action id 47600, ver LOOTFOC_ACTIONID em src/const.h),
 	com 3 paginas dentro: 252 + 3 x 255 = 1.017 espacos. Recebe os itens do autoloot.
 	  !lootfoc                mostra o preco; compre na Store ou com !lootfoc comprar
 
@@ -24,7 +24,8 @@ local V = FOLGAOT_VIP
 
 LOOTFOC = {
 	preco = 450,     -- FOC
-	itemId = 5801,   -- jewelled backpack
+	itemId = 53074,  -- mochila com o desenho proprio do FolgaOt (cliente: tools/ajustar_appearances.py desenho 53074)
+	itemAntigo = 5801, -- jewelled backpack: as LootFOCs feitas antes do desenho trocam de aparencia ao logar
 	actionId = 47600, -- igual ao LOOTFOC_ACTIONID do servidor
 	paginas = 3,     -- bolsas extras dentro da LootFOC (cada uma com 255 espacos)
 }
@@ -325,6 +326,24 @@ function folgaotEntregarLootFoc(player)
 	end
 	return true
 end
+
+-- LootFOCs antigas (jewelled backpack) viram a mochila com o desenho do FolgaOt, com tudo dentro
+local trocar = CreatureEvent("FolgaOtLootFocAparencia")
+function trocar.onLogin(player)
+	local bolsa = folgaotAcharLootFoc(player)
+	if bolsa then
+		if bolsa:getId() == LOOTFOC.itemAntigo then
+			bolsa:transform(LOOTFOC.itemId)
+		end
+		for _, p in ipairs(paginas(bolsa)) do
+			if p:getId() == LOOTFOC.itemAntigo then
+				p:transform(LOOTFOC.itemId)
+			end
+		end
+	end
+	return true
+end
+trocar:register()
 
 local lootfoc = TalkAction("!lootfoc")
 function lootfoc.onSay(player, words, param)

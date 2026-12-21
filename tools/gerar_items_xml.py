@@ -153,6 +153,16 @@ def main():
 		else:
 			linhas.append('\t<item %s />' % ' '.join(cab))
 		n += 1
+	# itens proprios do FolgaOt (aparencia do Tibia 15 sem item no Canary)
+	# 53074: LootFOC, com o desenho proprio posto no cliente por tools/ajustar_appearances.py (data/scripts/sistemas/vip_lootfoc.lua)
+	linhas.extend([
+		'\t<item id="53074" name="lootfoc" article="a">',
+		'\t\t<attribute key="description" value="Bolsa do FolgaOt (FolgaCoins): nao pesa e recebe o autoloot." />',
+		'\t\t<attribute key="containersize" value="22" />',
+		'\t\t<attribute key="weight" value="1700" />',
+		'\t\t<attribute key="slottype" value="backpack" />',
+		'\t</item>',
+	])
 	linhas.append('</items>')
 	open(saida, 'w', encoding='utf-8').write('\n'.join(linhas) + '\n')
 	print('%d itens gravados em %s (%d do Canary sem desenho no cliente ficaram de fora)' % (n, saida, fora))

@@ -60096,4 +60096,10 @@
 	<item id="51978" name="bounty talisman" article="a">
 		<attribute key="weight" value="75" />
 	</item>
+	<item id="53074" name="lootfoc" article="a">
+		<attribute key="description" value="Bolsa do FolgaOt (FolgaCoins): nao pesa e recebe o autoloot." />
+		<attribute key="containersize" value="22" />
+		<attribute key="weight" value="1700" />
+		<attribute key="slottype" value="backpack" />
+	</item>
 </items>

@@ -138,8 +138,9 @@ else
 	echo "$ASSETS_COMMIT" > "$G/.commit"
 	echo "   $(ls "$G" | grep -c '^sprites-') folhas de sprites instaladas."
 fi
-# os graficos vao sem nenhum ajuste: o items.otb do servidor e gerado deste mesmo appearances (tools/gerar_items_otb.py),
-# com o id do servidor igual ao do cliente
+# o items.otb do servidor e gerado deste mesmo appearances (tools/gerar_items_otb.py), com o id do servidor igual ao do
+# cliente. O unico ajuste e o desenho proprio da LootFOC (item 53074): uma folha de sprites nova, sem mudar marcacoes.
+python3 "$DIR/../tools/ajustar_appearances.py" "$G" desenho 53074 "$DIR/folgaot_sprites/mochila_lootfoc.png"
 # os graficos antigos (8.60) nao sao mais usados, mas a pasta data/things/860 tem que existir: a tela de login so oferece
 # as versoes que tem pasta ali; so com a 1525 ela escolhia o protocolo 15 e tentava entrar por HTTP ("Failed to connect")
 rm -rf "$DEST/data/things/860"
