@@ -150,4 +150,18 @@ Cada etapa é testada no servidor e no cliente antes de seguir.
    - Do FolgaOt: Sistemas, Comandos, Regras, Baixar cliente, **Rankings** (bestiário, bosses e guilds, lidos do KV do
      servidor) e **Mercado** (as ofertas do jogo, com busca e imagens).
    - Falta: páginas de monstros e magias (os do servidor são scripts Lua do Canary, que o MyAAC não lê).
-10. **VPS**: instalação e atualização automática.
+10. **VPS** ✅: instalação e atualização automática numa VPS Ubuntu 22.04/24.04 (8 GB de RAM; o servidor usa uns 4 GB).
+    Na VPS, como root:
+    ```bash
+    curl -fsSL https://raw.githubusercontent.com/fellipelima-ti/ot.tibia/claude/jolly-cerf-yen2gz/preparar-vps.sh | bash
+    ```
+    - `preparar-vps.sh`: atualiza o Ubuntu, fuso de São Paulo, swap, baixa o FolgaOt em `/opt/folgaot`, firewall (SSH,
+      7171, 7172, 80, 443), fail2ban, backup diário do banco em `/opt/backups` (7 dias) e roda os scripts abaixo.
+      Rodar de novo **atualiza** tudo (código, servidor, site e cliente) sem apagar o banco.
+    - `install.sh`: dependências, compila, cria o banco `folgaot` (senha aleatória no config.lua), o config.lua com o
+      IP da VPS e o serviço `folgaot` (liga sozinho e reinicia se cair). Console: `journalctl -u folgaot -f`.
+    - `instalar-site.sh`: o site (etapa 9). `publicar-cliente.sh`: monta o cliente apontado para a VPS e publica no site
+      o `FolgaOt.zip` e o `FolgaOt-Instalador.exe` (página Baixar cliente).
+    - **Atualização automática do cliente**: o cliente publicado pergunta ao site (`atualizar_cliente.php`) ao abrir,
+      baixa só os arquivos que mudaram (de `/cliente_atual/`) e reinicia sozinho.
+    - `criar-conta.sh conta senha "Nome" vocacao [--admin]` e `virar-gm.sh "Nome"` para a equipe.

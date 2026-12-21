@@ -161,12 +161,13 @@ echo ">> [6/6] Configuracoes do site..."
 DB_NOME="$(grep -oP '^mysqlDatabase = "\K[^"]*' "$DIR/config.lua")"
 PRONTO=0
 if [ -n "$(mysql -N -e "SHOW TABLES FROM \`$DB_NOME\` LIKE 'myaac_settings';" 2> /dev/null)" ]; then
-	# so o tema do FolgaOt, fuso do Brasil e as imagens dos itens geradas acima
+	# so o tema do FolgaOt, fuso do Brasil, as imagens dos itens geradas acima e as cidades do mapa (personagem novo em Thais)
 	mysql --default-character-set=utf8mb4 "$DB_NOME" -e "DELETE FROM myaac_settings WHERE name = 'core' AND \`key\` IN ('template', 'template_allow_change', 'date_timezone',
-	'account_countries_most_popular', 'meta_favicon', 'item_images_url', 'item_images_extension');
+	'account_countries_most_popular', 'meta_favicon', 'item_images_url', 'item_images_extension', 'character_towns', 'towns');
 INSERT INTO myaac_settings (name, \`key\`, value) VALUES ('core', 'template', 'folgaot'), ('core', 'template_allow_change', 'false'),
 ('core', 'date_timezone', 'America/Sao_Paulo'), ('core', 'account_countries_most_popular', 'br,pt,us'),
-('core', 'meta_favicon', '/images/folgaot-icone.png'), ('core', 'item_images_url', '/images/items/'), ('core', 'item_images_extension', '.png');"
+('core', 'meta_favicon', '/images/folgaot-icone.png'), ('core', 'item_images_url', '/images/items/'), ('core', 'item_images_extension', '.png'),
+('core', 'character_towns', '8'), ('core', 'towns', '0=Sem cidade\n1=Dawnport Tutorial\n2=Dawnport\n3=Rookgaard\n4=Island of Destiny\n5=Ab''Dendriel\n6=Carlin\n7=Kazordoon\n8=Thais\n9=Venore\n10=Ankrahmun\n11=Edron\n12=Farmine\n13=Darashia\n14=Liberty Bay\n15=Port Hope\n16=Svargrond\n17=Yalahar\n18=Gray Beach\n19=Krailos\n20=Rathleton\n21=Roshamuul\n22=Issavi\n24=Cobra Bastion\n25=Bounac\n26=Feyrist\n33=Blue Valley');"
 	# troca as noticias de exemplo do MyAAC (so se ainda forem as de exemplo)
 	mysql --default-character-set=utf8mb4 "$DB_NOME" -e "UPDATE myaac_news SET title = 'Bem-vindo ao FolgaOt!', body = '<p>O FolgaOt está no ar: o Tibia atual no protocolo 8.60. Crie sua conta, baixe o cliente na página <b>Baixar cliente</b> e venha jogar.</p><p>Veja o que tem de novo em <b>FolgaOt &raquo; Sistemas do FolgaOt</b>.</p>' WHERE type = 1 AND body LIKE '%MyAAC is just READY%';
 DELETE FROM myaac_news WHERE type = 2 AND body LIKE '%my-aac.org%';"

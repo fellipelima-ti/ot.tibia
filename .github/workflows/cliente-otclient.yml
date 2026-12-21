@@ -24,6 +24,7 @@ jobs:
     env:
       VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}\vcpkg_cache
     steps:
+      # o .gitattributes tambem fixa *.patch em LF (com "* text=auto" o checkout do Windows trocava por CRLF)
       - name: Sem conversao de fim de linha (o patch e LF)
         shell: bash
         run: git config --global core.autocrlf false

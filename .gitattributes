@@ -4,3 +4,6 @@
 # Custom for Visual Studio
 *.sln     merge=union
 *.vcxproj merge=union
+
+# patches do OTClient: sempre LF (no Windows o "text=auto" virava CRLF e o git apply falhava)
+*.patch text eol=lf

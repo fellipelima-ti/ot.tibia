@@ -9,7 +9,7 @@
 #  1) baixa o OTClient Redemption 4.2 do FolgaOt para Windows (OpenGL), compilado com o patch dos graficos do
 #     Tibia 15 (cliente/otclient/*.patch) pelo workflow .github/workflows/cliente-otclient.yml (Release "cliente-otclient")
 #  2) baixa as pastas data, modules e mods da mesma versao (o .exe sozinho nao abre) e aplica o patch nelas
-#  3) aplica o init.lua e os mods do FolgaOt (mods/folgaot e as janelas dos sistemas, mods/folgaot_*)
+#  3) aplica o init.lua (abertura e atualizacao automatica), os mods e as imagens do FolgaOt (mods/folgaot*, data/images)
 #  4) baixa os graficos do Tibia 15.25 (assets) em data/things/1525
 # Pode rodar de novo para atualizar: o que for do FolgaOt e sobrescrito.
 set -euo pipefail
@@ -62,10 +62,16 @@ for p in data modules mods init.lua; do
 done
 
 echo ">> [4/5] Aplicando o init.lua e o mod do FolgaOt..."
-cp -r "$DIR/init.lua" "$DIR/mods" "$DEST/"
+# init.lua (abertura com o logo e atualizacao automatica), os mods e as imagens do FolgaOt (logo, emblema, fundo)
+cp -r "$DIR/init.lua" "$DIR/mods" "$DIR/data" "$DEST/"
 sed -i "s/\[\"127\.0\.0\.1\"\] = {/[\"$SERVIDOR_IP\"] = {/" "$DEST/init.lua"
 sed -i -E "s/port = [0-9]+,/port = $SERVIDOR_PORTA,/" "$DEST/init.lua"
 echo "   cliente apontado para o servidor: $SERVIDOR_IP (porta $SERVIDOR_PORTA)"
+# atualizacao automatica: o publicar-cliente.sh diz o endereco do site (FOLGAOT_ATUALIZADOR=https://site/atualizar_cliente.php)
+if [ -n "${FOLGAOT_ATUALIZADOR:-}" ]; then
+	sed -i -E "s#^([[:space:]]*)--folgaotAtualizacao = \"[^\"]*\",#\1folgaotAtualizacao = \"$FOLGAOT_ATUALIZADOR\",#" "$DEST/init.lua"
+	grep -q "^[[:space:]]*folgaotAtualizacao = \"$FOLGAOT_ATUALIZADOR\"" "$DEST/init.lua" && echo "   atualizacao automatica: $FOLGAOT_ATUALIZADOR"
+fi
 
 # fala de NPC com parentese colado numa palavra destacada, como "({sim})", quebrava o console (o jogador nao via nada)
 CONSOLE="$DEST/modules/game_console/console.lua"
