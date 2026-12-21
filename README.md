@@ -74,7 +74,20 @@ Cada etapa é testada no servidor e no cliente antes de seguir.
    - Vocações: as 8 do 8.60 e o Monk / Exalted Monk (ids 9 e 10), no formato do TFS.
    - Ainda sem efeito: grupos de cooldown novos do Tibia atual (focus, virtue, ultimate strikes...) e as magias
      Mentor Other e Sharpshooter, que dependem deles.
-6. **Quests**: quests do Canary portadas, com o quest log.
+6. **Quests**: os scripts de quests, ações, movimentos e eventos do Canary (1.291 arquivos) e o quest log. ✅
+   - Scripts em `data/scripts/canary/base` (genéricos: portas, alavancas, corda, pá, comida...) e `data/scripts/canary/global`
+     (quests e o mapa global). As ações antigas do 8.60 saíram.
+   - `tools/importar_libs_canary.py <pasta do canary>`: traz as bibliotecas Lua do Canary para `data/lib/canary` e gera
+     `carregar.lua`, que só **acrescenta**: funções e constantes que o TFS já tem continuam as do TFS.
+   - Compatibilidade em `data/lib/canary/compat_canary.lua`: `systemTime`, `logger`, `Action:position` (ação ligada a uma posição
+     do mapa: 143 alavancas e baús), tipos de mensagem do Tibia atual, bênçãos 7 e 8, `Zone` básica; e o `KV` do Canary
+     (`data/lib/canary/kv.lua`, guardado no banco na tabela `kv_ot`).
+   - Um erro num script de login aparece no log, mas não desconecta o jogador (`data/lib/compat/compat.lua`).
+   - `lua5.1 tools/gerar_quest_log.lua <canary/data-otservbr-global/lib/core/quests/catalog>`: gera `data/XML/quests.xml`
+     (51 quests, 455 missões).
+   - Correção no motor: um segundo `register()` no mesmo evento usava memória liberada.
+   - Ficam para a etapa 7 as funções de sistemas que o TFS não tem (store inbox, bênçãos novas, Soul Pit, Forja, zonas de
+     verdade, treino offline...): os scripts que dependem delas carregam, mas essas partes ainda não funcionam.
 7. **Sistemas do Tibia atual**: Prey, Bestiário, Bosstiary, Imbuements, Forja, Daily Reward, Market.
 8. **Cliente**: OTClient com os gráficos do Tibia atual falando o protocolo 8.60.
 9. **Site**: contas, personagens, rankings.

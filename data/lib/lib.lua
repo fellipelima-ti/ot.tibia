@@ -11,3 +11,4 @@ dofile('data/lib/debugging/lua_version.lua')
 -- Canary: storages (Storage.*) e nomes que os scripts do Canary usam
 dofile('data/lib/canary/storages.lua')
 dofile('data/lib/canary/compat_canary.lua')
+dofile('data/lib/canary/carregar.lua')

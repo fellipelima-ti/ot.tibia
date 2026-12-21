@@ -14483,6 +14483,8 @@ int LuaScriptInterface::luaSpellRegister(lua_State* L)
 				return 1;
 			}
 			pushBoolean(L, g_spells->registerInstantLuaEvent(instant));
+		// o objeto agora e do registro (ou foi apagado): um segundo register() no mesmo objeto usava memoria liberada
+		*getRawUserdata<Spell>(L, 1) = nullptr;
 		} else if (spell->spellType == SPELL_RUNE) {
 			RuneSpell* rune = dynamic_cast<RuneSpell*>(getUserdata<Spell>(L, 1));
 			if (rune->getMagicLevel() != 0 || rune->getLevel() != 0) {
@@ -14498,6 +14500,8 @@ int LuaScriptInterface::luaSpellRegister(lua_State* L)
 				return 1;
 			}
 			pushBoolean(L, g_spells->registerRuneLuaEvent(rune));
+		// o objeto agora e do registro (ou foi apagado): um segundo register() no mesmo objeto usava memoria liberada
+		*getRawUserdata<Spell>(L, 1) = nullptr;
 		}
 	} else {
 		lua_pushnil(L);
@@ -15300,6 +15304,8 @@ int LuaScriptInterface::luaActionRegister(lua_State* L)
 		}
 		// registerLuaEvent guarda copias e apaga o objeto: nao mexer nele depois (era uso de memoria liberada)
 		pushBoolean(L, g_actions->registerLuaEvent(action));
+		// o objeto agora e do registro (ou foi apagado): um segundo register() no mesmo objeto usava memoria liberada
+		*getRawUserdata<Action>(L, 1) = nullptr;
 	} else {
 		lua_pushnil(L);
 	}
@@ -15454,6 +15460,8 @@ int LuaScriptInterface::luaTalkactionRegister(lua_State* L)
 			return 1;
 		}
 		pushBoolean(L, g_talkActions->registerLuaEvent(talk));
+		// o objeto agora e do registro (ou foi apagado): um segundo register() no mesmo objeto usava memoria liberada
+		*getRawUserdata<TalkAction>(L, 1) = nullptr;
 	} else {
 		lua_pushnil(L);
 	}
@@ -15571,6 +15579,8 @@ int LuaScriptInterface::luaCreatureEventRegister(lua_State* L)
 			return 1;
 		}
 		pushBoolean(L, g_creatureEvents->registerLuaEvent(creature));
+		// o objeto agora e do registro (ou foi apagado): um segundo register() no mesmo objeto usava memoria liberada
+		*getRawUserdata<CreatureEvent>(L, 1) = nullptr;
 	} else {
 		lua_pushnil(L);
 	}
@@ -15661,10 +15671,14 @@ int LuaScriptInterface::luaMoveEventRegister(lua_State* L)
 		}
 		if (!moveevent->isScripted()) {
 			pushBoolean(L, g_moveEvents->registerLuaFunction(moveevent));
+		// o objeto agora e do registro (ou foi apagado): um segundo register() no mesmo objeto usava memoria liberada
+		*getRawUserdata<MoveEvent>(L, 1) = nullptr;
 			return 1;
 		}
 		// registerLuaEvent guarda copias e apaga o objeto: nao mexer nele depois (era uso de memoria liberada)
 		pushBoolean(L, g_moveEvents->registerLuaEvent(moveevent));
+		// o objeto agora e do registro (ou foi apagado): um segundo register() no mesmo objeto usava memoria liberada
+		*getRawUserdata<MoveEvent>(L, 1) = nullptr;
 	} else {
 		lua_pushnil(L);
 	}
@@ -15969,6 +15983,8 @@ int LuaScriptInterface::luaGlobalEventRegister(lua_State* L)
 		}
 		
 		pushBoolean(L, g_globalEvents->registerLuaEvent(globalevent));
+		// o objeto agora e do registro (ou foi apagado): um segundo register() no mesmo objeto usava memoria liberada
+		*getRawUserdata<GlobalEvent>(L, 1) = nullptr;
 	} else {
 		lua_pushnil(L);
 	}
@@ -16176,6 +16192,8 @@ int LuaScriptInterface::luaWeaponRegister(lua_State* L)
 
 		weapon->configureWeapon(it);
 		pushBoolean(L, g_weapons->registerLuaEvent(weapon));
+		// o objeto agora e do registro (ou foi apagado): um segundo register() no mesmo objeto usava memoria liberada
+		*getRawUserdata<Weapon>(L, 1) = nullptr;
 		*weaponPtr = nullptr; // Remove luascript reference
 	} else {
 		lua_pushnil(L);

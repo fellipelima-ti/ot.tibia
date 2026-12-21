@@ -109,7 +109,17 @@ do
 	local function CreatureEventNewIndex(self, key, value)
 		if key == "onLogin" then
 			self:type("login")
-			self:onLogin(value)
+			-- um erro num script de login (muitos do Canary chamam funcoes que o TFS 1.5 nao tem) aparece no log,
+			-- mas nao derruba o login do jogador
+			local f = value
+			self:onLogin(function(player, ...)
+				local ok, ret = pcall(f, player, ...)
+				if not ok then
+					print("[Warning - login] " .. tostring(ret))
+					return true
+				end
+				return ret ~= false
+			end)
 			return
 		elseif key == "onLogout" then
 			self:type("logout")
