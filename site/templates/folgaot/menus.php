@@ -13,6 +13,7 @@ return [
 	],
 	MENU_CATEGORY_ACCOUNT => [
 		'Minha conta' => 'account/manage',
+		'Suporte' => 'suporte',
 		'Criar conta' => 'account/create',
 		'Perdi minha conta' => 'account/lost',
 		'Baixar cliente' => 'baixar',

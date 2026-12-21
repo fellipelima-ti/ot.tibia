@@ -165,3 +165,11 @@ Cada etapa é testada no servidor e no cliente antes de seguir.
     - **Atualização automática do cliente**: o cliente publicado pergunta ao site (`atualizar_cliente.php`) ao abrir,
       baixa só os arquivos que mudaram (de `/cliente_atual/`) e reinicia sozinho.
     - `criar-conta.sh conta senha "Nome" vocacao [--admin]` e `virar-gm.sh "Nome"` para a equipe.
+
+## Depois do roteiro
+
+- ✅ **Suporte**: chamados para a equipe no jogo (janela Suporte do cliente, `cliente/mods/folgaot_ticket`, ou `!ticket
+  <mensagem>` / `!tickets`) e no site (página Suporte). Os dois usam as mesmas tabelas (`folgaot_tickets` e
+  `folgaot_ticket_msgs`, criadas ao ligar o servidor). A equipe (grupo com acesso no jogo, conta tipo 3+ no site) vê
+  todos os chamados abertos, responde e fecha; o jogador recebe aviso no jogo, inclusive ao entrar.
+- Bot do FolgaOt (caça sozinho, rotação de magias): a seguir.

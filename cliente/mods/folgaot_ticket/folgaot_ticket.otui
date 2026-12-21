@@ -1,0 +1,244 @@
+TicketItem < Panel
+  height: 36
+  background-color: #2a221f
+  border-width: 1
+  border-color: #3d2d26
+  margin-bottom: 2
+  focusable: true
+  $focus:
+    background-color: #3a302b
+
+  Label
+    id: assunto
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: parent.top
+    margin-left: 5
+    margin-top: 3
+    color: #e8d8c0
+    text-auto-resize: false
+    phantom: true
+
+  Label
+    id: info
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: assunto.bottom
+    margin-left: 5
+    margin-top: 2
+    color: #a89a88
+    phantom: true
+
+TicketMsg < Label
+  text-wrap: true
+  text-auto-resize: true
+  margin-bottom: 6
+  color: #e8d8c0
+
+MainWindow
+  id: ticketWindow
+  text: Suporte - fale com a staff
+  size: 660 440
+  @onEscape: modules.folgaot_ticket.fechar()
+
+  Label
+    id: tituloLista
+    text: Meus chamados
+    anchors.top: parent.top
+    anchors.left: parent.left
+    color: #e0aa48
+
+  Button
+    id: novo
+    text: + Novo chamado
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-left: 105
+    margin-top: -3
+    size: 105 20
+
+  ScrollablePanel
+    id: lista
+    anchors.top: tituloLista.bottom
+    anchors.left: parent.left
+    anchors.bottom: rodape.top
+    width: 200
+    margin-top: 8
+    margin-bottom: 6
+    vertical-scrollbar: listaBarra
+    layout:
+      type: verticalBox
+
+  VerticalScrollBar
+    id: listaBarra
+    anchors.top: tituloLista.bottom
+    anchors.bottom: rodape.top
+    anchors.left: lista.right
+    margin-top: 8
+    margin-bottom: 6
+    step: 38
+    pixels-scroll: true
+
+  Panel
+    id: conversa
+    anchors.top: parent.top
+    anchors.left: listaBarra.right
+    anchors.right: parent.right
+    anchors.bottom: rodape.top
+    margin-left: 10
+    margin-bottom: 6
+
+    Label
+      id: cabecalho
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      color: #e0aa48
+      text-wrap: true
+      text-auto-resize: true
+
+    ScrollablePanel
+      id: msgs
+      anchors.top: cabecalho.bottom
+      anchors.left: parent.left
+      anchors.right: msgsBarra.left
+      anchors.bottom: resposta.top
+      margin-top: 6
+      margin-bottom: 6
+      vertical-scrollbar: msgsBarra
+      background-color: #1a1412
+      padding: 6
+      layout:
+        type: verticalBox
+
+    VerticalScrollBar
+      id: msgsBarra
+      anchors.top: cabecalho.bottom
+      anchors.bottom: resposta.top
+      anchors.right: parent.right
+      margin-top: 6
+      margin-bottom: 6
+      step: 30
+      pixels-scroll: true
+
+    MultilineTextEdit
+      id: resposta
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: botoes.top
+      height: 52
+      margin-bottom: 4
+      text-wrap: true
+
+    Panel
+      id: botoes
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      height: 22
+
+      Button
+        id: enviar
+        text: Enviar
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        size: 80 22
+
+      Button
+        id: fecharTicket
+        text: Fechar chamado
+        anchors.right: enviar.left
+        anchors.verticalCenter: parent.verticalCenter
+        margin-right: 6
+        size: 110 22
+
+  Panel
+    id: novoPainel
+    anchors.top: parent.top
+    anchors.left: listaBarra.right
+    anchors.right: parent.right
+    anchors.bottom: rodape.top
+    margin-left: 10
+    margin-bottom: 6
+    visible: false
+
+    Label
+      id: tNovo
+      text: Abrir um chamado
+      anchors.top: parent.top
+      anchors.left: parent.left
+      color: #e0aa48
+
+    Label
+      id: dica
+      anchors.top: tNovo.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 6
+      text-wrap: true
+      text-auto-resize: true
+      color: #a89a88
+      text: Conte o que aconteceu (bug, denuncia, duvida, problema com doacao...). A staff responde aqui e voce recebe um aviso no jogo. No maximo 3 chamados abertos.
+
+    Label
+      id: tAssunto
+      text: Assunto
+      anchors.top: dica.bottom
+      anchors.left: parent.left
+      margin-top: 10
+      color: #e0aa48
+
+    TextEdit
+      id: assunto
+      anchors.top: tAssunto.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 4
+      max-length: 60
+
+    Label
+      id: tMensagem
+      text: Mensagem
+      anchors.top: assunto.bottom
+      anchors.left: parent.left
+      margin-top: 8
+      color: #e0aa48
+
+    MultilineTextEdit
+      id: mensagem
+      anchors.top: tMensagem.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: abrir.top
+      margin-top: 4
+      margin-bottom: 6
+      text-wrap: true
+
+    Button
+      id: abrir
+      text: Abrir chamado
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      size: 110 22
+
+  Panel
+    id: rodape
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 24
+
+    Label
+      id: status
+      anchors.left: parent.left
+      anchors.right: fecharBotao.left
+      anchors.verticalCenter: parent.verticalCenter
+      color: #a89a88
+
+    Button
+      id: fecharBotao
+      text: Fechar
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      size: 70 22
+      @onClick: modules.folgaot_ticket.fechar()

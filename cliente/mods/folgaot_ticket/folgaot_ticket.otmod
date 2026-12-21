@@ -1,0 +1,11 @@
+Module
+  name: folgaot_ticket
+  description: FolgaOt - tickets de suporte (fale com a staff)
+  author: FolgaOt
+  website: https://github.com/fellipelima-ti/ot.tibia
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1008
+  scripts: [ folgaot_ticket ]
+  @onLoad: init()
+  @onUnload: terminate()

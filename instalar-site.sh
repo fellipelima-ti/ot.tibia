@@ -171,6 +171,11 @@ INSERT INTO myaac_settings (name, \`key\`, value) VALUES ('core', 'template', 'f
 	# troca as noticias de exemplo do MyAAC (so se ainda forem as de exemplo)
 	mysql --default-character-set=utf8mb4 "$DB_NOME" -e "UPDATE myaac_news SET title = 'Bem-vindo ao FolgaOt!', body = '<p>O FolgaOt está no ar: o Tibia atual no protocolo 8.60. Crie sua conta, baixe o cliente na página <b>Baixar cliente</b> e venha jogar.</p><p>Veja o que tem de novo em <b>FolgaOt &raquo; Sistemas do FolgaOt</b>.</p>' WHERE type = 1 AND body LIKE '%MyAAC is just READY%';
 DELETE FROM myaac_news WHERE type = 2 AND body LIKE '%my-aac.org%';"
+	# menu Conta: pagina Suporte (sites instalados antes dela; os menus ficam no banco desde a primeira instalacao)
+	if [ -z "$(mysql "$DB_NOME" -N -e "SELECT id FROM myaac_menu WHERE template = 'folgaot' AND link = 'suporte'")" ]; then
+		mysql --default-character-set=utf8mb4 "$DB_NOME" -e "INSERT INTO myaac_menu (template, name, link, blank, color, category, ordering, enabled)
+			SELECT 'folgaot', 'Suporte', 'suporte', 0, '', category, ordering, 1 FROM myaac_menu WHERE template = 'folgaot' AND link = 'account/manage' LIMIT 1;"
+	fi
 	rm -rf "$SITE/templates/tibiacom"
 	PRONTO=1
 fi
