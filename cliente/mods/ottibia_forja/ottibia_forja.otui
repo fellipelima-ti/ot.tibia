@@ -1,0 +1,139 @@
+ForjaLinha < Panel
+  height: 74
+  margin-bottom: 4
+  background-color: #2a221f
+  border-width: 1
+  border-color: #3d2d26
+
+  Item
+    id: item
+    anchors.left: parent.left
+    anchors.top: parent.top
+    margin: 6
+    virtual: true
+
+  Label
+    id: nome
+    anchors.left: item.right
+    anchors.top: parent.top
+    anchors.right: fundir.left
+    margin-left: 8
+    margin-top: 5
+    color: #e0aa48
+    text-auto-resize: false
+
+  Label
+    id: info
+    anchors.left: nome.left
+    anchors.top: nome.bottom
+    anchors.right: fundir.left
+    anchors.bottom: parent.bottom
+    margin-top: 2
+    margin-right: 6
+    text-wrap: true
+    text-auto-resize: false
+    color: #e8d8c0
+
+  Button
+    id: fundir
+    text: Fundir
+    anchors.right: parent.right
+    anchors.top: parent.top
+    margin: 6
+    width: 90
+
+  Button
+    id: transferir
+    text: Transferir
+    anchors.right: parent.right
+    anchors.top: fundir.bottom
+    margin-right: 6
+    margin-top: 4
+    width: 90
+
+MainWindow
+  id: forjaWindow
+  text: Exaltation Forge
+  size: 560 470
+  @onEscape: modules.ottibia_forja.fechar()
+
+  Panel
+    id: recursos
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 36
+    background-color: #1f1915
+    border-width: 1
+    border-color: #3d2d26
+
+    Item
+      id: coreItem
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 4
+      virtual: true
+
+    Label
+      id: texto
+      anchors.left: coreItem.right
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 8
+      text-auto-resize: false
+      color: #e8d8c0
+
+  Label
+    id: explica
+    anchors.top: recursos.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    text-wrap: true
+    text-auto-resize: true
+    color: #a89a88
+
+  ScrollablePanel
+    id: lista
+    anchors.top: explica.bottom
+    anchors.left: parent.left
+    anchors.right: listaBarra.left
+    anchors.bottom: rodape.top
+    margin-top: 6
+    margin-bottom: 6
+    vertical-scrollbar: listaBarra
+    layout:
+      type: verticalBox
+
+  VerticalScrollBar
+    id: listaBarra
+    anchors.top: explica.bottom
+    anchors.bottom: rodape.top
+    anchors.right: parent.right
+    margin-top: 6
+    margin-bottom: 6
+    step: 24
+    pixels-scroll: true
+
+  Panel
+    id: rodape
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 24
+
+    Label
+      id: status
+      anchors.left: parent.left
+      anchors.right: fechar.left
+      anchors.verticalCenter: parent.verticalCenter
+      text-auto-resize: false
+      color: #a89a88
+
+    Button
+      id: fechar
+      text: Fechar
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      width: 80
+      @onClick: modules.ottibia_forja.fechar()

@@ -1,0 +1,11 @@
+Module
+  name: ottibia_imbuement
+  description: OT Tibia - janela do santuario de imbuement
+  author: OT Tibia
+  website: https://github.com/fellipelima-ti/ot.tibia
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1004
+  scripts: [ ottibia_imbuement ]
+  @onLoad: init()
+  @onUnload: terminate()

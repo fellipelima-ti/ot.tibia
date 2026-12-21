@@ -121,6 +121,35 @@ function Escopo:keys()
 	return lista
 end
 
+-- todos os valores do escopo de uma vez (uma consulta so; as janelas do cliente leem centenas de chaves)
+function Escopo:tudo()
+	tabela()
+	local lista = {}
+	local base = self.prefixo .. "."
+	local r = db and db.storeQuery("SELECT `chave`, `valor` FROM `kv_ot` WHERE `chave` LIKE " .. db.escapeString(base:gsub("[%%_]", "\\%0") .. "%"))
+	if r then
+		repeat
+			local chave = result.getString(r, "chave")
+			local c = KV_OT.cache[chave]
+			local v
+			if c ~= nil then
+				v = c ~= false and c.v or nil
+			else
+				v = desserializar(result.getString(r, "valor"))
+				KV_OT.cache[chave] = v == nil and false or {v = v}
+			end
+			if v ~= nil then
+				local resto = chave:sub(#base + 1)
+				if not resto:find(".", 1, true) then
+					lista[resto] = v
+				end
+			end
+		until not result.next(r)
+		result.free(r)
+	end
+	return lista
+end
+
 -- global: kv.scoped("x"), kv:get(...), KV.scoped(...)
 kv = novo("global")
 KV = KV or kv

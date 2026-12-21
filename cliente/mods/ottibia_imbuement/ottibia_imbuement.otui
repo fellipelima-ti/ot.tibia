@@ -1,0 +1,186 @@
+ImbueItemBotao < Button
+  size: 98 44
+  margin-right: 4
+
+  Item
+    id: item
+    size: 34 34
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 4
+    virtual: true
+    phantom: true
+
+  Label
+    id: slot
+    anchors.left: item.right
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 4
+    text-wrap: true
+    text-auto-resize: false
+    height: 30
+    phantom: true
+
+ImbueLinha < Panel
+  height: 30
+  background-color: #1f1714
+  border-width: 1
+  border-color: #3d1d16
+  margin-bottom: 2
+
+  Label
+    id: nome
+    color: #e0aa48
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 6
+    width: 150
+
+  Button
+    id: n3
+    !text: tr('Poderoso')
+    width: 86
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 4
+
+  Button
+    id: n2
+    !text: tr('Intrincado')
+    width: 86
+    anchors.right: n3.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 4
+
+  Button
+    id: n1
+    !text: tr('Básico')
+    width: 86
+    anchors.right: n2.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 4
+
+ImbueAtual < Panel
+  height: 26
+  margin-bottom: 2
+
+  Label
+    id: texto
+    color: #7fd67f
+    anchors.left: parent.left
+    anchors.right: remover.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 6
+
+  Button
+    id: remover
+    !text: tr('Remover')
+    width: 70
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+
+MainWindow
+  id: imbueWindow
+  !text: tr('Santuário de Imbuement')
+  size: 640 520
+  @onEscape: modules.ottibia_imbuement.fechar()
+
+  Label
+    id: dica
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-wrap: true
+    text-auto-resize: true
+    !text: tr('Escolha o item equipado, o imbuement e o nível. Cada item aceita de 1 a 3 imbuements; cada um dura 20 horas de uso.')
+
+  Panel
+    id: itens
+    anchors.top: dica.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 46
+    margin-top: 6
+    layout:
+      type: horizontalBox
+
+  Label
+    id: tituloAtuais
+    anchors.top: itens.bottom
+    anchors.left: parent.left
+    margin-top: 8
+    color: #e0aa48
+    text-auto-resize: true
+
+  Panel
+    id: atuais
+    anchors.top: tituloAtuais.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 56
+    margin-top: 2
+    layout:
+      type: verticalBox
+
+  ScrollablePanel
+    id: opcoes
+    anchors.top: atuais.bottom
+    anchors.left: parent.left
+    anchors.right: rolagem.left
+    anchors.bottom: detalhe.top
+    margin-top: 6
+    margin-bottom: 6
+    vertical-scrollbar: rolagem
+    layout:
+      type: verticalBox
+
+  VerticalScrollBar
+    id: rolagem
+    anchors.top: atuais.bottom
+    anchors.bottom: detalhe.top
+    anchors.right: parent.right
+    margin-top: 6
+    margin-bottom: 6
+    step: 30
+    pixels-scroll: true
+
+  Label
+    id: detalhe
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: status.top
+    height: 64
+    margin-bottom: 4
+    text-wrap: true
+    color: #c8bba8
+    text: Clique num nível para ver o custo.
+
+  Label
+    id: status
+    anchors.left: parent.left
+    anchors.right: imbuir.left
+    anchors.bottom: parent.bottom
+    margin-bottom: 4
+    margin-right: 6
+    text-wrap: true
+    height: 28
+    color: #c8bba8
+
+  Button
+    id: imbuir
+    !text: tr('Imbuir')
+    width: 90
+    anchors.right: fecharBotao.left
+    anchors.bottom: parent.bottom
+    margin-right: 6
+    enabled: false
+    @onClick: modules.ottibia_imbuement.imbuir()
+
+  Button
+    id: fecharBotao
+    !text: tr('Fechar')
+    width: 80
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    @onClick: modules.ottibia_imbuement.fechar()

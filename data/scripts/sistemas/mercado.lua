@@ -36,7 +36,9 @@ end
 
 local function itemPorNome(nome)
 	nome = (nome or ""):gsub("^%s+", ""):gsub("%s+$", "")
-	local t = ItemType(nome)
+	-- "#<id>": a janela do cliente manda o id (nomes repetidos nao confundem)
+	local id = tonumber(nome:match("^#(%d+)$"))
+	local t = id and ItemType(id) or ItemType(nome)
 	if t and t:getId() ~= 0 and t:isPickupable() then
 		return t
 	end
@@ -175,8 +177,11 @@ local function cancelar(player, id)
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Mercado: oferta %d cancelada, %dx %s devolvidos.", id, qtd, ItemType(item):getName()))
 end
 
+-- usado pela janela do cliente (janela_mercado.lua)
+MERCADO_OT = {TAXA = TAXA, TAXA_MIN = TAXA_MIN, LIMITE_OFERTAS = LIMITE_OFERTAS, tabela = tabela}
+
 local cmd = TalkAction("!mercado", "!market")
-function cmd.onSay(player, words, param)
+COMANDOS_OT.mercado = function(player, words, param)
 	if not zonaOk(player) then
 		return false
 	end
@@ -208,5 +213,6 @@ function cmd.onSay(player, words, param)
 	end
 	return false
 end
+cmd.onSay = COMANDOS_OT.mercado
 cmd:separator(" ")
 cmd:register()

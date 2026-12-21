@@ -132,17 +132,19 @@ local function texto(player, nome, bosses)
 end
 
 local cmd = TalkAction("!bestiario", "!bestiary")
-function cmd.onSay(player, words, param)
+COMANDOS_OT.bestiario = function(player, words, param)
 	player:showTextDialog(3502, texto(player, param:gsub("^%s+", ""):gsub("%s+$", ""), false))
 	return false
 end
+cmd.onSay = COMANDOS_OT.bestiario
 cmd:separator(" ")
 cmd:register()
 
 local cmdBoss = TalkAction("!bosstiary", "!bosstiario")
-function cmdBoss.onSay(player, words, param)
+COMANDOS_OT.bosstiary = function(player, words, param)
 	player:showTextDialog(3502, texto(player, param:gsub("^%s+", ""):gsub("%s+$", ""), true))
 	return false
 end
+cmdBoss.onSay = COMANDOS_OT.bosstiary
 cmdBoss:separator(" ")
 cmdBoss:register()

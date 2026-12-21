@@ -1,0 +1,11 @@
+Module
+  name: ottibia_mercado
+  description: OT Tibia - Mercado (marketplace) no depot
+  author: OT Tibia
+  website: https://github.com/fellipelima-ti/ot.tibia
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1003
+  scripts: [ ottibia_mercado ]
+  @onLoad: init()
+  @onUnload: terminate()

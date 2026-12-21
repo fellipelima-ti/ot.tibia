@@ -253,8 +253,13 @@ local function materiais(t)
 	return table.concat(m, ", ")
 end
 
+-- usado pela janela do cliente (janela_imbuement.lua)
+IMBUIR_OT = IMBUIR_OT or {}
+IMBUIR_OT.PARTES, IMBUIR_OT.ORDEM_PARTES = PARTES, ORDEM_PARTES
+IMBUIR_OT.opcoes, IMBUIR_OT.lerEspaco, IMBUIR_OT.itemAceita, IMBUIR_OT.pertoDoShrine = opcoes, lerEspaco, itemAceita, pertoDoShrine
+
 local cmd = TalkAction("!imbuir", "!imbuement")
-function cmd.onSay(player, words, param)
+COMANDOS_OT.imbuir = function(player, words, param)
 	local parte, resto = param:lower():match("^%s*(%S*)%s*(.-)%s*$")
 	if parte == "" then
 		player:showTextDialog(3502, ajuda(player))
@@ -358,11 +363,17 @@ function cmd.onSay(player, words, param)
 	player:getPosition():sendMagicEffect(CONST_ME_MAGIC_BLUE)
 	return false
 end
+cmd.onSay = COMANDOS_OT.imbuir
 cmd:separator(" ")
 cmd:register()
 
 local shrine = Action()
 function shrine.onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	-- no cliente do OT Tibia abre a janela de imbuement; nos outros, a ajuda em texto
+	if IMBUIR_OT.abrirJanela and player:isUsingOtClient() then
+		IMBUIR_OT.abrirJanela(player)
+		return true
+	end
 	player:showTextDialog(3502, ajuda(player))
 	return true
 end

@@ -1,0 +1,114 @@
+DiaCard < Panel
+  width: 86
+  height: 120
+  margin-right: 4
+  background-color: #2a221f
+  border-width: 2
+  border-color: #3d2d26
+
+  Label
+    id: titulo
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 4
+    text-align: center
+    color: #e0aa48
+    text-auto-resize: false
+
+  Label
+    id: premio
+    anchors.top: titulo.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: estado.top
+    margin: 4
+    text-wrap: true
+    text-auto-resize: false
+    text-align: center
+    color: #e8d8c0
+
+  Label
+    id: estado
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-bottom: 4
+    text-align: center
+    color: #7fd67f
+    text-auto-resize: false
+
+MainWindow
+  id: diarioWindow
+  text: Recompensa diaria
+  size: 690 370
+  @onEscape: modules.ottibia_diario.fechar()
+
+  Label
+    id: sequencia
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    color: #e8d8c0
+    text-wrap: true
+    text-auto-resize: true
+
+  Panel
+    id: dias
+    anchors.top: sequencia.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+    height: 124
+    layout:
+      type: horizontalBox
+
+  Label
+    id: descansoTitulo
+    anchors.top: dias.bottom
+    anchors.left: parent.left
+    margin-top: 10
+    text: Bonus na area de descanso (protection zone ou casa):
+    color: #e0aa48
+
+  Label
+    id: descanso
+    anchors.top: descansoTitulo.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: rodape.top
+    margin-top: 4
+    text-wrap: true
+    text-auto-resize: false
+    color: #e8d8c0
+
+  Panel
+    id: rodape
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 24
+
+    Button
+      id: pegar
+      text: Pegar recompensa
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      width: 140
+
+    Label
+      id: status
+      anchors.left: pegar.right
+      anchors.right: fechar.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 8
+      text-auto-resize: false
+      color: #a89a88
+
+    Button
+      id: fechar
+      text: Fechar
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      width: 80
+      @onClick: modules.ottibia_diario.fechar()

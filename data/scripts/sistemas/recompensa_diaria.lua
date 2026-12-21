@@ -102,8 +102,9 @@ end
 entrar:register()
 
 local cmd = TalkAction("!diario", "!daily")
-function cmd.onSay(player, words, param)
+COMANDOS_OT.diario = function(player, words, param)
 	pegar(player)
 	return false
 end
+cmd.onSay = COMANDOS_OT.diario
 cmd:register()

@@ -93,7 +93,7 @@ local function completo(player, info)
 end
 
 local cmd = TalkAction("!charm", "!charms")
-function cmd.onSay(player, words, param)
+COMANDOS_OT.charm = function(player, words, param)
 	local kv = player:kv():scoped("charms")
 	local bkv = player:kv():scoped("bestiario")
 	local acao, resto = param:match("^%s*(%S+)%s*(.-)%s*$")
@@ -158,5 +158,6 @@ function cmd.onSay(player, words, param)
 	player:showTextDialog(3502, table.concat(linhas, "\n"))
 	return false
 end
+cmd.onSay = COMANDOS_OT.charm
 cmd:separator(" ")
 cmd:register()

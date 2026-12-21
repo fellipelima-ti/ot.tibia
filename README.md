@@ -126,6 +126,16 @@ Cada etapa é testada no servidor e no cliente antes de seguir.
    - ✅ Efeitos do Tibia atual: o cliente se identifica como sistema 21 (`cliente/mods/ottibia`) e o servidor manda os efeitos
      mágicos em 2 bytes; as listas completas de efeitos (184) e projéteis (58) do Canary estão no motor e no Lua.
      Um cliente 8.60 comum continua entrando (recebe um efeito parecido no lugar dos novos).
-   - Falta: as janelas dos sistemas (Bestiário, Prey, Forja, Market...) e as montarias.
+   - ✅ Janelas dos sistemas (cliente/mods/ottibia_*, servidor data/scripts/sistemas/janela_*.lua): conversam por opcodes
+     estendidos com mensagens JSON (as grandes vão em partes). As ações passam pelos mesmos comandos de texto (!charm,
+     !prey, !forja...), então as regras ficam num lugar só.
+     - **Cyclopedia oficial** do cliente ligada ao nosso Bestiário: classes, monstros, detalhes (vida, xp, loot, locais),
+       Charms (desbloquear, pôr e tirar) e Bosstiary.
+     - **Prey** no estilo oficial: 3 espaços, lista de 9 criaturas, bônus com estrelas, trocar lista ou bônus por gold.
+     - **Exaltation Forge**: itens equipados, tier, preço e o que falta para fundir ou transferir.
+     - **Imbuement**: abre ao usar um imbuing shrine; pôr e tirar imbuements com os materiais e o custo de cada nível.
+     - **Mercado**: buscar e comprar ofertas, vender o que está na mochila, retirar as suas ofertas.
+     - **Recompensa diária**: os 7 dias da sequência; abre sozinha ao entrar quando a recompensa está esperando.
+   - Falta: as montarias.
 9. **Site**: contas, personagens, rankings.
 10. **VPS**: instalação e atualização automática.

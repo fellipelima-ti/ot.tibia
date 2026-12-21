@@ -1,0 +1,11 @@
+Module
+  name: ottibia_diario
+  description: OT Tibia - recompensa diaria (7 dias, bonus da area de descanso)
+  author: OT Tibia
+  website: https://github.com/fellipelima-ti/ot.tibia
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1011
+  scripts: [ ottibia_diario ]
+  @onLoad: init()
+  @onUnload: terminate()

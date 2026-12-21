@@ -9,7 +9,7 @@
 #  1) baixa o OTClient Redemption 4.2 do OT Tibia para Windows (OpenGL), compilado com o patch dos graficos do
 #     Tibia 15 (cliente/otclient/*.patch) pelo workflow .github/workflows/cliente-otclient.yml (Release "cliente-otclient")
 #  2) baixa as pastas data, modules e mods da mesma versao (o .exe sozinho nao abre) e aplica o patch nelas
-#  3) aplica o init.lua e o mod do OT Tibia (mods/ottibia)
+#  3) aplica o init.lua e os mods do OT Tibia (mods/ottibia e as janelas dos sistemas, mods/ottibia_*)
 #  4) baixa os graficos do Tibia 15.25 (assets) em data/things/1525
 # Pode rodar de novo para atualizar: o que for do OT Tibia e sobrescrito.
 set -euo pipefail

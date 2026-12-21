@@ -1,0 +1,276 @@
+BestLinha < Button
+  height: 26
+  margin-bottom: 2
+  text-align: left
+  text-offset: 6 0
+
+  Label
+    id: prog
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 6
+    text-auto-resize: true
+    phantom: true
+
+BestLoot < Item
+  size: 34 34
+  margin-right: 2
+  virtual: true
+
+CharmLinha < Panel
+  height: 46
+  background-color: #1f1714
+  border-width: 1
+  border-color: #3d1d16
+  margin-bottom: 2
+
+  Label
+    id: nome
+    color: #e0aa48
+    anchors.left: parent.left
+    anchors.top: parent.top
+    margin-left: 6
+    margin-top: 4
+    text-auto-resize: true
+
+  Label
+    id: estado
+    anchors.left: nome.right
+    anchors.top: parent.top
+    margin-left: 8
+    margin-top: 4
+    text-auto-resize: true
+
+  Label
+    id: texto
+    color: #c8bba8
+    anchors.left: parent.left
+    anchors.right: acao.left
+    anchors.bottom: parent.bottom
+    margin-left: 6
+    margin-bottom: 4
+
+  Button
+    id: acao
+    width: 96
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 4
+
+MainWindow
+  id: bestWindow
+  !text: tr('Bestiário')
+  size: 700 520
+  @onEscape: modules.ottibia_bestiario.fechar()
+
+  Button
+    id: abaBest
+    !text: tr('Bestiário')
+    width: 120
+    anchors.top: parent.top
+    anchors.left: parent.left
+    @onClick: modules.ottibia_bestiario.mostrar('best')
+
+  Button
+    id: abaCharms
+    !text: tr('Charms')
+    width: 120
+    anchors.top: parent.top
+    anchors.left: abaBest.right
+    margin-left: 4
+    @onClick: modules.ottibia_bestiario.mostrar('charms')
+
+  Button
+    id: abaBosses
+    !text: tr('Bosses')
+    width: 120
+    anchors.top: parent.top
+    anchors.left: abaCharms.right
+    margin-left: 4
+    @onClick: modules.ottibia_bestiario.mostrar('bosses')
+
+  Label
+    id: pontos
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 4
+    color: #7fd67f
+    text-auto-resize: true
+
+  Panel
+    id: best
+    anchors.top: abaBest.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: status.top
+    margin-top: 6
+    margin-bottom: 4
+
+    TextEdit
+      id: busca
+      anchors.top: parent.top
+      anchors.left: parent.left
+      width: 220
+      placeholder: Buscar...
+
+    Button
+      id: anterior
+      text: <
+      width: 24
+      anchors.top: parent.top
+      anchors.left: busca.right
+      margin-left: 4
+      @onClick: modules.ottibia_bestiario.mudarPagina(-1)
+
+    Button
+      id: proxima
+      text: >
+      width: 24
+      anchors.top: parent.top
+      anchors.left: anterior.right
+      margin-left: 2
+      @onClick: modules.ottibia_bestiario.mudarPagina(1)
+
+    ScrollablePanel
+      id: lista
+      anchors.top: busca.bottom
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      width: 270
+      margin-top: 4
+      vertical-scrollbar: rolagem
+      layout:
+        type: verticalBox
+
+    VerticalScrollBar
+      id: rolagem
+      anchors.top: busca.bottom
+      anchors.left: lista.right
+      anchors.bottom: parent.bottom
+      margin-top: 4
+      step: 28
+      pixels-scroll: true
+
+    Panel
+      id: info
+      anchors.top: parent.top
+      anchors.left: rolagem.right
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-left: 8
+      background-color: #120c09
+      border-width: 1
+      border-color: #3d1d16
+
+      Creature
+        id: criatura
+        size: 80 80
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin: 6
+
+      Label
+        id: nome
+        anchors.top: parent.top
+        anchors.left: criatura.right
+        anchors.right: parent.right
+        margin-top: 8
+        margin-left: 6
+        color: #e0aa48
+        font: verdana-11px-rounded
+
+      Label
+        id: dados
+        anchors.top: nome.bottom
+        anchors.left: criatura.right
+        anchors.right: parent.right
+        margin-left: 6
+        margin-top: 4
+        text-wrap: true
+        text-auto-resize: true
+        color: #c8bba8
+
+      Label
+        id: tituloLoot
+        anchors.top: criatura.bottom
+        anchors.left: parent.left
+        margin: 6
+        color: #e0aa48
+        text-auto-resize: true
+
+      Panel
+        id: loot
+        anchors.top: tituloLoot.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        margin: 6
+        layout:
+          type: grid
+          cell-size: 36 36
+          cell-spacing: 2
+          flow: true
+
+  Panel
+    id: charms
+    anchors.top: abaBest.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: status.top
+    margin-top: 6
+    margin-bottom: 4
+    visible: false
+
+    Label
+      id: dica
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      text-wrap: true
+      text-auto-resize: true
+      !text: tr('Desbloqueie charms com pontos (ganhos completando bestiários) e coloque cada um num monstro com bestiário completo. Monstro para o charm:')
+
+    TextEdit
+      id: monstro
+      anchors.top: dica.bottom
+      anchors.left: parent.left
+      width: 220
+      margin-top: 4
+      placeholder: nome do monstro
+
+    ScrollablePanel
+      id: listaCharms
+      anchors.top: monstro.bottom
+      anchors.left: parent.left
+      anchors.right: rolagemC.left
+      anchors.bottom: parent.bottom
+      margin-top: 6
+      vertical-scrollbar: rolagemC
+      layout:
+        type: verticalBox
+
+    VerticalScrollBar
+      id: rolagemC
+      anchors.top: monstro.bottom
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-top: 6
+      step: 48
+      pixels-scroll: true
+
+  Label
+    id: status
+    anchors.left: parent.left
+    anchors.right: fecharBotao.left
+    anchors.bottom: parent.bottom
+    margin-bottom: 4
+    margin-right: 6
+    color: #c8bba8
+
+  Button
+    id: fecharBotao
+    !text: tr('Fechar')
+    width: 80
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    @onClick: modules.ottibia_bestiario.fechar()

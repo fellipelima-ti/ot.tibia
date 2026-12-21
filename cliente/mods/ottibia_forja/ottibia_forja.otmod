@@ -1,0 +1,11 @@
+Module
+  name: ottibia_forja
+  description: OT Tibia - Exaltation Forge (tiers dos itens)
+  author: OT Tibia
+  website: https://github.com/fellipelima-ti/ot.tibia
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1009
+  scripts: [ ottibia_forja ]
+  @onLoad: init()
+  @onUnload: terminate()

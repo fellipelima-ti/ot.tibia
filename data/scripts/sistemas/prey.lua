@@ -148,6 +148,17 @@ end
 relogio:interval(60000)
 relogio:register()
 
+-- usado pela janela do cliente (janela_prey.lua)
+PREY_OT.TIPOS, PREY_OT.NOMES, PREY_OT.DURACAO, PREY_OT.TROCA_GRATIS = TIPOS, NOMES, DURACAO, TROCA_GRATIS
+PREY_OT.espaco, PREY_OT.liberado, PREY_OT.custo = espaco, liberado, custo
+function PREY_OT.garantirLista(player, n)
+	local kv = espaco(player, n)
+	if not kv:get("monstro") and not kv:get("lista") then
+		kv:set("lista", sortearLista())
+		kv:set("trocaGratis", os.time() + TROCA_GRATIS)
+	end
+end
+
 local function resumo(player)
 	local linhas = {"Prey (tempo so conta fora de zona de protecao):", ""}
 	for n = 1, 3 do
@@ -166,7 +177,7 @@ local function resumo(player)
 end
 
 local cmd = TalkAction("!prey")
-function cmd.onSay(player, words, param)
+COMANDOS_OT.prey = function(player, words, param)
 	local acao, n, k = param:match("^%s*(%S*)%s*(%d*)%s*(%d*)")
 	n, k = tonumber(n), tonumber(k)
 	acao = (acao or ""):lower()
@@ -230,5 +241,6 @@ function cmd.onSay(player, words, param)
 	end
 	return false
 end
+cmd.onSay = COMANDOS_OT.prey
 cmd:separator(" ")
 cmd:register()

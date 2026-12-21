@@ -162,6 +162,10 @@ olhar.onLook = function(player, thing, position, distance, description)
 end
 olhar:register(1)
 
+-- usado pela janela do cliente (janela_forja.lua)
+FORJA_OT = {CORE = CORE, DUST_MAX = DUST_MAX, DUST_CUSTO = DUST_CUSTO, CHANCE = CHANCE, MAX_TIER = MAX_TIER, PRECO = PRECO,
+	PARTES = PARTES, ORDEM = ORDEM, CHANCE_EFEITO = CHANCE_EFEITO, dust = dust, acharNaMochila = acharNaMochila}
+
 local function resumo(player)
 	local linhas = {string.format("Forja: %d/%d dust, %d exalted core(s).", dust(player), DUST_MAX, player:getItemCount(CORE)), ""}
 	for _, parte in ipairs(ORDEM) do
@@ -178,7 +182,7 @@ local function resumo(player)
 end
 
 local cmd = TalkAction("!forja", "!forge")
-function cmd.onSay(player, words, param)
+COMANDOS_OT.forja = function(player, words, param)
 	local acao, parte = param:lower():match("^%s*(%S*)%s*(%S*)")
 	if acao == "" then
 		player:showTextDialog(3502, resumo(player))
@@ -244,5 +248,6 @@ function cmd.onSay(player, words, param)
 	end
 	return false
 end
+cmd.onSay = COMANDOS_OT.forja
 cmd:separator(" ")
 cmd:register()

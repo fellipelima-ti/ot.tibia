@@ -1,0 +1,11 @@
+Module
+  name: ottibia_prey
+  description: OT Tibia - janela do Prey
+  author: OT Tibia
+  website: https://github.com/fellipelima-ti/ot.tibia
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1006
+  scripts: [ ottibia_prey ]
+  @onLoad: init()
+  @onUnload: terminate()

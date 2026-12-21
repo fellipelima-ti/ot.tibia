@@ -1,0 +1,875 @@
+FpGold < UIWidget
+  image-source: /images/ui/backdrop-dark-grey
+  image-border: 5
+  padding: 4
+
+  UIWidget
+    id: icone
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    image-source: /images/game/prey/prey_gold
+    phantom: true
+
+  Label
+    id: texto
+    anchors.right: icone.left
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 4
+    text-align: right
+    color: #dfdfdf
+    text-auto-resize: false
+
+FpCartas < UIWidget
+  image-source: /images/ui/backdrop-dark-grey
+  image-border: 5
+  padding: 4
+
+  UIWidget
+    id: icone
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    image-source: /images/game/prey/prey_wildcard
+    phantom: true
+
+  Label
+    id: texto
+    anchors.right: icone.left
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 4
+    text-align: right
+    color: #dfdfdf
+    text-auto-resize: false
+
+FpCriatura < UICheckBox
+  border-width: 1
+  border-color: alpha
+  padding: 2
+  focusable: false
+
+  UICreature
+    id: criatura
+    phantom: true
+    anchors.fill: parent
+
+  $hover:
+    border-color: #7a7a7a
+  $checked:
+    border-color: #ffffff
+    background-color: #ffffff22
+
+FpBotaoLista < UIWidget
+  size: 70 92
+  image-source: /images/ui/panel_flat
+  image-border: 1
+  padding: 2
+
+  UIWidget
+    id: caixa
+    size: 66 66
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /images/ui/panel_flat
+    image-border: 1
+    padding: 2
+
+    ProgressBar
+      id: tempo
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 15
+      background-color: #C28400
+
+    UIButton
+      id: botao
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: tempo.top
+      image-source: /images/game/prey/prey_reroll
+      image-clip: 1 0 58 45
+      $pressed:
+        image-clip: 0 46 60 47
+
+  FpGold
+    id: preco
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 21
+
+FpBotaoEscolher < UIWidget
+  size: 70 92
+  image-source: /images/ui/panel_flat
+  image-border: 1
+  padding: 2
+
+  UIButton
+    id: botao
+    size: 66 66
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    image-source: /images/game/prey/prey_select
+
+  FpCartas
+    id: preco
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 21
+
+FpBotaoConfirmar < UIWidget
+  size: 55 92
+  image-source: /images/ui/panel_flat
+  image-border: 1
+
+  UIButton
+    id: botao
+    size: 45 35
+    anchors.centerIn: parent
+    image-source: /images/game/prey/prey_choose
+    image-clip: 1 0 44 35
+    $pressed:
+      image-clip: 0 35 45 37
+    $disabled:
+      image-source: /images/game/prey/prey_choose_blocked
+      image-clip: 0 0 44 35
+
+FpBotaoBonus < UIWidget
+  size: 55 92
+  image-source: /images/ui/panel_flat
+  image-border: 1
+  padding: 2
+
+  UIButton
+    id: botao
+    size: 40 55
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 5
+    image-source: /images/game/prey/prey_bonus_reroll
+    image-clip: 1 0 35 52
+    $pressed:
+      image-clip: 0 52 37 54
+
+  FpCartas
+    id: preco
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 21
+
+FpSlot < UIWidget
+  size: 216 342
+  image-source: /images/ui/window
+  image-border: 25
+  padding: 4 9 8 9
+  margin-right: 8
+
+  Label
+    id: titulo
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    text-align: center
+    color: #9d9d9d
+    font: verdana-11px-rounded
+
+  Panel
+    id: inativo
+    anchors.top: titulo.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 8
+
+    UIWidget
+      id: grade
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      size: 196 196
+      image-source: /images/ui/panel_flat
+      image-border: 1
+      padding: 4
+      layout:
+        type: grid
+        cell-size: 60 60
+        cell-spacing: 3
+        num-columns: 3
+
+    FpBotaoLista
+      id: lista
+      anchors.left: parent.left
+      anchors.top: grade.bottom
+      margin-top: 8
+
+    FpBotaoEscolher
+      id: escolher
+      anchors.left: lista.right
+      anchors.top: lista.top
+      margin-left: 3
+
+    FpBotaoConfirmar
+      id: confirmar
+      anchors.left: escolher.right
+      anchors.top: lista.top
+      margin-left: 3
+
+  Panel
+    id: ativo
+    anchors.top: titulo.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 8
+    visible: false
+
+    UICreature
+      id: criatura
+      phantom: true
+      anchors.top: parent.top
+      anchors.left: parent.left
+      size: 120 120
+      image-source: /images/ui/panel_flat
+      image-border: 1
+      padding: 6
+
+    UIWidget
+      id: bonus
+      anchors.top: parent.top
+      anchors.left: criatura.right
+      anchors.right: parent.right
+      anchors.bottom: criatura.bottom
+      margin-left: 6
+      image-source: /images/ui/panel_flat
+      image-border: 1
+
+      UIWidget
+        id: icone
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        margin-top: 4
+        image-source: /images/game/prey/prey_bignobonus
+
+      Label
+        id: valor
+        anchors.bottom: estrelas.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        text-align: center
+        color: #7fd67f
+
+      Panel
+        id: estrelas
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: 24
+        margin-bottom: 1
+        padding-left: 6
+        layout:
+          type: grid
+          cell-size: 9 10
+          cell-spacing: 2
+          num-columns: 5
+
+    Label
+      id: monstro
+      anchors.top: criatura.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 3
+      text-align: center
+      color: #ffffff
+      font: verdana-11px-rounded
+
+    ProgressBar
+      id: tempo
+      anchors.top: monstro.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 3
+      height: 18
+      background-color: #C28400
+
+    FpBotaoLista
+      id: lista
+      anchors.left: parent.left
+      anchors.top: tempo.bottom
+      margin-top: 5
+
+    FpBotaoEscolher
+      id: escolher
+      anchors.left: lista.right
+      anchors.top: lista.top
+      margin-left: 3
+
+    FpBotaoBonus
+      id: trocarBonus
+      anchors.left: escolher.right
+      anchors.top: lista.top
+      margin-left: 3
+
+    FpCartas
+      id: autoBonusPreco
+      anchors.right: parent.right
+      anchors.top: lista.bottom
+      margin-top: 5
+      size: 36 20
+
+    CheckBox
+      id: autoBonus
+      anchors.verticalCenter: autoBonusPreco.verticalCenter
+      anchors.left: parent.left
+      anchors.right: autoBonusPreco.left
+      margin-right: 4
+      !text: tr('Bonus automatico')
+      font: verdana-11px-rounded
+
+    FpCartas
+      id: autoTravarPreco
+      anchors.right: parent.right
+      anchors.top: autoBonusPreco.bottom
+      margin-top: 4
+      size: 36 20
+
+    CheckBox
+      id: autoTravar
+      anchors.verticalCenter: autoTravarPreco.verticalCenter
+      anchors.left: parent.left
+      anchors.right: autoTravarPreco.left
+      margin-right: 4
+      !text: tr('Travar prey')
+      font: verdana-11px-rounded
+
+  Panel
+    id: bloqueado
+    anchors.top: titulo.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 8
+    visible: false
+
+    UIWidget
+      id: icone
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      size: 196 196
+      image-source: /images/ui/panel_flat
+      image-border: 1
+
+      UIWidget
+        anchors.centerIn: parent
+        image-source: /images/game/prey/prey_biginactive
+        phantom: true
+
+    Label
+      id: texto
+      anchors.top: icone.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 10
+      text-align: center
+      text-wrap: true
+      text-auto-resize: true
+      color: #c8bba8
+      !text: tr('Terceiro prey: so para VIP.')
+
+    Button
+      id: verVip
+      anchors.top: texto.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 10
+      width: 120
+      !text: tr('Ver VIP na Store')
+
+  Panel
+    id: nomeCaixa
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 92
+    background-color: #1f1f1fee
+    border-width: 1
+    border-color: #6e6e6e
+    padding: 6
+    visible: false
+
+    Label
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      text-align: center
+      color: #dfdfdf
+      !text: tr('Qualquer criatura (5 coringas):')
+
+    TextEdit
+      id: nome
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      placeholder: nome do monstro
+
+    Button
+      id: ok
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      width: 92
+      !text: tr('Escolher')
+
+    Button
+      id: cancelar
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      width: 92
+      !text: tr('Cancelar')
+
+PreyOpcao < Button
+  height: 34
+  text-align: left
+  text-offset: 44 0
+
+  UICreature
+    id: criatura
+    size: 32 32
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 2
+    phantom: true
+
+PreyColuna < Panel
+  width: 236
+  height: 452
+  background-color: #1a1310
+  border-width: 1
+  border-color: #3d1d16
+  margin-right: 6
+  padding: 6
+
+  Label
+    id: titulo
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-align: center
+    color: #e0aa48
+    font: verdana-11px-rounded
+
+  Panel
+    id: ativo
+    anchors.top: titulo.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 6
+
+    Creature
+      id: criatura
+      size: 120 120
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+
+    Label
+      id: monstro
+      anchors.top: criatura.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 4
+      text-align: center
+      color: #ffffff
+
+    UIWidget
+      id: icone
+      size: 64 64
+      anchors.top: monstro.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 6
+
+    Label
+      id: bonus
+      anchors.top: icone.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 4
+      text-align: center
+      color: #7fd67f
+
+    Panel
+      id: estrelas
+      anchors.top: bonus.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      size: 130 13
+      margin-top: 4
+      layout:
+        type: horizontalBox
+        spacing: 1
+
+    Label
+      id: resta
+      anchors.top: estrelas.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 6
+      text-align: center
+      color: #c8bba8
+
+    Button
+      id: trocarBonus
+      !text: tr('Trocar bônus (1 coringa)')
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+    Button
+      id: trocarMonstro
+      !text: tr('Trocar monstro (lista nova)')
+      anchors.bottom: trocarBonus.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-bottom: 4
+
+    CheckBox
+      id: autoTravar
+      !text: tr('Travar prey ao acabar (5 coringas)')
+      !tooltip: tr('Quando as 2 horas acabam, gasta 5 coringas e renova com o mesmo monstro e o mesmo bonus.')
+      anchors.bottom: trocarMonstro.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-bottom: 6
+
+    CheckBox
+      id: autoBonus
+      !text: tr('Trocar bonus ao acabar (1 coringa)')
+      !tooltip: tr('Quando as 2 horas acabam, gasta 1 coringa, sorteia outro bonus (as estrelas nunca diminuem) e renova.')
+      anchors.bottom: autoTravar.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-bottom: 2
+
+  Panel
+    id: escolha
+    anchors.top: titulo.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 6
+    visible: false
+
+    Label
+      id: dica
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      text-align: center
+      color: #c8bba8
+      !text: tr('Escolha um monstro:')
+
+    Panel
+      id: opcoes
+      anchors.top: dica.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 306
+      margin-top: 4
+      layout:
+        type: verticalBox
+
+    Button
+      id: novaLista
+      anchors.top: opcoes.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 4
+
+    TextEdit
+      id: nome
+      anchors.top: novaLista.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 6
+      placeholder: qualquer monstro (5 coringas)
+
+    Button
+      id: qualquer
+      !text: tr('Escolher esse (5 coringas)')
+      anchors.top: nome.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 2
+
+  Label
+    id: bloqueado
+    anchors.centerIn: parent
+    text-align: center
+    color: #a89a88
+    visible: false
+    !text: tr('Só para VIP')
+
+TarefaColuna < Panel
+  width: 236
+  height: 452
+  background-color: #1a1310
+  border-width: 1
+  border-color: #3d1d16
+  margin-right: 6
+  padding: 6
+
+  Label
+    id: titulo
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-align: center
+    color: #e0aa48
+    font: verdana-11px-rounded
+
+  Panel
+    id: ativo
+    anchors.top: titulo.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 6
+
+    Creature
+      id: criatura
+      size: 120 120
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+
+    Label
+      id: monstro
+      anchors.top: criatura.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 4
+      text-align: center
+      color: #ffffff
+
+    ProgressBar
+      id: barra
+      anchors.top: monstro.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 16
+      margin-top: 8
+      background-color: #3fa04a
+
+    Label
+      id: pontos
+      anchors.top: barra.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 8
+      text-align: center
+      color: #7fd67f
+
+    Button
+      id: cancelar
+      !text: tr('Cancelar (lista nova)')
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+    Button
+      id: coletar
+      !text: tr('Coletar pontos')
+      anchors.bottom: cancelar.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-bottom: 4
+
+  Panel
+    id: escolha
+    anchors.top: titulo.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 6
+    visible: false
+
+    Button
+      id: pequena
+      !text: tr('Pequena')
+      anchors.top: parent.top
+      anchors.left: parent.left
+      width: 108
+
+    Button
+      id: grande
+      !text: tr('Grande (x2, 2,5x pontos)')
+      anchors.top: parent.top
+      anchors.right: parent.right
+      anchors.left: pequena.right
+      margin-left: 4
+
+    Panel
+      id: opcoes
+      anchors.top: pequena.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 306
+      margin-top: 6
+      layout:
+        type: verticalBox
+
+    Button
+      id: novaLista
+      anchors.top: opcoes.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 4
+
+  Label
+    id: bloqueado
+    anchors.centerIn: parent
+    text-align: center
+    color: #a89a88
+    visible: false
+    !text: tr('Só para VIP')
+
+LojaLinha < Panel
+  height: 30
+  margin-bottom: 3
+  background-color: #2a221f
+
+  Item
+    id: item
+    size: 28 28
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 4
+    virtual: true
+
+  Label
+    id: nome
+    anchors.left: item.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    width: 360
+    color: #e8d8c0
+
+  Label
+    id: preco
+    anchors.right: comprar.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 10
+    text-auto-resize: true
+    color: #e0aa48
+
+  Button
+    id: comprar
+    !text: tr('Comprar')
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 4
+    width: 80
+
+MainWindow
+  id: preyWindow
+  text: Prey
+  size: 712 548
+  @onEscape: modules.ottibia_prey.fechar()
+
+  Button
+    id: abaPrey
+    text: Prey
+    anchors.top: parent.top
+    anchors.left: parent.left
+    width: 110
+    @onClick: modules.ottibia_prey.mostrarAba('prey')
+
+  Button
+    id: abaTarefas
+    !text: tr('Tarefas de caça')
+    anchors.top: parent.top
+    anchors.left: abaPrey.right
+    margin-left: 4
+    width: 130
+    @onClick: modules.ottibia_prey.mostrarAba('tarefas')
+
+  Button
+    id: abaLoja
+    !text: tr('Loja de tarefas')
+    anchors.top: parent.top
+    anchors.left: abaTarefas.right
+    margin-left: 4
+    width: 130
+    @onClick: modules.ottibia_prey.mostrarAba('loja')
+
+  Label
+    id: info
+    anchors.top: abaPrey.bottom
+    margin-top: 6
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-wrap: true
+    text-auto-resize: true
+    text: Cada prey dá um bônus contra o monstro escolhido por 2 horas: dano, defesa, experiência ou loot (de 5 a 40 por cento).
+
+  Panel
+    id: colunas
+    anchors.top: info.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: status.top
+    margin-top: 6
+    margin-bottom: 6
+    layout:
+      type: horizontalBox
+
+  Label
+    id: status
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: fecharBotao.top
+    margin-bottom: 4
+    text-align: center
+    color: #c8bba8
+
+  FpGold
+    id: ouro
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    size: 120 22
+    visible: false
+
+  FpCartas
+    id: cartas
+    anchors.left: ouro.right
+    anchors.bottom: parent.bottom
+    margin-left: 6
+    size: 60 22
+    visible: false
+
+  UIButton
+    id: lojaBotao
+    anchors.left: cartas.right
+    anchors.verticalCenter: cartas.verticalCenter
+    margin-left: 6
+    size: 26 20
+    image-source: /images/game/prey/prey_smallstore
+    image-clip: 0 0 26 20
+    !tooltip: tr('Comprar coringas de prey na Store')
+    visible: false
+
+  Label
+    id: coringas
+    anchors.right: fecharBotao.left
+    anchors.bottom: parent.bottom
+    margin-right: 10
+    margin-bottom: 4
+    color: #7fd67f
+    text-auto-resize: true
+
+  Button
+    id: fecharBotao
+    !text: tr('Fechar')
+    width: 80
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    @onClick: modules.ottibia_prey.fechar()

@@ -1,0 +1,239 @@
+MercadoLinha < Panel
+  height: 40
+  background-color: #1f1714
+  border-width: 1
+  border-color: #3d1d16
+  margin-bottom: 2
+
+  Item
+    id: item
+    size: 34 34
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 3
+    virtual: true
+
+  Label
+    id: nome
+    color: #e0aa48
+    anchors.left: item.right
+    anchors.top: parent.top
+    anchors.right: acao.left
+    margin-left: 6
+    margin-top: 4
+    text-auto-resize: false
+
+  Label
+    id: info
+    color: #c8bba8
+    anchors.left: item.right
+    anchors.bottom: parent.bottom
+    anchors.right: acao.left
+    margin-left: 6
+    margin-bottom: 4
+
+  TextEdit
+    id: qtd
+    width: 46
+    anchors.right: acao.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 4
+    text: 1
+
+  Button
+    id: acao
+    width: 72
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 4
+
+MercadoAba < Button
+  width: 120
+  height: 22
+
+MainWindow
+  id: mercadoWindow
+  !text: tr('Mercado')
+  size: 600 470
+  @onEscape: modules.ottibia_mercado.fechar()
+
+  MercadoAba
+    id: abaComprar
+    !text: tr('Comprar')
+    anchors.top: parent.top
+    anchors.left: parent.left
+    @onClick: modules.ottibia_mercado.mostrar('comprar')
+
+  MercadoAba
+    id: abaVender
+    !text: tr('Vender')
+    anchors.top: parent.top
+    anchors.left: abaComprar.right
+    margin-left: 4
+    @onClick: modules.ottibia_mercado.mostrar('vender')
+
+  MercadoAba
+    id: abaMinhas
+    !text: tr('Minhas ofertas')
+    anchors.top: parent.top
+    anchors.left: abaVender.right
+    margin-left: 4
+    @onClick: modules.ottibia_mercado.mostrar('minhas')
+
+  Label
+    id: saldo
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-top: 4
+    color: #7fd67f
+    text-auto-resize: true
+
+  Panel
+    id: barra
+    anchors.top: abaComprar.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 26
+    margin-top: 6
+
+    TextEdit
+      id: busca
+      anchors.left: parent.left
+      anchors.right: buscar.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 4
+      placeholder: Buscar item...
+
+    Button
+      id: buscar
+      !text: tr('Buscar')
+      width: 70
+      anchors.right: anterior.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 4
+      @onClick: modules.ottibia_mercado.buscar(1)
+
+    Button
+      id: anterior
+      text: <
+      width: 24
+      anchors.right: pagina.left
+      anchors.verticalCenter: parent.verticalCenter
+      @onClick: modules.ottibia_mercado.mudarPagina(-1)
+
+    Label
+      id: pagina
+      width: 60
+      text-align: center
+      anchors.right: proxima.left
+      anchors.verticalCenter: parent.verticalCenter
+
+    Button
+      id: proxima
+      text: >
+      width: 24
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      @onClick: modules.ottibia_mercado.mudarPagina(1)
+
+  Panel
+    id: venda
+    anchors.top: abaComprar.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 26
+    margin-top: 6
+    visible: false
+
+    Label
+      id: escolhido
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      width: 190
+      color: #e0aa48
+      text: Escolha um item abaixo
+
+    Label
+      id: rotuloQtd
+      text: Qtd
+      anchors.left: escolhido.right
+      anchors.verticalCenter: parent.verticalCenter
+      text-auto-resize: true
+
+    TextEdit
+      id: vendaQtd
+      width: 50
+      text: 1
+      anchors.left: rotuloQtd.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 4
+
+    Label
+      id: rotuloPreco
+      !text: tr('Preço')
+      anchors.left: vendaQtd.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 8
+      text-auto-resize: true
+
+    TextEdit
+      id: vendaPreco
+      width: 80
+      anchors.left: rotuloPreco.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 4
+
+    CheckBox
+      id: vendaCoins
+      text: coins
+      width: 60
+      anchors.left: vendaPreco.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 6
+
+    Button
+      id: vender
+      !text: tr('Pôr à venda')
+      width: 90
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      @onClick: modules.ottibia_mercado.vender()
+
+  ScrollablePanel
+    id: lista
+    anchors.top: barra.bottom
+    anchors.left: parent.left
+    anchors.right: rolagem.left
+    anchors.bottom: status.top
+    margin-top: 6
+    margin-bottom: 6
+    vertical-scrollbar: rolagem
+    layout:
+      type: verticalBox
+
+  VerticalScrollBar
+    id: rolagem
+    anchors.top: barra.bottom
+    anchors.bottom: status.top
+    margin-top: 6
+    margin-bottom: 6
+    anchors.right: parent.right
+    step: 40
+    pixels-scroll: true
+
+  Label
+    id: status
+    anchors.left: parent.left
+    anchors.right: fecharBotao.left
+    anchors.bottom: parent.bottom
+    margin-bottom: 4
+    text-auto-resize: false
+    color: #c8bba8
+
+  Button
+    id: fecharBotao
+    !text: tr('Fechar')
+    width: 80
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    @onClick: modules.ottibia_mercado.fechar()
