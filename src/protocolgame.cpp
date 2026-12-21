@@ -330,6 +330,7 @@ void ProtocolGame::onRecvFirstMessage(NetworkMessage& msg)
 	}
 
 	OperatingSystem_t operatingSystem = static_cast<OperatingSystem_t>(msg.get<uint16_t>());
+	graficosAtuais = (operatingSystem == CLIENTOS_OTTIBIA);
 	version = msg.get<uint16_t>();
 
 	if (!Protocol::RSA_decrypt(msg)) {
@@ -1661,11 +1662,12 @@ void ProtocolGame::sendDistanceShoot(const Position& from, const Position& to, u
 	msg.addByte(0x85);
 	msg.addPosition(from);
 	msg.addPosition(to);
-	msg.addByte(type);
+	// cliente 8.60 comum: so conhece os projeteis ate a explosion
+	msg.addByte(!graficosAtuais && type > CONST_ANI_EXPLOSION ? static_cast<uint8_t>(CONST_ANI_ENERGY) : type);
 	writeToOutputBuffer(msg);
 }
 
-void ProtocolGame::sendMagicEffect(const Position& pos, uint8_t type)
+void ProtocolGame::sendMagicEffect(const Position& pos, uint16_t type)
 {
 	if (!canSee(pos)) {
 		return;
@@ -1674,7 +1676,12 @@ void ProtocolGame::sendMagicEffect(const Position& pos, uint8_t type)
 	NetworkMessage msg;
 	msg.addByte(0x83);
 	msg.addPosition(pos);
-	msg.addByte(type);
+	if (graficosAtuais) {
+		msg.add<uint16_t>(type); // o cliente do OT Tibia liga GameMagicEffectU16
+	} else {
+		// cliente 8.60 comum: so conhece os efeitos ate o dragon head
+		msg.addByte(type > CONST_ME_DRAGONHEAD ? static_cast<uint8_t>(CONST_ME_MAGIC_BLUE) : static_cast<uint8_t>(type));
+	}
 	writeToOutputBuffer(msg);
 }
 

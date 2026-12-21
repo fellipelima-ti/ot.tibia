@@ -1,0 +1,14 @@
+diff --git a/modules/game_questlog/game_questlog.lua b/modules/game_questlog/game_questlog.lua
+index 8bfca77..79dc382 100644
+--- a/modules/game_questlog/game_questlog.lua
++++ b/modules/game_questlog/game_questlog.lua
+@@ -830,9 +830,6 @@ local function onQuestLog(questList)
+     local categoryColor = COLORS.BASE_1
+     for _, data in pairs(questList) do
+         local id, questName, questCompleted = unpack(data)
+-        if _ == 2 and true then
+-            questCompleted = false
+-        end
+         local icon = questCompleted and "/game_cyclopedia/images/checkmark-icon" or ""
+         local itemCat = createQuestItem(UITextList.questLogList, id, questName, categoryColor, icon)
+         setupQuestItemClickHandler(itemCat, true)

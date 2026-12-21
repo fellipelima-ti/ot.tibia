@@ -1,0 +1,190 @@
+# OT Tibia - compila o OTClient Redemption 4.2 com o patch dos graficos do Tibia 15
+# (cliente/otclient/*.patch) e publica o .exe no Release "cliente-otclient" deste repositorio.
+# O cliente/montar-cliente.sh baixa o .exe de la.
+name: Cliente OTClient OT Tibia
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "cliente/otclient/**"
+      - ".github/workflows/cliente-otclient.yml"
+
+permissions:
+  contents: write
+
+env:
+  OTC_REPO: mehah/otclient
+  OTC_REF: "4.2"
+
+jobs:
+  windows:
+    name: Windows (OpenGL)
+    runs-on: windows-2025-vs2026
+    env:
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}\vcpkg_cache
+    steps:
+      - name: Sem conversao de fim de linha (o patch e LF)
+        shell: bash
+        run: git config --global core.autocrlf false
+
+      - name: Codigo do OT Tibia
+        uses: actions/checkout@v6
+        with:
+          path: ottibia
+
+      - name: Codigo do OTClient ${{ env.OTC_REF }}
+        uses: actions/checkout@v6
+        with:
+          repository: ${{ env.OTC_REPO }}
+          ref: ${{ env.OTC_REF }}
+          path: otc
+
+      - name: Aplicar os patches do OT Tibia
+        shell: bash
+        run: |
+          cd otc
+          for p in ../ottibia/cliente/otclient/*.patch; do
+            echo "aplicando $p"
+            git apply --whitespace=nowarn "$p"
+          done
+
+      - name: Baseline do vcpkg
+        shell: pwsh
+        run: |
+          $json = Get-Content otc/vcpkg.json -Raw | ConvertFrom-Json
+          "VCPKG_GIT_COMMIT_ID=$($json.'builtin-baseline')" | Out-File -FilePath $env:GITHUB_ENV -Append
+          New-Item -ItemType Directory -Force -Path $env:VCPKG_DEFAULT_BINARY_CACHE | Out-Null
+
+      - name: Cache dos pacotes do vcpkg
+        uses: actions/cache/restore@v4
+        with:
+          path: vcpkg_cache
+          key: vcpkg-win-${{ env.VCPKG_GIT_COMMIT_ID }}-${{ hashFiles('otc/vcpkg.json') }}
+          restore-keys: vcpkg-win-
+
+      - name: MSBuild
+        uses: microsoft/setup-msbuild@v3
+        with:
+          vs-prerelease: true
+          vs-version: "[18.0,19.0)"
+
+      - name: vcpkg
+        uses: lukka/run-vcpkg@v11
+        with:
+          vcpkgDirectory: ${{ github.workspace }}/otc/vcpkg
+          vcpkgGitURL: "https://github.com/microsoft/vcpkg.git"
+          vcpkgGitCommitId: ${{ env.VCPKG_GIT_COMMIT_ID }}
+
+      - name: Compilar (OpenGL x64)
+        shell: pwsh
+        working-directory: otc
+        run: |
+          $vcpkgRoot = Join-Path (Get-Location) "vcpkg"
+          $outDir = Join-Path (Get-Location) "saida"
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+          msbuild.exe vc18/otclient.sln /m /p:Configuration=OpenGL /p:Platform=x64 `
+            /p:VcpkgEnableManifest=true /p:VcpkgRoot="$vcpkgRoot" /p:OutDir="$outDir\\" `
+            /p:GITHUB_WORKSPACE="${{ github.workspace }}\otc"
+          Get-ChildItem $outDir
+
+      - name: Guardar o cache do vcpkg
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: vcpkg_cache
+          key: vcpkg-win-${{ env.VCPKG_GIT_COMMIT_ID }}-${{ hashFiles('otc/vcpkg.json') }}-${{ github.run_id }}
+
+      - name: Montar o pacote
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path pacote | Out-Null
+          $arquivos = @("otc/saida/otclient_gl_x64.exe") + (Get-ChildItem otc/saida -Filter *.dll | ForEach-Object { $_.FullName })
+          Compress-Archive -Force -Path $arquivos -DestinationPath pacote/otclient-ottibia-windows.zip
+          Compress-Archive -Force -Path otc/modules, otc/data, otc/mods, otc/init.lua -DestinationPath pacote/otclient-ottibia-modules.zip
+          Get-ChildItem pacote
+
+      - name: Guardar como artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: otclient-ottibia-windows
+          path: pacote/
+
+      - name: Publicar no Release "cliente-otclient"
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: cliente-otclient
+          name: Cliente OTClient do OT Tibia (graficos do Tibia 15)
+          body: |
+            OTClient Redemption ${{ env.OTC_REF }} com os patches de cliente/otclient (graficos do Tibia 15 no protocolo 8.60).
+            Gerado pelo workflow a partir do commit ${{ github.sha }}.
+          prerelease: false
+          make_latest: false
+          files: |
+            pacote/otclient-ottibia-windows.zip
+            pacote/otclient-ottibia-modules.zip
+
+  linux:
+    name: Linux (para testes)
+    runs-on: ubuntu-24.04
+    env:
+      CC: gcc-14
+      CXX: g++-14
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/vcpkg_cache
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: ottibia
+      - uses: actions/checkout@v6
+        with:
+          repository: ${{ env.OTC_REPO }}
+          ref: ${{ env.OTC_REF }}
+          path: otc
+      - name: Aplicar os patches do OT Tibia
+        run: |
+          cd otc
+          for p in ../ottibia/cliente/otclient/*.patch; do git apply --whitespace=nowarn "$p"; done
+      - name: Dependencias
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf autoconf-archive automake gcc-14 g++-14 libgl1-mesa-dev \
+            libglu1-mesa-dev libltdl-dev libtool libtool-bin libx11-dev libxcursor-dev libxi-dev \
+            libxinerama-dev libxrandr-dev linux-libc-dev make ninja-build perl pkg-config
+          vc="$(grep '.builtin-baseline' otc/vcpkg.json | awk -F: '{print $2}' | tr -d '," ')"
+          echo "VCPKG_GIT_COMMIT_ID=$vc" >> "$GITHUB_ENV"
+          mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
+      - uses: actions/cache/restore@v4
+        with:
+          path: vcpkg_cache
+          key: vcpkg-linux-${{ env.VCPKG_GIT_COMMIT_ID }}-${{ hashFiles('otc/vcpkg.json') }}
+          restore-keys: vcpkg-linux-
+      - uses: lukka/run-vcpkg@v11
+        with:
+          vcpkgDirectory: ${{ github.workspace }}/otc/vcpkg
+          vcpkgGitURL: "https://github.com/microsoft/vcpkg.git"
+          vcpkgGitCommitId: ${{ env.VCPKG_GIT_COMMIT_ID }}
+      - name: Compilar
+        working-directory: otc
+        run: |
+          cmake --preset linux-release -DTOGGLE_BIN_FOLDER=ON -DOPTIONS_ENABLE_IPO=OFF -DOTCLIENT_BUILD_TESTS=OFF
+          cmake --build --preset linux-release -j4
+          ls -la build/linux-release/bin
+      - name: Guardar o cache do vcpkg
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: vcpkg_cache
+          key: vcpkg-linux-${{ env.VCPKG_GIT_COMMIT_ID }}-${{ hashFiles('otc/vcpkg.json') }}-${{ github.run_id }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: otclient-ottibia-linux
+          path: otc/build/linux-release/bin/otclient
+      - name: Publicar o binario Linux no Release "cliente-otclient"
+        run: |
+          cd otc/build/linux-release/bin && tar czf ../../../../otclient-ottibia-linux.tar.gz otclient
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: cliente-otclient
+          name: Cliente OTClient do OT Tibia (graficos do Tibia 15)
+          make_latest: false
+          files: otclient-ottibia-linux.tar.gz

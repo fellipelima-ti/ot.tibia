@@ -160,7 +160,7 @@ class ProtocolGame final : public Protocol
 		void sendFYIBox(const std::string& message);
 
 		void sendDistanceShoot(const Position& from, const Position& to, uint8_t type);
-		void sendMagicEffect(const Position& pos, uint8_t type);
+		void sendMagicEffect(const Position& pos, uint16_t type);
 		void sendCreatureHealth(const Creature* creature);
 		void sendSkills();
 		void sendPing();
@@ -289,6 +289,7 @@ class ProtocolGame final : public Protocol
 		uint8_t challengeRandom = 0;
 
 		bool debugAssertSent = false;
+		bool graficosAtuais = false; // cliente do OT Tibia (CLIENTOS_OTTIBIA): efeitos do Tibia atual em 2 bytes
 		bool acceptPackets = false;
 };
 

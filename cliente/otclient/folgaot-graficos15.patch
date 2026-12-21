@@ -1,0 +1,72 @@
+diff --git a/modules/game_things/things.lua b/modules/game_things/things.lua
+index 947e50a..c78667c 100644
+--- a/modules/game_things/things.lua
++++ b/modules/game_things/things.lua
+@@ -44,8 +44,15 @@ end
+ local function load(version)
+     local errorList = {}
+ 
+-    if version >= 1281 and not g_game.getFeature(GameLoadSprInsteadProtobuf) then
+-        local filePath = resolvepath(string.format('/data/things/%d/', version))
++    -- FolgaOt: o servidor e 8.60, mas os graficos sao os do Tibia 15 (pasta data/things/1525)
++    local graficos15 = version < 1281 and g_resources.fileExists('/data/things/1525/catalog-content.json')
++    if graficos15 then
++        g_game.enableFeature(GameProtobufAssets)
++    else
++        g_game.disableFeature(GameProtobufAssets)
++    end
++    if graficos15 or (version >= 1281 and not g_game.getFeature(GameLoadSprInsteadProtobuf)) then
++        local filePath = resolvepath(string.format('/data/things/%d/', graficos15 and 1525 or version))
+         if not g_things.loadAppearances(filePath) then
+             errorList[#errorList + 1] = "Couldn't load assets"
+         end
+diff --git a/modules/gamelib/const.lua b/modules/gamelib/const.lua
+index ac35ca7..a419591 100644
+--- a/modules/gamelib/const.lua
++++ b/modules/gamelib/const.lua
+@@ -231,6 +231,7 @@ GameTaskboard = 134
+ GameProficiency = 135
+ GameTacticsWithoutFightMode = 136
+ GameManaShield = 137
++GameProtobufAssets = 138
+ 
+ TextColors = {
+     red = '#f55e5e',    -- '#c83200'
+diff --git a/src/client/const.h b/src/client/const.h
+index 0f4ed75..5ce80ee 100644
+--- a/src/client/const.h
++++ b/src/client/const.h
+@@ -667,6 +667,7 @@ namespace Otc
+         GameProficiency = 135,
+         GameTacticsWithoutFightMode = 136,
+         GameManaShield = 137,
++        GameProtobufAssets = 138, // FolgaOt: graficos do Tibia atual (assets) com protocolo antigo
+         LastGameFeature
+     };
+ 
+diff --git a/src/client/game.h b/src/client/game.h
+index 417db8e..78acf9d 100644
+--- a/src/client/game.h
++++ b/src/client/game.h
+@@ -331,7 +331,7 @@ public:
+ 
+     bool isUsingProtobuf() {
+ #ifdef FRAMEWORK_PROTOBUF
+-        return getProtocolVersion() >= 1281 && !getFeature(Otc::GameLoadSprInsteadProtobuf);
++        return (getProtocolVersion() >= 1281 && !getFeature(Otc::GameLoadSprInsteadProtobuf)) || getFeature(Otc::GameProtobufAssets);
+ #else
+         return false;
+ #endif
+diff --git a/src/client/spritemanager.cpp b/src/client/spritemanager.cpp
+index 20fd48f..748f13f 100644
+--- a/src/client/spritemanager.cpp
++++ b/src/client/spritemanager.cpp
+@@ -215,7 +215,7 @@ void SpriteManager::unload()
+ 
+ ImagePtr SpriteManager::getSpriteImage(const int id, bool& isLoading)
+ {
+-    if (g_game.getProtocolVersion() >= 1281 && !g_game.getFeature(Otc::GameLoadSprInsteadProtobuf)) {
++    if (g_game.isUsingProtobuf()) {
+         return g_spriteAppearances.getSpriteImage(id, isLoading);
+     }
+ 

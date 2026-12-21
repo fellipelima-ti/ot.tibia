@@ -117,6 +117,15 @@ Cada etapa é testada no servidor e no cliente antes de seguir.
    - ✅ Market (`data/scripts/sistemas/mercado.lua`): ofertas de venda no banco, compra com ouro da mochila e do banco,
      vendedor recebe no banco mesmo desligado, taxa de 2%. Comando `!mercado`. Ainda não escolhe qual unidade do item sai
      da mochila (um item com imbuement ou tier pode ir junto) e não tem ofertas de compra.
-8. **Cliente**: OTClient com os gráficos do Tibia atual falando o protocolo 8.60.
+8. **Cliente**: OTClient com os gráficos do Tibia atual falando o protocolo 8.60. (em andamento)
+   - ✅ OTClient Redemption 4.2 com o patch `cliente/otclient/folgaot-graficos15.patch` (carrega os gráficos do Tibia 15.25
+     no protocolo 8.60). O workflow `.github/workflows/cliente-otclient.yml` compila o `.exe` para Windows (e um binário
+     Linux para testes) e publica no Release `cliente-otclient` deste repositório.
+   - ✅ `sudo ./cliente/montar-cliente.sh [PASTA] [IP] [PORTA]` (Ubuntu/WSL): baixa o `.exe`, as pastas do OTClient, os
+     gráficos do Tibia 15.25 (sem nenhum ajuste: os ids já batem com o servidor) e põe o `init.lua` e o mod `ottibia`.
+   - ✅ Efeitos do Tibia atual: o cliente se identifica como sistema 21 (`cliente/mods/ottibia`) e o servidor manda os efeitos
+     mágicos em 2 bytes; as listas completas de efeitos (184) e projéteis (58) do Canary estão no motor e no Lua.
+     Um cliente 8.60 comum continua entrando (recebe um efeito parecido no lugar dos novos).
+   - Falta: as janelas dos sistemas (Bestiário, Prey, Forja, Market...) e as montarias.
 9. **Site**: contas, personagens, rankings.
 10. **VPS**: instalação e atualização automática.

@@ -141,6 +141,9 @@ enum OperatingSystem_t : uint8_t {
 	CLIENTOS_OTCLIENT_LINUX = 10,
 	CLIENTOS_OTCLIENT_WINDOWS = 11,
 	CLIENTOS_OTCLIENT_MAC = 12,
+
+	// OTClient do OT Tibia (graficos do Tibia atual): recebe os efeitos em 2 bytes (cliente/mods/ottibia)
+	CLIENTOS_OTTIBIA = 21,
 };
 
 enum SpellGroup_t : uint8_t {
