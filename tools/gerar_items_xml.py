@@ -38,6 +38,13 @@ TIPOS = {'key', 'magicfield', 'container', 'depot', 'mailbox', 'trashholder', 't
 # chaves do Canary com outro nome no TFS
 RENOMEAR = {}
 
+# valor das moedas (no Canary fica no C++; o TFS conta o dinheiro pelo atributo worth do items.xml)
+MOEDAS = {3031: 1, 3035: 100, 3043: 10000}
+
+# slot do bloco "moveevent" do Canary -> slotType do TFS (mao/escudo ficam no padrao do TFS, que ja e a mao)
+SLOT_DO_SCRIPT = {'head': 'head', 'armor': 'body', 'body': 'body', 'legs': 'legs', 'feet': 'feet', 'necklace': 'necklace',
+	'ring': 'ring', 'backpack': 'backpack', 'ammo': 'ammo', 'right-hand': 'right-hand', 'left-hand': 'left-hand'}
+
 # valores do Tibia atual que o motor 8.60 ainda nao tem: troca pelo mais parecido (o projetil novo entra na etapa do cliente)
 VALORES = {
 	'weapontype': {'spellbook': 'shield', 'fist': None},
@@ -127,6 +134,20 @@ def main():
 				cab.append('%s=%s' % (chave, quoteattr(it.get(chave))))
 		attrs = [attr_xml(x, 2, saiu) for x in it.findall('attribute')]
 		attrs = [x for x in attrs if x]
+		# No Canary o lugar onde o item e vestido fica no bloco <attribute key="script" value="moveevent"> (slot);
+		# o TFS so le o slotType. Sem isto, armaduras, capacetes, mochilas, aneis etc. nao podiam ser vestidos.
+		if a == b and a in MOEDAS:
+			attrs.append('\t\t<attribute key="worth" value="%d" />' % MOEDAS[a])
+		tem_slot = any(x.get('key', '').lower() == 'slottype' for x in it.findall('attribute'))
+		if not tem_slot:
+			for x in it.findall('attribute'):
+				if x.get('key', '').lower() == 'script':
+					for y in x.findall('attribute'):
+						if y.get('key', '').lower() == 'slot':
+							slot = SLOT_DO_SCRIPT.get(y.get('value', '').lower())
+							if slot:
+								attrs.append('\t\t<attribute key="slottype" value="%s" />' % slot)
+								saiu['slot do moveevent -> slottype'] += 1
 		if attrs:
 			linhas.append('\t<item %s>\n%s\n\t</item>' % (' '.join(cab), '\n'.join(attrs)))
 		else:

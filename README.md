@@ -94,7 +94,21 @@ Cada etapa é testada no servidor e no cliente antes de seguir.
    - ✅ Bestiário, pontos de charm e Bosstiary (`data/scripts/sistemas/bestiario.lua`): mortes contadas para todos que causaram
      dano, desbloqueio de detalhes, pontos de charm ao completar e níveis de boss (Prowess, Expertise, Mastery) com os números
      do Canary. Comandos `!bestiario [monstro]` e `!bosstiary [boss]`. Os efeitos dos charms e as janelas vêm depois.
-   - Falta: efeitos dos charms, Prey, Imbuements, Forja, Daily Reward, Market.
+   - ✅ Ganchos de dano entre jogador e monstro (`data/scripts/lib/sistema_dano.lua` e `data/scripts/sistemas/combate.lua`),
+     usados pelos charms, Prey e imbuements.
+   - ✅ Charms (`data/scripts/sistemas/charms.lua`): Wound, Enflame, Poison, Freeze, Zap, Curse, Divine Wrath (10% de chance
+     de 5% da vida do monstro no elemento), Dodge e Parry. Desbloqueio com pontos de charm, só em monstro com bestiário
+     completo. Comando `!charm`.
+   - ✅ Prey (`data/scripts/sistemas/prey.lua`): 3 espaços (o 3º só premium), lista de 9 monstros, bônus de dano, defesa,
+     experiência ou loot de 5% a 40%, 2 horas de jogo fora de zona de proteção. Comando `!prey`.
+   - ✅ Imbuements (`data/scripts/sistemas/imbuements.lua`, dados gerados por `tools/gerar_imbuements.py`): os 72 do Canary,
+     nos 583 itens que aceitam, com materiais, ouro, chance e proteção; skills, magic level, leech, crítico, velocidade,
+     dano elemental da arma e proteção elemental; 20 horas de uso. Perto de um imbuing shrine: `!imbuir`.
+     Ainda sem efeito: capacidade e Paralysis Deflection.
+   - ✅ Correções no `items.xml` gerado: o lugar de vestir que o Canary guarda no bloco "moveevent" (707 itens: armaduras,
+     capacetes, mochilas, anéis...) e o valor das moedas, que o Canary guarda no C++.
+   - Configurações do Canary que o TFS não tem voltam o padrão do Canary (`CONFIG_CANARY` em `compat_canary.lua`).
+   - Falta: Forja, Daily Reward, Market.
 8. **Cliente**: OTClient com os gráficos do Tibia atual falando o protocolo 8.60.
 9. **Site**: contas, personagens, rankings.
 10. **VPS**: instalação e atualização automática.

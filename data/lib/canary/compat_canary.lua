@@ -197,3 +197,25 @@ MESSAGE_EXPERIENCE = MESSAGE_EXPERIENCE or MESSAGE_EVENT_ADVANCE
 MESSAGE_POTION = MESSAGE_POTION or MESSAGE_STATUS_SMALL
 MESSAGE_ADMINISTRATOR = MESSAGE_ADMINISTRATOR or MESSAGE_STATUS_WARNING
 dofile("data/lib/canary/compat_jogador.lua")
+
+-- Configuracoes do Canary que o config.lua do TFS nao tem: configKeys.X desconhecida vira o proprio nome ("X") e
+-- configManager devolve o padrao do Canary (CONFIG_CANARY) ou 0/false/"" em vez de um valor qualquer.
+if configKeys and configManager and not CONFIG_CANARY then
+	CONFIG_CANARY = {
+		ADVENTURERSBLESSING_LEVEL = 21,
+	}
+	setmetatable(configKeys, {__index = function(_, k) return k end})
+	local num, bool, str = configManager.getNumber, configManager.getBoolean, configManager.getString
+	configManager.getNumber = function(k)
+		if type(k) == "string" then return tonumber(CONFIG_CANARY[k]) or 0 end
+		return num(k)
+	end
+	configManager.getBoolean = function(k)
+		if type(k) == "string" then return CONFIG_CANARY[k] == true end
+		return bool(k)
+	end
+	configManager.getString = function(k)
+		if type(k) == "string" then return type(CONFIG_CANARY[k]) == "string" and CONFIG_CANARY[k] or "" end
+		return str(k)
+	end
+end
