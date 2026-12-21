@@ -1,4 +1,4 @@
--- OT Tibia: janela da Exaltation Forge (servidor: data/scripts/sistemas/forja.lua e janela_forja.lua, opcode 208).
+-- FolgaOt: janela da Exaltation Forge (servidor: data/scripts/sistemas/forja.lua e janela_forja.lua, opcode 208).
 -- Mostra os itens equipados que podem subir de tier, o preco de cada fusao/transferencia e o que falta.
 local OPCODE = 208
 local janela, botao = nil, nil
@@ -96,7 +96,7 @@ end
 function alternar()
   if janela then fechar() return end
   if not g_game.isOnline() then return end
-  janela = g_ui.displayUI('ottibia_forja')
+  janela = g_ui.displayUI('folgaot_forja')
   janela:show()
   janela:raise()
   janela:focus()

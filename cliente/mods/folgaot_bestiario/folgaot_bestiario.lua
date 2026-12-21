@@ -1,4 +1,4 @@
--- OT Tibia: janela do Bestiario, dos Charms e do Bosstiary (servidor: data/scripts/sistemas/janela_bestiario.lua, opcode 205)
+-- FolgaOt: janela do Bestiario, dos Charms e do Bosstiary (servidor: data/scripts/sistemas/janela_bestiario.lua, opcode 205)
 local OPCODE = 205
 local janela, botao = nil, nil
 local pagina, totalPaginas = 1, 1
@@ -69,7 +69,7 @@ end
 
 local function abrirJanela()
   if not janela then
-    janela = g_ui.displayUI('ottibia_bestiario')
+    janela = g_ui.displayUI('folgaot_bestiario')
     janela.best.busca.onTextChange = function()
       if janela.buscaEvento then removeEvent(janela.buscaEvento) end
       janela.buscaEvento = scheduleEvent(function() buscar(1) end, 300)
@@ -235,7 +235,7 @@ local PONTE = {
   end,
   sendStatusTrackerBestiary = function() end,
   requestBosstiaryInfo = function() enviar('cy_bosstiary') end,
-  -- o OT Tibia nao tem os boss slots do Tibia atual: a aba fica vazia em vez de pedir ao servidor
+  -- o FolgaOt nao tem os boss slots do Tibia atual: a aba fica vazia em vez de pedir ao servidor
   requestBossSlootInfo = function() end,
   requestBossSlotAction = function() end,
 }

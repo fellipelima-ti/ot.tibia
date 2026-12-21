@@ -1,5 +1,5 @@
 --[[
-	Janela da Forja (cliente/mods/ottibia_forja, opcode 208): os itens equipados que podem ir para a forja, o tier de
+	Janela da Forja (cliente/mods/folgaot_forja, opcode 208): os itens equipados que podem ir para a forja, o tier de
 	cada um, o preco e o que falta para fundir ou transferir. As acoes usam o comando !forja.
 ]]
 

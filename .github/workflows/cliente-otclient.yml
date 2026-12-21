@@ -1,7 +1,7 @@
-# OT Tibia - compila o OTClient Redemption 4.2 com o patch dos graficos do Tibia 15
+# FolgaOt - compila o OTClient Redemption 4.2 com o patch dos graficos do Tibia 15
 # (cliente/otclient/*.patch) e publica o .exe no Release "cliente-otclient" deste repositorio.
 # O cliente/montar-cliente.sh baixa o .exe de la.
-name: Cliente OTClient OT Tibia
+name: Cliente OTClient FolgaOt
 
 on:
   workflow_dispatch:
@@ -28,10 +28,10 @@ jobs:
         shell: bash
         run: git config --global core.autocrlf false
 
-      - name: Codigo do OT Tibia
+      - name: Codigo do FolgaOt
         uses: actions/checkout@v6
         with:
-          path: ottibia
+          path: folgaot
 
       - name: Codigo do OTClient ${{ env.OTC_REF }}
         uses: actions/checkout@v6
@@ -40,11 +40,11 @@ jobs:
           ref: ${{ env.OTC_REF }}
           path: otc
 
-      - name: Aplicar os patches do OT Tibia
+      - name: Aplicar os patches do FolgaOt
         shell: bash
         run: |
           cd otc
-          for p in ../ottibia/cliente/otclient/*.patch; do
+          for p in ../folgaot/cliente/otclient/*.patch; do
             echo "aplicando $p"
             git apply --whitespace=nowarn "$p"
           done
@@ -100,29 +100,29 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path pacote | Out-Null
           $arquivos = @("otc/saida/otclient_gl_x64.exe") + (Get-ChildItem otc/saida -Filter *.dll | ForEach-Object { $_.FullName })
-          Compress-Archive -Force -Path $arquivos -DestinationPath pacote/otclient-ottibia-windows.zip
-          Compress-Archive -Force -Path otc/modules, otc/data, otc/mods, otc/init.lua -DestinationPath pacote/otclient-ottibia-modules.zip
+          Compress-Archive -Force -Path $arquivos -DestinationPath pacote/otclient-folgaot-windows.zip
+          Compress-Archive -Force -Path otc/modules, otc/data, otc/mods, otc/init.lua -DestinationPath pacote/otclient-folgaot-modules.zip
           Get-ChildItem pacote
 
       - name: Guardar como artefato
         uses: actions/upload-artifact@v4
         with:
-          name: otclient-ottibia-windows
+          name: otclient-folgaot-windows
           path: pacote/
 
       - name: Publicar no Release "cliente-otclient"
         uses: softprops/action-gh-release@v2
         with:
           tag_name: cliente-otclient
-          name: Cliente OTClient do OT Tibia (graficos do Tibia 15)
+          name: Cliente OTClient do FolgaOt (graficos do Tibia 15)
           body: |
             OTClient Redemption ${{ env.OTC_REF }} com os patches de cliente/otclient (graficos do Tibia 15 no protocolo 8.60).
             Gerado pelo workflow a partir do commit ${{ github.sha }}.
           prerelease: false
           make_latest: false
           files: |
-            pacote/otclient-ottibia-windows.zip
-            pacote/otclient-ottibia-modules.zip
+            pacote/otclient-folgaot-windows.zip
+            pacote/otclient-folgaot-modules.zip
 
   linux:
     name: Linux (para testes)
@@ -134,16 +134,16 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          path: ottibia
+          path: folgaot
       - uses: actions/checkout@v6
         with:
           repository: ${{ env.OTC_REPO }}
           ref: ${{ env.OTC_REF }}
           path: otc
-      - name: Aplicar os patches do OT Tibia
+      - name: Aplicar os patches do FolgaOt
         run: |
           cd otc
-          for p in ../ottibia/cliente/otclient/*.patch; do git apply --whitespace=nowarn "$p"; done
+          for p in ../folgaot/cliente/otclient/*.patch; do git apply --whitespace=nowarn "$p"; done
       - name: Dependencias
         run: |
           sudo apt-get update
@@ -177,14 +177,14 @@ jobs:
           key: vcpkg-linux-${{ env.VCPKG_GIT_COMMIT_ID }}-${{ hashFiles('otc/vcpkg.json') }}-${{ github.run_id }}
       - uses: actions/upload-artifact@v4
         with:
-          name: otclient-ottibia-linux
+          name: otclient-folgaot-linux
           path: otc/build/linux-release/bin/otclient
       - name: Publicar o binario Linux no Release "cliente-otclient"
         run: |
-          cd otc/build/linux-release/bin && tar czf ../../../../otclient-ottibia-linux.tar.gz otclient
+          cd otc/build/linux-release/bin && tar czf ../../../../otclient-folgaot-linux.tar.gz otclient
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: cliente-otclient
-          name: Cliente OTClient do OT Tibia (graficos do Tibia 15)
+          name: Cliente OTClient do FolgaOt (graficos do Tibia 15)
           make_latest: false
-          files: otclient-ottibia-linux.tar.gz
+          files: otclient-folgaot-linux.tar.gz

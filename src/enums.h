@@ -142,8 +142,8 @@ enum OperatingSystem_t : uint8_t {
 	CLIENTOS_OTCLIENT_WINDOWS = 11,
 	CLIENTOS_OTCLIENT_MAC = 12,
 
-	// OTClient do OT Tibia (graficos do Tibia atual): recebe os efeitos em 2 bytes (cliente/mods/ottibia)
-	CLIENTOS_OTTIBIA = 21,
+	// OTClient do FolgaOt (graficos do Tibia atual): recebe os efeitos em 2 bytes (cliente/mods/folgaot)
+	CLIENTOS_FOLGAOT = 21,
 };
 
 enum SpellGroup_t : uint8_t {
@@ -493,7 +493,7 @@ struct Outfit_t {
 	uint8_t lookLegs = 0;
 	uint8_t lookFeet = 0;
 	uint8_t lookAddons = 0;
-	uint16_t lookMount = 0; // OT Tibia: so enviado ao cliente do OT Tibia (CLIENTOS_OTTIBIA)
+	uint16_t lookMount = 0; // FolgaOt: so enviado ao cliente do FolgaOt (CLIENTOS_FOLGAOT)
 };
 
 struct LightInfo {

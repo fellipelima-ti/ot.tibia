@@ -1,0 +1,10 @@
+Module
+  name: folgaot
+  description: FolgaOt - cliente 8.60 com os graficos do Tibia atual
+  author: FolgaOt
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1001
+  scripts: [ folgaot ]
+  @onLoad: init()
+  @onUnload: terminate()

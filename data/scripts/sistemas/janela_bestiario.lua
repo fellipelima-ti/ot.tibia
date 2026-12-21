@@ -1,5 +1,5 @@
 --[[
-	Janela do Bestiario, Charms e Bosstiary (cliente/mods/ottibia_bestiario, opcode 205) e ponte para a Cyclopedia
+	Janela do Bestiario, Charms e Bosstiary (cliente/mods/folgaot_bestiario, opcode 205) e ponte para a Cyclopedia
 	oficial do OTClient (acoes cy_*). Os dados vem de BESTIARIO_OT (monstros do Canary) e o progresso do KV do jogador
 	(sistemas/bestiario.lua e charms.lua). As acoes (desbloquear, usar, tirar charm) passam pelo comando !charm.
 ]]

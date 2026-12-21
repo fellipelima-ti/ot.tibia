@@ -1,4 +1,4 @@
--- OT Tibia: janela da recompensa diaria (servidor: data/scripts/sistemas/recompensa_diaria.lua e janela_diario.lua, opcode 217)
+-- FolgaOt: janela da recompensa diaria (servidor: data/scripts/sistemas/recompensa_diaria.lua e janela_diario.lua, opcode 217)
 local OPCODE = 217
 local janela, botao, relogio = nil, nil, nil
 local faltaAte = 0
@@ -80,7 +80,7 @@ end
 function alternar(semPedir)
   if janela then fechar() return end
   if not g_game.isOnline() then return end
-  janela = g_ui.displayUI('ottibia_diario')
+  janela = g_ui.displayUI('folgaot_diario')
   janela.rodape.pegar.onClick = function() enviar('pegar') end
   janela:show()
   janela:raise()

@@ -1,6 +1,6 @@
 -- Recebe as mensagens das janelas do cliente e passa para JANELAS_OT (data/scripts/lib/janelas.lua)
 
-local evento = CreatureEvent("OTTibiaJanelas")
+local evento = CreatureEvent("FolgaOtJanelas")
 function evento.onExtendedOpcode(player, opcode, buffer)
 	local f = JANELAS_OT[opcode]
 	if not f then
@@ -18,9 +18,9 @@ function evento.onExtendedOpcode(player, opcode, buffer)
 end
 evento:register()
 
-local entrar = CreatureEvent("OTTibiaJanelasLogin")
+local entrar = CreatureEvent("FolgaOtJanelasLogin")
 function entrar.onLogin(player)
-	player:registerEvent("OTTibiaJanelas")
+	player:registerEvent("FolgaOtJanelas")
 	return true
 end
 entrar:register()

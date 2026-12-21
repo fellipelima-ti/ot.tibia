@@ -1,11 +1,11 @@
 Module
-  name: ottibia_bestiario
-  description: OT Tibia - janela do Bestiario e dos Charms
-  author: OT Tibia
+  name: folgaot_bestiario
+  description: FolgaOt - janela do Bestiario e dos Charms
+  author: FolgaOt
   website: https://github.com/fellipelima-ti/ot.tibia
   sandboxed: true
   autoload: true
   autoload-priority: 1005
-  scripts: [ ottibia_bestiario ]
+  scripts: [ folgaot_bestiario ]
   @onLoad: init()
   @onUnload: terminate()

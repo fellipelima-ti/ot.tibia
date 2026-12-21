@@ -210,7 +210,7 @@ def main():
 	saida = sys.argv[2] if len(sys.argv) > 2 else 'data/items/items.otb'
 	objetos = sorted(ler_objetos(sys.argv[1]))
 	# raiz: flags 0 + atributo versao (0x01): major 3, minor 20 (8.60), build 1 + 128 bytes de descricao
-	versao = struct.pack('<III', 3, 20, 1) + b'OT Tibia - items do Tibia atual (id do servidor = id do cliente)'.ljust(128, b'\0')
+	versao = struct.pack('<III', 3, 20, 1) + b'FolgaOt - items do Tibia atual (id do servidor = id do cliente)'.ljust(128, b'\0')
 	raiz = struct.pack('<I', 0) + bytes([0x01]) + struct.pack('<H', len(versao)) + versao
 	out = bytearray(b'\0\0\0\0')
 	out += bytes([START, 0]) + escapar(raiz)

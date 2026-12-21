@@ -330,7 +330,7 @@ void ProtocolGame::onRecvFirstMessage(NetworkMessage& msg)
 	}
 
 	OperatingSystem_t operatingSystem = static_cast<OperatingSystem_t>(msg.get<uint16_t>());
-	graficosAtuais = (operatingSystem == CLIENTOS_OTTIBIA);
+	graficosAtuais = (operatingSystem == CLIENTOS_FOLGAOT);
 	version = msg.get<uint16_t>();
 
 	if (!Protocol::RSA_decrypt(msg)) {
@@ -819,7 +819,7 @@ void ProtocolGame::parseSetOutfit(NetworkMessage& msg)
 	addGameTask(&Game::playerChangeOutfit, player->getID(), newOutfit);
 }
 
-// OT Tibia: montar/desmontar (so o cliente do OT Tibia manda; o 8.60 original nao tem montarias)
+// FolgaOt: montar/desmontar (so o cliente do FolgaOt manda; o 8.60 original nao tem montarias)
 void ProtocolGame::parseToggleMount(NetworkMessage& msg)
 {
 	bool mount = msg.getByte() != 0;
@@ -1690,7 +1690,7 @@ void ProtocolGame::sendMagicEffect(const Position& pos, uint16_t type)
 	msg.addByte(0x83);
 	msg.addPosition(pos);
 	if (graficosAtuais) {
-		msg.add<uint16_t>(type); // o cliente do OT Tibia liga GameMagicEffectU16
+		msg.add<uint16_t>(type); // o cliente do FolgaOt liga GameMagicEffectU16
 	} else {
 		// cliente 8.60 comum: so conhece os efeitos ate o dragon head
 		msg.addByte(type > CONST_ME_DRAGONHEAD ? static_cast<uint8_t>(CONST_ME_MAGIC_BLUE) : static_cast<uint8_t>(type));
@@ -2139,7 +2139,7 @@ void ProtocolGame::sendOutfitWindow()
 		msg.addByte(outfit.addons);
 	}
 
-	// OT Tibia: montarias que o jogador tem (so para o cliente do OT Tibia)
+	// FolgaOt: montarias que o jogador tem (so para o cliente do FolgaOt)
 	if (graficosAtuais) {
 		std::vector<const Mount*> lista;
 		for (const Mount& mount : g_game.mounts.getMounts()) {

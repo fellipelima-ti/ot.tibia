@@ -1,5 +1,5 @@
 --[[
-	Janela do santuario de imbuement (cliente/mods/ottibia_imbuement, opcode 204). Abre ao usar um imbuing shrine.
+	Janela do santuario de imbuement (cliente/mods/folgaot_imbuement, opcode 204). Abre ao usar um imbuing shrine.
 	Catalogo e estado a partir de IMBUEMENTS_OT (dados do Canary) e dos itens equipados; as acoes usam o comando
 	!imbuir (por e tirar), que confere o shrine, a conta premium, os materiais e o ouro.
 ]]

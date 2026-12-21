@@ -290,7 +290,7 @@ class ProtocolGame final : public Protocol
 		uint8_t challengeRandom = 0;
 
 		bool debugAssertSent = false;
-		bool graficosAtuais = false; // cliente do OT Tibia (CLIENTOS_OTTIBIA): efeitos do Tibia atual em 2 bytes
+		bool graficosAtuais = false; // cliente do FolgaOt (CLIENTOS_FOLGAOT): efeitos do Tibia atual em 2 bytes
 		bool acceptPackets = false;
 };
 

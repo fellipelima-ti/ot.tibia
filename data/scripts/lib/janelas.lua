@@ -1,5 +1,5 @@
 --[[
-	Janelas do cliente do OT Tibia (cliente/mods/ottibia_*): conversam com o servidor por opcodes estendidos do
+	Janelas do cliente do FolgaOt (cliente/mods/folgaot_*): conversam com o servidor por opcodes estendidos do
 	OTClient, com mensagens JSON {action = "...", data = {...}}.
 
 	JANELAS_OT[opcode] = function(player, acao, dados) responde a uma janela.

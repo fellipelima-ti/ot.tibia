@@ -1,11 +1,11 @@
 Module
-  name: ottibia_forja
-  description: OT Tibia - Exaltation Forge (tiers dos itens)
-  author: OT Tibia
+  name: folgaot_forja
+  description: FolgaOt - Exaltation Forge (tiers dos itens)
+  author: FolgaOt
   website: https://github.com/fellipelima-ti/ot.tibia
   sandboxed: true
   autoload: true
   autoload-priority: 1009
-  scripts: [ ottibia_forja ]
+  scripts: [ folgaot_forja ]
   @onLoad: init()
   @onUnload: terminate()

@@ -1,5 +1,5 @@
 --[[
-	Janela da Recompensa diaria (cliente/mods/ottibia_diario, opcode 217). Estado a partir do KV diario.* de
+	Janela da Recompensa diaria (cliente/mods/folgaot_diario, opcode 217). Estado a partir do KV diario.* de
 	sistemas/recompensa_diaria.lua; o botao "Pegar" usa o comando !diario. Ao entrar no jogo com a recompensa do dia
 	esperando, a janela abre sozinha (como no Tibia).
 ]]

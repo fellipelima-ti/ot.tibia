@@ -1,4 +1,4 @@
--- OT Tibia: janela do santuario de imbuement (servidor: data/scripts/sistemas/imbuements.lua e janela_imbuement.lua, opcode 204)
+-- FolgaOt: janela do santuario de imbuement (servidor: data/scripts/sistemas/imbuements.lua e janela_imbuement.lua, opcode 204)
 local OPCODE = 204
 local janela = nil
 local dados = nil
@@ -149,7 +149,7 @@ local function onOpcode(protocol, opcode, buffer)
   end
   if p.action == 'abrir' then
     if not janela then
-      janela = g_ui.displayUI('ottibia_imbuement')
+      janela = g_ui.displayUI('folgaot_imbuement')
     end
     janela:show()
     janela:raise()

@@ -1,4 +1,4 @@
--- OT Tibia: janela do Mercado. Conversa com o servidor pelo opcode 203 (data/scripts/sistemas/mercado.lua e
+-- FolgaOt: janela do Mercado. Conversa com o servidor pelo opcode 203 (data/scripts/sistemas/mercado.lua e
 -- janela_mercado.lua). Botao "Mercado" no painel; o servidor so abre em zona de protecao (templo, depot).
 local OPCODE = 203
 local janela, botao = nil, nil
@@ -200,7 +200,7 @@ local PONTE = {
     if tipo == 1 then
       enviar('mk_vender', {item = itemId, qtd = amount, preco = price})
     else
-      displayInfoBox(tr('Mercado'), tr('No OT Tibia o Mercado tem so ofertas de venda: escolha o item e compre de quem esta vendendo, ou crie uma oferta de venda com um item da sua mochila.'))
+      displayInfoBox(tr('Mercado'), tr('No FolgaOt o Mercado tem so ofertas de venda: escolha o item e compre de quem esta vendendo, ou crie uma oferta de venda com um item da sua mochila.'))
     end
   end,
   cancelMarketOffer = function(timestamp, counter) enviar('mk_retirar', {id = counter}) end,
@@ -269,7 +269,7 @@ local function onOpcode(protocol, opcode, buffer)
   end
   if p.action == 'abrir' then
     if not janela then
-      janela = g_ui.displayUI('ottibia_mercado')
+      janela = g_ui.displayUI('folgaot_mercado')
     end
     janela:show()
     janela:raise()
@@ -283,7 +283,7 @@ local function onOpcode(protocol, opcode, buffer)
     janela.venda:setVisible(false)
     marcarAba('comprar')
     janela.barra.busca.onEnter = function() buscar(1) end
-    -- o Mercado do OT Tibia so vende por gold
+    -- o Mercado do FolgaOt so vende por gold
     janela.venda.vendaCoins:setVisible(false)
     desenharOfertas(d)
   elseif not janela then

@@ -369,7 +369,7 @@ cmd:register()
 
 local shrine = Action()
 function shrine.onUse(player, item, fromPosition, target, toPosition, isHotkey)
-	-- no cliente do OT Tibia abre a janela de imbuement; nos outros, a ajuda em texto
+	-- no cliente do FolgaOt abre a janela de imbuement; nos outros, a ajuda em texto
 	if IMBUIR_OT.abrirJanela and player:isUsingOtClient() then
 		IMBUIR_OT.abrirJanela(player)
 		return true

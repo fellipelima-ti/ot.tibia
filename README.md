@@ -1,4 +1,4 @@
-# OT Tibia
+# FolgaOt
 
 Servidor de Tibia **8.60** com o conteúdo do **Tibia atual** trazido para o protocolo 8.60.
 
@@ -15,8 +15,8 @@ mkdir -p build && cd build && cmake .. -DCMAKE_BUILD_TYPE=Release && make -j$(np
 Banco de dados:
 
 ```bash
-mysql -e "CREATE DATABASE ottibia"
-mysql ottibia < schema.sql
+mysql -e "CREATE DATABASE folgaot"
+mysql folgaot < schema.sql
 ```
 
 Mapa (vai compactado para o Git, porque passa do limite de 100 MB do GitHub):
@@ -122,11 +122,11 @@ Cada etapa é testada no servidor e no cliente antes de seguir.
      no protocolo 8.60). O workflow `.github/workflows/cliente-otclient.yml` compila o `.exe` para Windows (e um binário
      Linux para testes) e publica no Release `cliente-otclient` deste repositório.
    - ✅ `sudo ./cliente/montar-cliente.sh [PASTA] [IP] [PORTA]` (Ubuntu/WSL): baixa o `.exe`, as pastas do OTClient, os
-     gráficos do Tibia 15.25 (sem nenhum ajuste: os ids já batem com o servidor) e põe o `init.lua` e o mod `ottibia`.
-   - ✅ Efeitos do Tibia atual: o cliente se identifica como sistema 21 (`cliente/mods/ottibia`) e o servidor manda os efeitos
+     gráficos do Tibia 15.25 (sem nenhum ajuste: os ids já batem com o servidor) e põe o `init.lua` e o mod `folgaot`.
+   - ✅ Efeitos do Tibia atual: o cliente se identifica como sistema 21 (`cliente/mods/folgaot`) e o servidor manda os efeitos
      mágicos em 2 bytes; as listas completas de efeitos (184) e projéteis (58) do Canary estão no motor e no Lua.
      Um cliente 8.60 comum continua entrando (recebe um efeito parecido no lugar dos novos).
-   - ✅ Janelas dos sistemas (cliente/mods/ottibia_*, servidor data/scripts/sistemas/janela_*.lua): conversam por opcodes
+   - ✅ Janelas dos sistemas (cliente/mods/folgaot_*, servidor data/scripts/sistemas/janela_*.lua): conversam por opcodes
      estendidos com mensagens JSON (as grandes vão em partes). As ações passam pelos mesmos comandos de texto (!charm,
      !prey, !forja...), então as regras ficam num lugar só.
      - **Cyclopedia oficial** do cliente ligada ao nosso Bestiário: classes, monstros, detalhes (vida, xp, loot, locais),
@@ -137,7 +137,7 @@ Cada etapa é testada no servidor e no cliente antes de seguir.
      - **Mercado**: buscar e comprar ofertas, vender o que está na mochila, retirar as suas ofertas.
      - **Recompensa diária**: os 7 dias da sequência; abre sozinha ao entrar quando a recompensa está esperando.
    - ✅ **Montarias**: o sistema de montaria do TFS foi religado (o 8.60 não tinha) com as 236 montarias do Tibia atual
-     (data/XML/mounts.xml do Canary). Só o cliente do OT Tibia recebe e desenha montarias (lista na janela de roupa,
+     (data/XML/mounts.xml do Canary). Só o cliente do FolgaOt recebe e desenha montarias (lista na janela de roupa,
      Ctrl+R ou !montar); um cliente 8.60 comum continua igual. Não se monta em protection zone e quem entra montado
      desce. As montarias vêm das quests do Canary (player:addMount) e do comando da equipe /montaria; !montarias lista
      as suas.

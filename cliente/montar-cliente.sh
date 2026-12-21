@@ -1,32 +1,32 @@
 #!/usr/bin/env bash
-# OT Tibia - monta o OTClient completo (Windows) numa pasta, a partir do Ubuntu/WSL.
+# FolgaOt - monta o OTClient completo (Windows) numa pasta, a partir do Ubuntu/WSL.
 # Uso:  sudo ./cliente/montar-cliente.sh [PASTA] [IP] [PORTA]
-#       PASTA padrao: /mnt/c/OTTibia  (= C:\OTTibia no Windows)
+#       PASTA padrao: /mnt/c/FolgaOt  (= C:\FolgaOt no Windows)
 #       IP: IP do servidor que o cliente vai usar (padrao 127.0.0.1 = este PC).
-#           Para um cliente de amigo: sudo ./cliente/montar-cliente.sh /mnt/c/OTTibia-amigo SEU_IP_PUBLICO
+#           Para um cliente de amigo: sudo ./cliente/montar-cliente.sh /mnt/c/FolgaOt-amigo SEU_IP_PUBLICO
 #
 # Faz tudo:
-#  1) baixa o OTClient Redemption 4.2 do OT Tibia para Windows (OpenGL), compilado com o patch dos graficos do
+#  1) baixa o OTClient Redemption 4.2 do FolgaOt para Windows (OpenGL), compilado com o patch dos graficos do
 #     Tibia 15 (cliente/otclient/*.patch) pelo workflow .github/workflows/cliente-otclient.yml (Release "cliente-otclient")
 #  2) baixa as pastas data, modules e mods da mesma versao (o .exe sozinho nao abre) e aplica o patch nelas
-#  3) aplica o init.lua e os mods do OT Tibia (mods/ottibia e as janelas dos sistemas, mods/ottibia_*)
+#  3) aplica o init.lua e os mods do FolgaOt (mods/folgaot e as janelas dos sistemas, mods/folgaot_*)
 #  4) baixa os graficos do Tibia 15.25 (assets) em data/things/1525
-# Pode rodar de novo para atualizar: o que for do OT Tibia e sobrescrito.
+# Pode rodar de novo para atualizar: o que for do FolgaOt e sobrescrito.
 set -euo pipefail
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
-DEST="${1:-/mnt/c/OTTibia}"
+DEST="${1:-/mnt/c/FolgaOt}"
 SERVIDOR_IP="${2:-127.0.0.1}"
 # aceita "https://meusite.com/" ou "IP " e deixa so o endereco
 SERVIDOR_IP="$(printf '%s' "$SERVIDOR_IP" | sed -E 's#^[a-zA-Z]+://##; s#[/[:space:]].*$##; s#:[0-9]+$##')"
 SERVIDOR_PORTA="${3:-7171}"   # porta de login (loginProtocolPort do config.lua)
 VERSAO="4.2"
-EXE_URL="${OTTIBIA_EXE_URL:-https://github.com/fellipelima-ti/ot.tibia/releases/download/cliente-otclient/otclient-ottibia-windows.zip}"
+EXE_URL="${FOLGAOT_EXE_URL:-https://github.com/fellipelima-ti/ot.tibia/releases/download/cliente-otclient/otclient-folgaot-windows.zip}"
 SRC_URL="https://github.com/mehah/otclient"
 # graficos do Tibia 15.25 (mesmos ids de item/roupa/efeito do servidor; o protocolo continua 8.60)
 ASSETS_REPO="https://github.com/dudantas/tibia-client"
 ASSETS_COMMIT="eb9a6fc8722ff8e0250e687b56bbfc42c8bd67bb"  # branch version-15.25
-# Para usar uma pasta assets ja baixada: OTTIBIA_ASSETS_DIR=/caminho/assets sudo -E ./cliente/montar-cliente.sh
+# Para usar uma pasta assets ja baixada: FOLGAOT_ASSETS_DIR=/caminho/assets sudo -E ./cliente/montar-cliente.sh
 
 if [ "$(id -u)" -ne 0 ]; then
 	echo "Rode com sudo: sudo ./cliente/montar-cliente.sh"
@@ -43,10 +43,10 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$DEST"
 
-echo ">> [2/5] Baixando o OTClient $VERSAO do OT Tibia (executavel para Windows, com os graficos do Tibia 15)..."
+echo ">> [2/5] Baixando o OTClient $VERSAO do FolgaOt (executavel para Windows, com os graficos do Tibia 15)..."
 if ! curl -sSfL -o "$TMP/otc.zip" "$EXE_URL"; then
 	echo "ERRO: nao achei o executavel em $EXE_URL"
-	echo "      Ele e gerado pelo workflow 'Cliente OTClient OT Tibia' do GitHub (Actions) - rode o workflow e tente de novo."
+	echo "      Ele e gerado pelo workflow 'Cliente OTClient FolgaOt' do GitHub (Actions) - rode o workflow e tente de novo."
 	exit 1
 fi
 unzip -o -q "$TMP/otc.zip" -d "$DEST"
@@ -61,7 +61,7 @@ for p in data modules mods init.lua; do
 	cp -r "$TMP/src/$p" "$DEST/"
 done
 
-echo ">> [4/5] Aplicando o init.lua e o mod do OT Tibia..."
+echo ">> [4/5] Aplicando o init.lua e o mod do FolgaOt..."
 cp -r "$DIR/init.lua" "$DIR/mods" "$DEST/"
 sed -i "s/\[\"127\.0\.0\.1\"\] = {/[\"$SERVIDOR_IP\"] = {/" "$DEST/init.lua"
 sed -i -E "s/port = [0-9]+,/port = $SERVIDOR_PORTA,/" "$DEST/init.lua"
@@ -111,8 +111,8 @@ mkdir -p "$G"
 if [ -f "$G/.commit" ] && [ "$(cat "$G/.commit")" = "$ASSETS_COMMIT" ]; then
 	echo "   ja instalados, mantendo."
 else
-	if [ -n "${OTTIBIA_ASSETS_DIR:-}" ] && [ -f "$OTTIBIA_ASSETS_DIR/catalog-content.json" ]; then
-		A="$OTTIBIA_ASSETS_DIR"
+	if [ -n "${FOLGAOT_ASSETS_DIR:-}" ] && [ -f "$FOLGAOT_ASSETS_DIR/catalog-content.json" ]; then
+		A="$FOLGAOT_ASSETS_DIR"
 	else
 		git init -q "$TMP/assets"
 		git -C "$TMP/assets" remote add origin "$ASSETS_REPO"
@@ -132,15 +132,15 @@ fi
 # as versoes que tem pasta ali; so com a 1525 ela escolhia o protocolo 15 e tentava entrar por HTTP ("Failed to connect")
 rm -rf "$DEST/data/things/860"
 mkdir -p "$DEST/data/things/860"
-echo "OT Tibia: versao 8.60 (os graficos ficam em data/things/1525)" > "$DEST/data/things/860/LEIAME.txt"
+echo "FolgaOt: versao 8.60 (os graficos ficam em data/things/1525)" > "$DEST/data/things/860/LEIAME.txt"
 
-VERSAO_OTTIBIA="$(git -c safe.directory='*' -C "$DIR/.." log -1 --format='%h %cd' --date=format:'%d/%m/%Y %H:%M' 2>/dev/null || echo '?')"
-echo "$VERSAO_OTTIBIA" > "$DEST/ottibia-versao.txt"
+VERSAO_FOLGAOT="$(git -c safe.directory='*' -C "$DIR/.." log -1 --format='%h %cd' --date=format:'%d/%m/%Y %H:%M' 2>/dev/null || echo '?')"
+echo "$VERSAO_FOLGAOT" > "$DEST/folgaot-versao.txt"
 
 echo
 echo "=============================================="
-echo " OTClient do OT Tibia pronto em: $DEST"
-echo " Versao do OT Tibia no cliente: $VERSAO_OTTIBIA (arquivo ottibia-versao.txt)"
+echo " OTClient do FolgaOt pronto em: $DEST"
+echo " Versao do FolgaOt no cliente: $VERSAO_FOLGAOT (arquivo folgaot-versao.txt)"
 case "$DEST" in
 	/mnt/c/*) echo " No Windows: abra C:$(echo "${DEST#/mnt/c}" | tr '/' '\\')\\otclient_gl_x64.exe" ;;
 esac

@@ -96,7 +96,7 @@ systemTime = systemTime or function()
 	return os.mtime()
 end
 
-SERVER_NAME = SERVER_NAME or (configManager and configKeys and configManager.getString(configKeys.SERVER_NAME)) or "OT Tibia"
+SERVER_NAME = SERVER_NAME or (configManager and configKeys and configManager.getString(configKeys.SERVER_NAME)) or "FolgaOt"
 IsRetroPVP = IsRetroPVP or function() return false end
 
 -- KV do Canary (progresso das quests novas), guardado no banco

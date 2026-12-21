@@ -1,5 +1,5 @@
 --[[
-	Janela do Mercado (cliente/mods/ottibia_mercado, opcode 203): ofertas a venda (busca por nome, paginada), itens da
+	Janela do Mercado (cliente/mods/folgaot_mercado, opcode 203): ofertas a venda (busca por nome, paginada), itens da
 	mochila que podem ir a venda e as ofertas do jogador. Comprar, vender e retirar usam o comando !mercado.
 ]]
 

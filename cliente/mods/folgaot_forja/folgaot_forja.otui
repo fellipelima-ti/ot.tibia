@@ -55,7 +55,7 @@ MainWindow
   id: forjaWindow
   text: Exaltation Forge
   size: 560 470
-  @onEscape: modules.ottibia_forja.fechar()
+  @onEscape: modules.folgaot_forja.fechar()
 
   Panel
     id: recursos
@@ -136,4 +136,4 @@ MainWindow
       anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter
       width: 80
-      @onClick: modules.ottibia_forja.fechar()
+      @onClick: modules.folgaot_forja.fechar()

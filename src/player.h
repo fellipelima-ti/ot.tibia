@@ -641,7 +641,7 @@ class Player final : public Creature, public Cylinder
 		bool removeOutfitAddon(uint16_t lookType, uint8_t addons);
 		bool getOutfitAddons(const Outfit& outfit, uint8_t& addons) const;
 
-		// OT Tibia: montarias (so aparecem no cliente do OT Tibia)
+		// FolgaOt: montarias (so aparecem no cliente do FolgaOt)
 		uint8_t getCurrentMount() const;
 		void setCurrentMount(uint8_t mountId);
 		bool isMounted() const {

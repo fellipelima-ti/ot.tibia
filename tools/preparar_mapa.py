@@ -53,7 +53,7 @@ def main():
 		p += 3 + tam
 	raiz = struct.pack('<IHHII', 2, largura, altura, 3, 20)
 	dados = b''.join(campo(DESCRICAO, t) for t in textos)
-	dados += campo(DESCRICAO, 'OT Tibia: mapa global do Canary preparado por tools/preparar_mapa.py')
+	dados += campo(DESCRICAO, 'FolgaOt: mapa global do Canary preparado por tools/preparar_mapa.py')
 	dados += campo(SPAWN, 'otservbr-spawn.xml') + campo(CASA, 'otservbr-house.xml')
 	with open(saida, 'wb') as f:
 		f.write(b[:4] + bytes([START, 0]) + escapar(raiz) + bytes([START, 2]) + escapar(dados))

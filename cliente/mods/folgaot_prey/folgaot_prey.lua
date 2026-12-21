@@ -1,4 +1,4 @@
--- OT Tibia: janela do Prey (servidor: data/scripts/sistemas/prey.lua e janela_prey.lua, opcode 206).
+-- FolgaOt: janela do Prey (servidor: data/scripts/sistemas/prey.lua e janela_prey.lua, opcode 206).
 -- As abas Tarefas de caca e Loja de tarefas (opcode 211) ficam escondidas ate o servidor ter esse sistema.
 local OPCODE = 206
 local OPCODE_TAREFAS = 211
@@ -65,7 +65,7 @@ end
 local function rodapePrey(d)
   local prey = aba == 'prey'
   janela.ouro:setVisible(prey)
-  -- o Prey do OT Tibia nao usa coringas nem a Store: so o ouro
+  -- o Prey do FolgaOt nao usa coringas nem a Store: so o ouro
   janela.cartas:setVisible(false)
   janela.lojaBotao:setVisible(false)
   janela.coringas:setVisible(not prey)
@@ -172,7 +172,7 @@ local function desenhar(d)
       botaoEscolher(a.escolher, c, slot)
       a.trocarBonus.preco.texto:setText(curto(s.custoLista))
       a.trocarBonus:setTooltip(string.format('Sortear outro tipo e valor de bonus: %s gold.', formatar(s.custoLista)))
-      -- sem coringas no OT Tibia: escolher qualquer criatura e renovar sozinho ficam escondidos
+      -- sem coringas no FolgaOt: escolher qualquer criatura e renovar sozinho ficam escondidos
       a.escolher:setVisible(false)
       a.autoBonus:setVisible(false)
       a.autoTravar:setVisible(false)
@@ -431,8 +431,8 @@ function alternar()
     return
   end
   aba = 'prey'
-  janela = g_ui.displayUI('ottibia_prey')
-  -- o OT Tibia ainda nao tem Tarefas de caca: so a aba do Prey
+  janela = g_ui.displayUI('folgaot_prey')
+  -- o FolgaOt ainda nao tem Tarefas de caca: so a aba do Prey
   janela.abaTarefas:hide()
   janela.abaLoja:hide()
   if false then
@@ -456,7 +456,7 @@ function init()
   ligarPonte()
   connect(g_game, { onGameStart = avisar, onGameEnd = fechar })
   if modules.game_mainpanel and modules.game_mainpanel.addToggleButton then
-    botao = modules.game_mainpanel.addToggleButton('preyOTTibiaButton', tr('Prey'), '/images/options/button_prey', alternar, false, 99996)
+    botao = modules.game_mainpanel.addToggleButton('preyFolgaOtButton', tr('Prey'), '/images/options/button_prey', alternar, false, 99996)
   end
   if g_game.isOnline() then avisar() end
 end

@@ -9375,7 +9375,7 @@ int LuaScriptInterface::luaPlayerGetParty(lua_State* L)
 	return 1;
 }
 
-// ===================== OT Tibia: montarias =====================
+// ===================== FolgaOt: montarias =====================
 static Mount* getMountParam(lua_State* L, int arg)
 {
 	if (LuaScriptInterface::isNumber(L, arg)) {

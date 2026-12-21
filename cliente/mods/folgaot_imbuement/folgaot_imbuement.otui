@@ -84,7 +84,7 @@ MainWindow
   id: imbueWindow
   !text: tr('Santuário de Imbuement')
   size: 640 520
-  @onEscape: modules.ottibia_imbuement.fechar()
+  @onEscape: modules.folgaot_imbuement.fechar()
 
   Label
     id: dica
@@ -175,7 +175,7 @@ MainWindow
     anchors.bottom: parent.bottom
     margin-right: 6
     enabled: false
-    @onClick: modules.ottibia_imbuement.imbuir()
+    @onClick: modules.folgaot_imbuement.imbuir()
 
   Button
     id: fecharBotao
@@ -183,4 +183,4 @@ MainWindow
     width: 80
     anchors.right: parent.right
     anchors.bottom: parent.bottom
-    @onClick: modules.ottibia_imbuement.fechar()
+    @onClick: modules.folgaot_imbuement.fechar()

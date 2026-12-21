@@ -1,5 +1,5 @@
 --[[
-	Janela do Prey (cliente/mods/ottibia_prey, opcode 206). O estado vem do KV do Prey (sistemas/prey.lua) e as acoes
+	Janela do Prey (cliente/mods/folgaot_prey, opcode 206). O estado vem do KV do Prey (sistemas/prey.lua) e as acoes
 	passam pelo comando !prey (trocar lista, escolher, sortear bonus).
 ]]
 

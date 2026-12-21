@@ -1,5 +1,5 @@
 --[[
-	OT Tibia - roda os NPCs do Canary (opentibiabr) no TFS 1.5 (importados por tools/importar_npcs_canary.py)
+	FolgaOt - roda os NPCs do Canary (opentibiabr) no TFS 1.5 (importados por tools/importar_npcs_canary.py)
 
 	Os NPCs do Canary usam a mesma base de dialogo do TFS (KeywordHandler, NpcHandler, modulos), mas chamam tudo com
 	(npc, creature) e usam funcoes que o nosso servidor nao tem. Aqui:

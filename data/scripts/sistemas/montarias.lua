@@ -1,6 +1,6 @@
 --[[
 	Montarias do Tibia atual (data/XML/mounts.xml, do Canary: 236 montarias com os ids do cliente 15.x).
-	O C++ guarda as montarias de cada jogador (storages reservadas) e a escolhida; so o cliente do OT Tibia
+	O C++ guarda as montarias de cada jogador (storages reservadas) e a escolhida; so o cliente do FolgaOt
 	(sistema 21) recebe e desenha montarias. Montar: Ctrl+R no cliente, o botao da janela de roupa ou !montar.
 	Nao se monta em protection zone, e quem entra montado desce (como no Tibia).
 	As montarias vem das quests do Canary (player:addMount) e do comando da equipe.

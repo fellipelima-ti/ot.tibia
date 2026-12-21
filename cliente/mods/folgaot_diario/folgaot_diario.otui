@@ -42,7 +42,7 @@ MainWindow
   id: diarioWindow
   text: Recompensa diaria
   size: 690 370
-  @onEscape: modules.ottibia_diario.fechar()
+  @onEscape: modules.folgaot_diario.fechar()
 
   Label
     id: sequencia
@@ -111,4 +111,4 @@ MainWindow
       anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter
       width: 80
-      @onClick: modules.ottibia_diario.fechar()
+      @onClick: modules.folgaot_diario.fechar()

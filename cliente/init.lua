@@ -9,7 +9,7 @@ Services = {
     --createAccount = "http://localhost/clientcreateaccount.php", --./client_entergame -- createAccount.lua
     --getCoinsUrl = "http://localhost/?subtopic=shop&step=terms", --./game_market
     clientAssets = {
-        enabled = false, -- OT Tibia: os graficos do Tibia 15.25 vem do cliente/montar-cliente.sh (data/things/1525)
+        enabled = false, -- FolgaOt: os graficos do Tibia 15.25 vem do cliente/montar-cliente.sh (data/things/1525)
         repository = "dudantas/tibia-client",
         installSounds = true,
         strictManifestSha256 = true,
@@ -62,7 +62,7 @@ if ENABLE_SERVERS then
     -- @table Servers_init
     --
     Servers_init = {
-        -- OT Tibia: o cliente/montar-cliente.sh troca 127.0.0.1 pelo IP do servidor
+        -- FolgaOt: o cliente/montar-cliente.sh troca 127.0.0.1 pelo IP do servidor
         ["127.0.0.1"] = {
             port = 7171,
             protocol = 860,
@@ -71,7 +71,7 @@ if ENABLE_SERVERS then
     }
 end
 
-g_app.setName("OT Tibia");
+g_app.setName("FolgaOt");
 g_app.setCompactName("otclient");
 g_app.setOrganizationName("otcr");
 
@@ -121,7 +121,7 @@ g_resources.searchAndAddPackages('/', '.otpkg', true)
 -- load settings
 g_configs.loadSettings('/config.otml')
 
--- OT Tibia: portugues como idioma padrao (sem a tela de escolher idioma na primeira vez)
+-- FolgaOt: portugues como idioma padrao (sem a tela de escolher idioma na primeira vez)
 do
     local cfg = g_configs.getSettings()
     if cfg and (cfg:getValue('locale') == nil or cfg:getValue('locale') == '') then

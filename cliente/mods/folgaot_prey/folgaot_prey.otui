@@ -773,7 +773,7 @@ MainWindow
   id: preyWindow
   text: Prey
   size: 712 548
-  @onEscape: modules.ottibia_prey.fechar()
+  @onEscape: modules.folgaot_prey.fechar()
 
   Button
     id: abaPrey
@@ -781,7 +781,7 @@ MainWindow
     anchors.top: parent.top
     anchors.left: parent.left
     width: 110
-    @onClick: modules.ottibia_prey.mostrarAba('prey')
+    @onClick: modules.folgaot_prey.mostrarAba('prey')
 
   Button
     id: abaTarefas
@@ -790,7 +790,7 @@ MainWindow
     anchors.left: abaPrey.right
     margin-left: 4
     width: 130
-    @onClick: modules.ottibia_prey.mostrarAba('tarefas')
+    @onClick: modules.folgaot_prey.mostrarAba('tarefas')
 
   Button
     id: abaLoja
@@ -799,7 +799,7 @@ MainWindow
     anchors.left: abaTarefas.right
     margin-left: 4
     width: 130
-    @onClick: modules.ottibia_prey.mostrarAba('loja')
+    @onClick: modules.folgaot_prey.mostrarAba('loja')
 
   Label
     id: info
@@ -872,4 +872,4 @@ MainWindow
     width: 80
     anchors.right: parent.right
     anchors.bottom: parent.bottom
-    @onClick: modules.ottibia_prey.fechar()
+    @onClick: modules.folgaot_prey.fechar()

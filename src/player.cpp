@@ -643,7 +643,7 @@ void Player::addStorageValue(const uint32_t key, const int32_t value, const bool
 			);
 			return;
 		} else if (IS_IN_KEYRANGE(key, MOUNTS_RANGE)) {
-			// OT Tibia: montarias que o jogador tem e a montaria escolhida (guardadas como storage normal)
+			// FolgaOt: montarias que o jogador tem e a montaria escolhida (guardadas como storage normal)
 		} else {
 			std::cout << "Warning: unknown reserved key: " << key << " player: " << getName() << std::endl;
 			return;
@@ -1243,7 +1243,7 @@ void Player::onCreatureMove(Creature* creature, const Tile* newTile, const Posit
 		return;
 	}
 
-	// OT Tibia: quem entra em protection zone montado desce da montaria (como no Tibia; a equipe pode ficar montada)
+	// FolgaOt: quem entra em protection zone montado desce da montaria (como no Tibia; a equipe pode ficar montada)
 	if (isMounted() && !group->access && newTile && newTile->hasFlag(TILESTATE_PROTECTIONZONE)) {
 		dismount();
 		g_game.internalCreatureChangeOutfit(this, defaultOutfit);
@@ -4060,7 +4060,7 @@ GuildEmblems_t Player::getGuildEmblem(const Player* player) const
 	return GUILDEMBLEM_NEUTRAL;
 }
 
-// ===================== OT Tibia: montarias =====================
+// ===================== FolgaOt: montarias =====================
 uint8_t Player::getCurrentMount() const
 {
 	int32_t value;
