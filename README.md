@@ -171,7 +171,7 @@ Cada etapa é testada no servidor e no cliente antes de seguir.
       o `FolgaOt.zip` e o `FolgaOt-Instalador.exe` (página Baixar cliente).
     - **Atualização automática do cliente**: o cliente publicado pergunta ao site (`atualizar_cliente.php`) ao abrir,
       baixa só os arquivos que mudaram (de `/cliente_atual/`) e reinicia sozinho.
-    - `criar-conta.sh conta senha "Nome" vocacao [--admin]` e `virar-gm.sh "Nome"` para a equipe.
+    - `criar-conta.sh conta "Nome" vocacao [--admin]` (pede a senha na tela) e `virar-gm.sh "Nome"` para a equipe.
 
 ## Depois do roteiro
 

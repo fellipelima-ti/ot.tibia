@@ -1,17 +1,32 @@
 #!/usr/bin/env bash
 # FolgaOt - cria uma conta com um personagem.
-# Uso: sudo ./criar-conta.sh <conta> <senha> "<Nome do Char>" <vocacao> [--admin]
+# Uso: sudo ./criar-conta.sh <conta> "<Nome do Char>" <vocacao> [--admin]
+#   a senha e pedida na tela (nao aparece e nao fica no historico do terminal)
 #   vocacao: sorcerer | druid | paladin | knight
 #   --admin: cria a conta como God (acesso a comandos de GM)
+# (o jeito antigo, com a senha no comando, ainda funciona: <conta> <senha> "<Nome>" <vocacao> [--admin])
 set -euo pipefail
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
-if [ $# -lt 4 ]; then
-	echo "Uso: sudo $0 <conta> <senha> \"<Nome do Char>\" <sorcerer|druid|paladin|knight> [--admin]"
+USO="Uso: sudo $0 <conta> \"<Nome do Char>\" <sorcerer|druid|paladin|knight> [--admin]"
+eh_vocacao() { case "$(echo "${1:-}" | tr '[:upper:]' '[:lower:]')" in sorcerer|druid|paladin|knight) return 0 ;; esac; return 1; }
+
+if [ $# -ge 3 ] && eh_vocacao "$3"; then
+	CONTA="$1"; NOME="$2"; VOC_NOME="$(echo "$3" | tr '[:upper:]' '[:lower:]')"; ADMIN="${4:-}"
+	if [ ! -t 0 ]; then
+		echo "Rode direto no terminal: a senha e pedida na tela."; exit 1
+	fi
+	read -r -s -p "Senha da conta '$CONTA': " SENHA; echo
+	read -r -s -p "Repita a senha: " SENHA2; echo
+	if [ "$SENHA" != "$SENHA2" ]; then
+		echo "As senhas nao conferem."; exit 1
+	fi
+elif [ $# -ge 4 ]; then
+	CONTA="$1"; SENHA="$2"; NOME="$3"; VOC_NOME="$(echo "$4" | tr '[:upper:]' '[:lower:]')"; ADMIN="${5:-}"
+else
+	echo "$USO"
 	exit 1
 fi
-
-CONTA="$1"; SENHA="$2"; NOME="$3"; VOC_NOME="$(echo "$4" | tr '[:upper:]' '[:lower:]')"; ADMIN="${5:-}"
 
 case "$VOC_NOME" in
 	sorcerer) VOC=1; HP=185; MANA=90; CAP=470 ;;
@@ -84,5 +99,5 @@ if [ -n "$CONTA_ID" ]; then
 else
 	echo "Conta '$CONTA' criada com o personagem '$NOME' ($VOC_NOME, level 8, em Thais)."
 fi
-[ "$ADMIN" = "--admin" ] && echo "Conta de ADMIN (God)."
+[ "$ADMIN" = "--admin" ] && echo "Conta de ADMIN (God): entre no jogo e teste /goto Thais."
 exit 0
