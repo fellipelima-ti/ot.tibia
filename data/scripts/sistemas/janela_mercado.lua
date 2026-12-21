@@ -12,7 +12,7 @@ local function noPz(player)
 end
 
 local function saldo(player)
-	return {gold = player:getMoney() + player:getBankBalance(), coins = 0}
+	return {gold = player:getMoney() + player:getBankBalance(), coins = player:getFolgaCoins()}
 end
 
 local function ofertas(player, texto, pagina)

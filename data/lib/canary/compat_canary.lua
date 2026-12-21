@@ -652,6 +652,48 @@ if Player then
 	end
 end
 
+-- FolgaCoins (FOC): a moeda do FolgaOt, guardada na conta (accounts.coins, igual ao FolgaOt antigo) e
+-- valendo para todos os personagens dela. As "tibia coins" e "transferable coins" do Canary sao a mesma FOC.
+FOLGACOINS = FOLGACOINS or {}
+function FOLGACOINS.saldo(accountId)
+	local r = db.storeQuery("SELECT `coins` FROM `accounts` WHERE `id` = " .. tonumber(accountId))
+	if not r then
+		return 0
+	end
+	local v = result.getNumber(r, "coins")
+	result.free(r)
+	return v
+end
+function FOLGACOINS.adicionar(accountId, quantidade)
+	quantidade = math.floor(tonumber(quantidade) or 0)
+	if quantidade == 0 then
+		return true
+	end
+	if quantidade < 0 then
+		return FOLGACOINS.remover(accountId, -quantidade)
+	end
+	return db.query(string.format("UPDATE `accounts` SET `coins` = `coins` + %d WHERE `id` = %d", quantidade, tonumber(accountId)))
+end
+function FOLGACOINS.remover(accountId, quantidade)
+	quantidade = math.floor(tonumber(quantidade) or 0)
+	if quantidade <= 0 then
+		return true
+	end
+	if FOLGACOINS.saldo(accountId) < quantidade then
+		return false
+	end
+	return db.query(string.format("UPDATE `accounts` SET `coins` = `coins` - %d WHERE `id` = %d AND `coins` >= %d",
+		quantidade, tonumber(accountId), quantidade))
+end
+if Player then
+	function Player.getFolgaCoins(self) return FOLGACOINS.saldo(self:getAccountId()) end
+	function Player.addFolgaCoins(self, n) return FOLGACOINS.adicionar(self:getAccountId(), n) end
+	function Player.removeFolgaCoins(self, n) return FOLGACOINS.remover(self:getAccountId(), n) end
+	Player.getTibiaCoins, Player.getTransferableCoins = Player.getFolgaCoins, Player.getFolgaCoins
+	Player.addTibiaCoins, Player.addTransferableCoins = Player.addFolgaCoins, Player.addFolgaCoins
+	Player.removeTibiaCoins, Player.removeTransferableCoins = Player.removeFolgaCoins, Player.removeFolgaCoins
+end
+
 LIGHT_STATE_DAY = LIGHT_STATE_DAY or 0
 LIGHT_STATE_NIGHT = LIGHT_STATE_NIGHT or 1
 LIGHT_STATE_SUNSET = LIGHT_STATE_SUNSET or 2

@@ -44,7 +44,7 @@ function onlineCoinsEvent.onThink(interval)
 			if coins >= config.awardOn then
 				local coinsMath = math.floor(coins)
 				player:addTibiaCoins(coinsMath, true)
-				player:sendTextMessage(MESSAGE_FAILURE, string.format("Congratulations %s!You have received %d %s for being online.", player:getName(), coinsMath, "tibia coins"))
+				player:sendTextMessage(MESSAGE_FAILURE, string.format("Parabens %s! Voce recebeu %d FolgaCoins por estar online.", player:getName(), coinsMath))
 				player:setStorageValue(config.storage, (coins - coinsMath) * 10000000)
 			end
 		end

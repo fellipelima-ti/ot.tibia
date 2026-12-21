@@ -172,6 +172,7 @@ Cada etapa é testada no servidor e no cliente antes de seguir.
     - **Atualização automática do cliente**: o cliente publicado pergunta ao site (`atualizar_cliente.php`) ao abrir,
       baixa só os arquivos que mudaram (de `/cliente_atual/`) e reinicia sozinho.
     - `criar-conta.sh conta "Nome" vocacao [--admin]` (pede a senha na tela) e `virar-gm.sh "Nome"` para a equipe.
+    - FolgaCoins (FOC), a moeda do FolgaOt antigo: fica na conta (`accounts.coins`). `!coins` mostra o saldo e o God usa `/coins Nome, 100` (negativo tira). As "tibia coins" dos scripts do Canary são a mesma FOC.
 
 ## Depois do roteiro
 
