@@ -1,0 +1,56 @@
+// FolgaOt: ping e FPS no canto superior esquerdo do mapa (no original ficavam deslocados para baixo e para a direita)
+testPingPanel < UIWidget
+  size: 140 16
+  focusable: false
+  pingImg
+  pingFpsLabel
+
+
+pingImg < UIWidget
+  size: 14 14
+  anchors.left: parent.left
+  anchors.verticalCenter: parent.verticalCenter
+  phantom: true
+  focusable: false
+
+pingFpsLabel < UIWidget
+  size: 120 14
+  anchors.left: parent.left
+  anchors.verticalCenter: parent.verticalCenter
+  margin-left: 18
+  text-align: left
+  phantom: true
+  font: verdana-11px-rounded
+  focusable: false
+
+
+Panel
+  anchors.top: parent.top
+  anchors.left: parent.left
+  height: 36
+  width: 150
+  margin-top: 4
+  margin-left: 4
+  phantom: true
+  // 1o filho: ping (o topmenu.lua poe o ping aqui); fica embaixo do FPS
+  Panel
+    id: linhaPing
+    anchors.top: linhaFps.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    height: 16
+    phantom: true
+    layout:
+      type: horizontalBox
+
+  // 2o filho: FPS, bem no canto de cima
+  Panel
+    id: linhaFps
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 16
+    phantom: true
+    layout:
+      type: horizontalBox

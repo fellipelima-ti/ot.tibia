@@ -9,7 +9,7 @@
 #  1) baixa o OTClient Redemption 4.2 do FolgaOt para Windows (OpenGL), compilado com o patch dos graficos do
 #     Tibia 15 (cliente/otclient/*.patch) pelo workflow .github/workflows/cliente-otclient.yml (Release "cliente-otclient")
 #  2) baixa as pastas data, modules e mods da mesma versao (o .exe sozinho nao abre) e aplica o patch nelas
-#  3) aplica o init.lua (abertura e atualizacao automatica), os mods e as imagens do FolgaOt (mods/folgaot*, data/images)
+#  3) aplica o init.lua (abertura e atualizacao automatica), os mods, as imagens e os modulos do FolgaOt; tira o game_bot
 #  4) baixa os graficos do Tibia 15.25 (assets) em data/things/1525
 # Pode rodar de novo para atualizar: o que for do FolgaOt e sobrescrito.
 set -euo pipefail
@@ -62,8 +62,9 @@ for p in data modules mods init.lua; do
 done
 
 echo ">> [4/5] Aplicando o init.lua e o mod do FolgaOt..."
-# init.lua (abertura com o logo e atualizacao automatica), os mods e as imagens do FolgaOt (logo, emblema, fundo)
-cp -r "$DIR/init.lua" "$DIR/mods" "$DIR/data" "$DEST/"
+# init.lua (abertura com o logo e atualizacao automatica), os mods, as imagens do FolgaOt (logo, emblema, fundo) e os
+# modulos do OTClient que o FolgaOt muda (modules/: Cyclopedia no 8.60, FPS e ping no canto)
+cp -r "$DIR/init.lua" "$DIR/mods" "$DIR/data" "$DIR/modules" "$DEST/"
 sed -i "s/\[\"127\.0\.0\.1\"\] = {/[\"$SERVIDOR_IP\"] = {/" "$DEST/init.lua"
 sed -i -E "s/port = [0-9]+,/port = $SERVIDOR_PORTA,/" "$DEST/init.lua"
 echo "   cliente apontado para o servidor: $SERVIDOR_IP (porta $SERVIDOR_PORTA)"
@@ -72,6 +73,11 @@ if [ -n "${FOLGAOT_ATUALIZADOR:-}" ]; then
 	sed -i -E "s#^([[:space:]]*)--folgaotAtualizacao = \"[^\"]*\",#\1folgaotAtualizacao = \"$FOLGAOT_ATUALIZADOR\",#" "$DEST/init.lua"
 	grep -q "^[[:space:]]*folgaotAtualizacao = \"$FOLGAOT_ATUALIZADOR\"" "$DEST/init.lua" && echo "   atualizacao automatica: $FOLGAOT_ATUALIZADOR"
 fi
+
+# Sem bot do OTClient: o OTClient traz o mod game_bot (painel Bot); no FolgaOt o unico bot permitido e o Assistente
+# (mods/folgaot_assistente, Ctrl+J)
+rm -rf "$DEST/mods/game_bot"
+echo "   bot do OTClient removido (o Assistente do FolgaOt faz cura, combate, suporte e cavebot)"
 
 # fala de NPC com parentese colado numa palavra destacada, como "({sim})", quebrava o console (o jogador nao via nada)
 CONSOLE="$DEST/modules/game_console/console.lua"

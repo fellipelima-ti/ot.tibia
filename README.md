@@ -178,6 +178,12 @@ Cada etapa é testada no servidor e no cliente antes de seguir.
   amigos, cavebot (pontos gravados ou auto explore: caça sozinho) e outros. Os botões **Montar rotação** e **Montar cura**
   preenchem as listas com as magias da vocação e do level. A vocação vem do servidor (opcode 210,
   `data/scripts/sistemas/vocacao_cliente.lua`), e a barra de atalhos mostra a recarga das magias e runas.
+- ✅ **Cliente como o do FolgaOt antigo**: instalador para Windows (`FolgaOt-Instalador.exe`, NSIS,
+  `cliente/instalador/folgaot.nsi`, gerado pelo `publicar-cliente.sh`: instala sem pedir administrador, atalho na área de
+  trabalho e no menu Iniciar) e a **abertura** com o logo do FolgaOt e o emblema girando enquanto o cliente carrega
+  (`cliente/init.lua`, imagens em `cliente/data/images`), com a atualização automática. O `montar-cliente.sh` também põe
+  os módulos do OTClient que o FolgaOt muda (`cliente/modules`: Cyclopedia no 8.60, FPS e ping no canto) e tira o bot do
+  OTClient (`game_bot`): o único bot é o Assistente.
 - ✅ **Recargas das magias como no Tibia atual** (`src/spells.cpp`, `Player::magiaRecarregando`): cada magia tem a sua
   recarga e o grupo (ataque, cura, suporte) só trava pelo `groupCooldown` (2 s). O 8.60 usava uma exaustão só para todas
   as magias de ataque, com a duração da magia lançada: depois de um `utori kor` (30 s) o knight ficava 30 s sem atacar.
