@@ -7,6 +7,8 @@
 #   ganha FolgaCoins de presente. As contas que ja existiam ficam confirmadas (ninguem e trancado).
 #   sudo ./configurar-email.sh --aplicar    reaplica o que ja esta em /etc/folgaot/email.conf (o instalar-site.sh usa)
 #   sudo ./configurar-email.sh --desligar   desliga a confirmacao (os emails continuam saindo)
+#   sudo ./configurar-email.sh --status     mostra se o envio e a confirmacao estao ligados (sem mostrar a senha)
+#   sudo ./configurar-email.sh --testar seu@email.com   manda um email de teste e mostra o erro, se houver
 # Gmail: use uma "senha de app" (Conta Google > Seguranca > Verificacao em duas etapas > Senhas de app), nao a senha normal.
 set -euo pipefail
 
@@ -40,6 +42,55 @@ limpar_cache() {
 		systemctl restart "$servico" 2> /dev/null || true
 	done
 }
+
+if [ "${1:-}" = "--status" ]; then
+	echo "Arquivo de configuracao: $( [ -f "$CONF" ] && echo "$CONF (existe)" || echo "nao existe (rode sudo ./configurar-email.sh)" )"
+	mysql -N "$DB_NOME" -e "SELECT CONCAT(\`key\`, ' = ', IF(\`key\` = 'smtp_pass', IF(value = '', '(vazia)', '(definida)'), value)) FROM myaac_settings
+		WHERE name = 'core' AND \`key\` IN ('mail_enabled', 'mail_option', 'mail_address', 'smtp_host', 'smtp_port', 'smtp_auth', 'smtp_user', 'smtp_pass', 'smtp_security', 'account_mail_verify')"
+	exit 0
+fi
+
+if [ "${1:-}" = "--testar" ]; then
+	# envia um email de teste com os dados de /etc/folgaot/email.conf e mostra o erro (sem mostrar a senha)
+	DESTINO="${2:-}"
+	[ -z "$DESTINO" ] && read -r -p "Mandar o email de teste para: " DESTINO
+	if [ ! -f "$CONF" ]; then
+		echo "Sem $CONF: rode sudo ./configurar-email.sh primeiro."
+		exit 1
+	fi
+	# shellcheck disable=SC1090
+	. "$CONF"
+	SITE_DIR="${FOLGAOT_SITE_DIR:-/var/www/folgaot}"
+	echo "Porta $SMTP_PORTA em $SMTP_HOST: $(timeout 5 bash -c "</dev/tcp/$SMTP_HOST/$SMTP_PORTA" 2> /dev/null && echo aberta || echo "FECHADA (o provedor da VPS bloqueia; tente a porta 465 ou peca para liberar)")"
+	SITE_DIR="$SITE_DIR" SMTP_HOST="$SMTP_HOST" SMTP_PORTA="$SMTP_PORTA" SMTP_USUARIO="$SMTP_USUARIO" SMTP_REMETENTE="$SMTP_REMETENTE" \
+	SMTP_SENHA="$SMTP_SENHA" DESTINO="$DESTINO" php <<'PHPTESTE'
+<?php
+require getenv('SITE_DIR') . '/vendor/autoload.php';
+$m = new PHPMailer\PHPMailer\PHPMailer(true);
+try {
+	$m->isSMTP();
+	$m->Host = getenv('SMTP_HOST');
+	$m->Port = (int)getenv('SMTP_PORTA');
+	$m->SMTPAuth = true;
+	$m->Username = getenv('SMTP_USUARIO');
+	$m->Password = getenv('SMTP_SENHA');
+	$m->SMTPSecure = getenv('SMTP_PORTA') == '465' ? 'ssl' : 'tls';
+	$m->CharSet = 'UTF-8';
+	$m->setFrom(getenv('SMTP_REMETENTE'), 'FolgaOt');
+	$m->addAddress(getenv('DESTINO'));
+	$m->Subject = 'Teste de email do FolgaOt';
+	$m->Body = 'Se voce recebeu este email, o envio do site do FolgaOt esta funcionando.';
+	$m->send();
+	echo "Email de teste enviado para " . getenv('DESTINO') . ". Veja a caixa de entrada e o spam.\n";
+} catch (Exception $e) {
+	echo "Nao enviou: " . $m->ErrorInfo . "\n";
+	if (stripos($m->ErrorInfo, 'authenticate') !== false) {
+		echo "Dica (Gmail): use uma senha de app de 16 letras (com a verificacao em duas etapas ligada), nao a senha normal.\n";
+	}
+}
+PHPTESTE
+	exit 0
+fi
 
 if [ "${1:-}" = "--desligar" ]; then
 	definir account_mail_verify false
