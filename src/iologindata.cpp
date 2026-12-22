@@ -101,6 +101,33 @@ bool IOLoginData::loginserverAuthentication(const std::string& name, const std::
 	return true;
 }
 
+bool IOLoginData::emailNaoConfirmado(uint32_t accountId)
+{
+	Database& db = Database::getInstance();
+	// sem o site (tabela do MyAAC) nao ha confirmacao: verifica uma vez so, para nao encher o log de erro
+	static int temSite = -1;
+	if (temSite == -1) {
+		temSite = db.storeQuery("SHOW TABLES LIKE 'myaac_settings'") ? 1 : 0;
+	}
+	if (temSite == 0) {
+		return false;
+	}
+	// so vale se o site estiver exigindo a confirmacao (MyAAC: Account E-Mail Verify)
+	DBResult_ptr config = db.storeQuery("SELECT `value` FROM `myaac_settings` WHERE `name` = 'core' AND `key` = 'account_mail_verify' LIMIT 1");
+	if (!config || config->getString("value") != "true") {
+		return false;
+	}
+	DBResult_ptr result = db.storeQuery(fmt::format("SELECT `email_verified`, `type` FROM `accounts` WHERE `id` = {:d}", accountId));
+	if (!result) {
+		return false;
+	}
+	// contas da equipe (GM, god) nunca ficam presas
+	if (result->getNumber<int32_t>("type") >= ACCOUNT_TYPE_GAMEMASTER) {
+		return false;
+	}
+	return result->getNumber<int32_t>("email_verified") == 0;
+}
+
 uint32_t IOLoginData::gameworldAuthentication(const std::string& accountName, const std::string& password, std::string& characterName)
 {
 	Database& db = Database::getInstance();

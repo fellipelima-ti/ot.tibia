@@ -93,6 +93,8 @@ INSERT INTO players (name, group_id, account_id, level, vocation, health, health
 	$MANA, $MANA, $CAP, 8, 0, 0, 0, 128, 78, 69, 58, 76, 1, '');
 COMMIT;
 SQL
+# conta criada pela equipe ja sai com o email confirmado (o jogo exige a confirmacao quando o site liga ela)
+MYSQL_PWD="$PASS" mysql -u "$USER" "$DB" -e "UPDATE accounts a JOIN players p ON p.account_id = a.id SET a.email_verified = 1 WHERE p.name = '$(esc "$NOME")'" 2> /dev/null || true
 
 if [ -n "$CONTA_ID" ]; then
 	echo "Personagem '$NOME' ($VOC_NOME, level 8, em Thais) criado na conta '$CONTA' que ja existia."

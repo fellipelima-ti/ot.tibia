@@ -53,6 +53,11 @@ void ProtocolLogin::getCharacterList(const std::string& accountName, const std::
 		return;
 	}
 
+	if (IOLoginData::emailNaoConfirmado(account.id)) {
+		disconnectClient("Confirme o seu email antes de jogar: abra o link que enviamos para o seu email.\n\nNao chegou? Veja o spam ou peca outro link no site (Minha conta > Reenviar confirmacao).");
+		return;
+	}
+
 	auto output = OutputMessagePool::getOutputMessage();
 
 	const std::string& motd = g_config.getString(ConfigManager::MOTD);

@@ -64,16 +64,47 @@ cp -r "$DIR/site/templates/folgaot/." "$SITE/templates/folgaot/"
 cp "$DIR/site/icone/favicon.png" "$SITE/images/folgaot-icone.png"
 cp "$DIR/site/icone/favicon.ico" "$DIR/site/icone/apple-touch-icon.png" "$SITE/"
 # textos de "conta criada" e "personagem criado" em portugues e com o nome do servidor
-python3 - "$SITE/system/pages/account/create.php" "$SITE/system/src/CreateCharacter.php" <<'PYTEXTOS' || echo "   AVISO: nao consegui traduzir os textos de conta criada"
+python3 - "$SITE/system/pages/account/create.php" "$SITE/system/src/CreateCharacter.php" "$SITE/system/pages/account/login.php" \
+	"$SITE/system/pages/account/confirm-email.php" "$SITE/system/pages/account/resend-email-verify.php" \
+	"$SITE/plugins/email-confirmed-reward/reward.php" <<'PYTEXTOS' || echo "   AVISO: nao consegui traduzir os textos de conta criada"
 import sys
 trocas = {
 	sys.argv[1]: [
 		("$title = 'Create Account';", "$title = 'Criar conta';"),
 		("'title' => 'Account Created',", "'title' => 'Conta criada',"),
 		(" See you in Tibia!<br/><br/>';", " Nos vemos no ' . configLua('serverName') . '!<br/><br/>';"),
+		("echo 'Your account has been created.<br/><br/>';", "echo 'Sua conta foi criada!<br/><br/>';"),
+		("'Your account ' . $account_type . ' is <b>' . $tmp_account . '</b><br/>You will need the account ' . $account_type . ' and your password to play on ' . configLua('serverName') . '.\n\t\t\t\t\t\tPlease keep your account ' . $account_type . ' and password in a safe place and\n\t\t\t\t\t\tnever give your account ' . $account_type . ' or password to anybody.'",
+		 "'Sua conta: <b>' . $tmp_account . '</b><br/>Voce vai precisar dela e da sua senha para jogar no ' . configLua('serverName') . '. Guarde as duas em lugar seguro e nunca passe para ninguem: a equipe nunca pede a sua senha.'"),
+		("_mail($email, 'New account on ' . $config['lua']['serverName'], $body_html)", "_mail($email, 'Confirme sua conta no ' . $config['lua']['serverName'], $body_html)"),
+		("_mail($email, 'Your account on ' . $config['lua']['serverName'], $mailBody)", "_mail($email, 'Sua conta no ' . $config['lua']['serverName'], $mailBody)"),
+		('warning("Before you can login - you need to verify your E-Mail. The verification link has been sent to $email. If the message is not coming - remember to check the SPAM folder.");',
+		 'warning("Falta confirmar o seu email: enviamos um link para <b>$email</b>. Abra o link para liberar a conta (no site e no jogo). Nao chegou? Olhe a pasta de spam ou peca outro link em <a href=\\"" . getLink(\'account/resend-email-verify\') . "\\">Reenviar confirmacao</a>.");'),
+	],
+	sys.argv[3]: [
+		("$errors[] = 'Your account is not verified. Please verify your email address. If the message is not coming check the SPAM folder in your E-Mail client.<br/>' .\n\t\t\t\t'You can resend the Email here: <a href=\"' . $link . '\">' . $link . '</a>';",
+		 "$errors[] = 'Sua conta ainda nao foi confirmada: abra o link que enviamos para o seu email (olhe tambem a pasta de spam).<br/>' .\n\t\t\t\t'Para receber outro link: <a href=\"' . $link . '\">Reenviar confirmacao</a>';"),
+	],
+	sys.argv[4]: [
+		("$title = 'Confirm Email';", "$title = 'Confirmar email';"),
+		('note("Wrong link or link has expired.");', 'note("Link invalido ou vencido. Peca outro em Reenviar confirmacao.");'),
+		("success('You have now verified your e-mail, this will increase the security of your account. Thank you for doing this. You can now <a href=' . getLink('account/manage') . '>log in</a>.');",
+		 "success('Email confirmado! Sua conta esta liberada no site e no jogo. Agora voce pode <a href=' . getLink('account/manage') . '>entrar</a>.');"),
+		("error('Your account is already verified.');", "error('Esta conta ja estava confirmada.');"),
+	],
+	sys.argv[5]: [
+		("$title = 'Resend Email';", "$title = 'Reenviar confirmacao';"),
+		("configLua('serverName') . ' - Verify Account'", "configLua('serverName') . ' - Confirme sua conta'"),
+		('$message = "If account with this email exists - you will become an email with verification link.";', '$message = "Se existir uma conta com esse email, enviamos um novo link de confirmacao.";'),
+		('$message = "<br />If account with this email exists - you will become an email with verification link.";', '$message = "<br />Se existir uma conta com esse email, enviamos um novo link de confirmacao.";'),
+	],
+	sys.argv[6]: [
+		("$rewardMessage = 'You received %d %s for confirming your E-Mail address.';", "$rewardMessage = 'Voce ganhou %d %s por confirmar o seu email.';"),
+		("success(sprintf($rewardMessage, $rewardCoins, 'coins'));", "success(sprintf($rewardMessage, $rewardCoins, 'FolgaCoins'));"),
 	],
 	sys.argv[2]: [
 		("'title' => 'Character Created',", "'title' => 'Personagem criado',"),
+		("'description' => 'The character <b>' . $name . '</b> has been created.<br/>", "'description' => 'O personagem <b>' . $name . '</b> foi criado.<br/>"),
 		("Please select the outfit when you log in for the first time.", "Escolha a roupa dele quando entrar no jogo pela primeira vez."),
 	],
 }
@@ -197,6 +228,12 @@ DELETE FROM myaac_news WHERE type = 2 AND body LIKE '%my-aac.org%';"
 	fi
 	rm -rf "$SITE/templates/tibiacom"
 	PRONTO=1
+	# emails (SMTP) e confirmacao de email ao criar conta: o configurar-email.sh guarda os dados em /etc/folgaot/email.conf
+	if [ -f /etc/folgaot/email.conf ]; then
+		"$DIR/configurar-email.sh" --aplicar || true
+	else
+		echo "   Emails do site desligados: para ligar a confirmacao de email ao criar conta, rode sudo ./configurar-email.sh"
+	fi
 fi
 limpar_cache_site "$SITE"
 

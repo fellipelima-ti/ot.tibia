@@ -403,6 +403,11 @@ void ProtocolGame::onRecvFirstMessage(NetworkMessage& msg)
 		return;
 	}
 
+	if (IOLoginData::emailNaoConfirmado(accountId)) {
+		disconnectClient("Confirme o seu email antes de jogar: abra o link que enviamos para o seu email.");
+		return;
+	}
+
 	g_dispatcher.addTask(createTask(std::bind(&ProtocolGame::login, getThis(), characterName, accountId, operatingSystem)));
 }
 

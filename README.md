@@ -160,6 +160,7 @@ Cada etapa é testada no servidor e no cliente antes de seguir.
    - **Magias** com o ícone de cada magia e uma prévia animada (o personagem lança a magia num monstro, com o efeito, o
      projétil e a área reais): `python3 tools/gerar_magias.py <data/things/1525 do cliente> <data/images/game/spells/spell-icons-32x32.png> <modules/gamelib/spells.lua>`
      (os dois últimos do OTClient) grava `site/magias`, que vai no repositório e o `instalar-site.sh` copia para o site.
+   - **Confirmação de email ao criar conta**: `sudo ./configurar-email.sh` (na VPS) pede o servidor SMTP, o usuário e a senha (digitada escondida) e guarda em `/etc/folgaot/email.conf` (só o root lê). Com isso a conta nova recebe um link de confirmação; sem confirmar, não entra no site nem no jogo (o servidor checa `accounts.email_verified` no login: `IOLoginData::emailNaoConfirmado`; contas da equipe nunca ficam presas); quem confirma ganha 10 FOC. Também liga: email único por conta, sem o truque do "+", email de boas-vindas e bloqueio de IP depois de 5 senhas erradas no site. As contas que já existiam ficam confirmadas. Textos e emails em português (`site/templates/folgaot/mail.*.twig` e a tradução no `instalar-site.sh`). Gmail: use uma senha de app. `--desligar` desliga a confirmação.
 10. **VPS** ✅: instalação e atualização automática numa VPS Ubuntu 22.04/24.04 (8 GB de RAM; o servidor usa uns 4 GB).
     Na VPS, como root:
     ```bash
