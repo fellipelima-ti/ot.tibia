@@ -5,8 +5,16 @@
 	Fatias e valores iguais aos do cliente (modules/game_wheel/classes/bonus.lua):
 	  dedicacao (cada ponto): vida, mana e capacidade conforme a vocacao; mitigacao 0,03% de dano a menos por ponto;
 	  conviccao (fatia cheia): +1 nas skills da vocacao, roubo de vida 0,75% e roubo de mana 0,25% do dano causado.
-	Ainda sem efeito (aparecem na janela): gemas (vessel), melhorias de magia e as habilidades especiais.
-	Dados: KV do personagem (scoped "roda": "pontos" e "cap").
+	Revelacao (fase 2, valores do Canary): cada dominio com 250/500/1000 pontos chega ao estagio 1/2/3 e da +4/+9/+20 de
+	dano (e cura) e a habilidade do dominio: verde Gift of Life (sobrevive a um golpe fatal, cura 20/25/30% da vida, recarga
+	30/20/10 h); vermelho Executioner's Throw / Divine Grenade / Great Death Beam (Beam Mastery) / Blessing of the Grove /
+	Spiritual Outburst; azul Combat Mastery / Divine Empowerment / Drain Body / Twin Burst (Ice e Terra Burst) / Ascetic;
+	roxo Avatar of Steel/Light/Storm/Nature/Balance (5/10/15% menos dano recebido e 5/10/15% mais dano enquanto ativo).
+	As magias de revelacao (needLearn) sao aprendidas e esquecidas conforme o estagio.
+	Magias melhoradas (fatias "spell" cheias, grau 1 e 2): +% de dano, roubo de vida/mana da magia, mana mais barata, alvo
+	extra, area maior e duracao (as magias do Canary perguntam com upgradeSpellsWOD e getWheelSpellAdditional*).
+	Ainda sem efeito: gemas (vessel), reducao de recarga das magias e os perks especiais (Battle Instinct...).
+	Dados: KV do personagem (scoped "roda": "pontos", "cap" e "giftOfLife").
 ]]
 
 local OPCODE = 218
@@ -14,15 +22,15 @@ local SUBID = 47700
 
 -- [indice 1..36] = {max, dedicacao, conviccao}
 local FATIAS = {
-	{200, "lifemana", "special_1"}, {150, "mitigation", "manaleech"}, {100, "health", "vessel"}, {100, "mana", "skill"},
-	{150, "health", "vessel"}, {200, "lifemana", "spell_1"}, {150, "mitigation", "vessel"}, {100, "health", "spell_2"},
-	{75, "mana", "lifeleech"}, {75, "capacity", "vessel"}, {100, "mana", "spell_3"}, {150, "health", "manaleech"},
-	{100, "health", "spell_4"}, {75, "mana", "skill"}, {50, "capacity", "vessel"}, {50, "mitigation", "spell_5"},
-	{75, "capacity", "lifeleech"}, {100, "mana", "vessel"}, {100, "mitigation", "vessel"}, {75, "health", "manaleech"},
-	{50, "mana", "spell_1"}, {50, "health", "vessel"}, {75, "mitigation", "skill"}, {100, "capacity", "spell_2"},
-	{150, "capacity", "lifeleech"}, {100, "mitigation", "spell_3"}, {75, "health", "vessel"}, {75, "mitigation", "manaleech"},
-	{100, "capacity", "spell_4"}, {150, "mana", "vessel"}, {200, "lifemana", "spell_5"}, {150, "capacity", "vessel"},
-	{100, "mitigation", "skill"}, {100, "capacity", "vessel"}, {150, "mana", "lifeleech"}, {200, "lifemana", "special_2"},
+	{200, "lifemana", "special_1", 1}, {150, "mitigation", "manaleech", 1}, {100, "health", "vessel", 1}, {100, "mana", "skill", 2},
+	{150, "health", "vessel", 2}, {200, "lifemana", "spell_1", 2}, {150, "mitigation", "vessel", 1}, {100, "health", "spell_2", 1},
+	{75, "mana", "lifeleech", 1}, {75, "capacity", "vessel", 2}, {100, "mana", "spell_3", 2}, {150, "health", "manaleech", 2},
+	{100, "health", "spell_4", 1}, {75, "mana", "skill", 1}, {50, "capacity", "vessel", 1}, {50, "mitigation", "spell_5", 2},
+	{75, "capacity", "lifeleech", 2}, {100, "mana", "vessel", 2}, {100, "mitigation", "vessel", 3}, {75, "health", "manaleech", 3},
+	{50, "mana", "spell_1", 3}, {50, "health", "vessel", 4}, {75, "mitigation", "skill", 4}, {100, "capacity", "spell_2", 4},
+	{150, "capacity", "lifeleech", 3}, {100, "mitigation", "spell_3", 3}, {75, "health", "vessel", 3}, {75, "mitigation", "manaleech", 4},
+	{100, "capacity", "spell_4", 4}, {150, "mana", "vessel", 4}, {200, "lifemana", "spell_5", 3}, {150, "capacity", "vessel", 3},
+	{100, "mitigation", "skill", 3}, {100, "capacity", "vessel", 4}, {150, "mana", "lifeleech", 4}, {200, "lifemana", "special_2", 4},
 }
 
 -- vocacao da roda (numeracao do cliente): 1 knight, 2 paladin, 3 sorcerer, 4 druid, 5 monk
@@ -38,7 +46,69 @@ local SKILLS = {
 	{CONDITION_PARAM_SKILL_FIST},
 }
 
-RODA_OT = {ativos = {}} -- [guid] = {mitigacao, rouboVida, rouboMana}
+RODA_OT = {ativos = {}} -- [guid] = {mitigacao, rouboVida, rouboMana, estagios, graus, revelacao, danoCura}
+
+-- revelacao de cada dominio por vocacao (1 knight, 2 paladin, 3 sorcerer, 4 druid, 5 monk) e as magias que ela ensina
+local REVELACAO = {
+	[1] = {"Gift of Life", "Gift of Life", "Gift of Life", "Gift of Life", "Gift of Life"},
+	[2] = {"Executioner's Throw", "Divine Grenade", "Beam Mastery", "Blessing of the Grove", "Spiritual Outburst"},
+	[3] = {"Combat Mastery", "Divine Empowerment", "Drain Body", "Twin Burst", "Ascetic"},
+	[4] = {"Avatar of Steel", "Avatar of Light", "Avatar of Storm", "Avatar of Nature", "Avatar of Balance"},
+}
+local ENSINA = {
+	["Executioner's Throw"] = {"Executioner's Throw"}, ["Divine Grenade"] = {"Divine Grenade"},
+	["Beam Mastery"] = {"Great Death Beam"}, ["Spiritual Outburst"] = {"Spiritual Outburst"},
+	["Divine Empowerment"] = {"Divine Empowerment"}, ["Twin Burst"] = {"Ice Burst", "Terra Burst"},
+	["Avatar of Steel"] = {"Avatar of Steel"}, ["Avatar of Light"] = {"Avatar of Light"}, ["Avatar of Storm"] = {"Avatar of Storm"},
+	["Avatar of Nature"] = {"Avatar of Nature"}, ["Avatar of Balance"] = {"Avatar of Balance"},
+}
+local ESTAGIO_PONTOS = {250, 500, 1000}
+local ESTAGIO_DANO = {4, 9, 20}
+local GIFT_CURA = {20, 25, 30}
+local GIFT_RECARGA = {30 * 3600, 20 * 3600, 10 * 3600}
+local AVATAR = {5, 10, 15}
+
+-- magias melhoradas pela roda: spell_1..spell_5 de cada vocacao e o efeito em cada grau (valores do Canary)
+local MAGIAS_RODA = {
+	{"Front Sweep", "Groundshaker", "Chivalrous Challenge", "Intense Wound Cleansing", "Fierce Berserk"},
+	{"Sharpshooter", "Strong Ethereal Spear", "Divine Dazzle", "Swift Foot", "Divine Caldera"},
+	{"Magic Shield", "Sap Strength", "Energy Wave", "Great Fire Wave", "Any_Focus_Mage_Spell"},
+	{"Strong Ice Wave", "Mass Healing", "Nature's Embrace", "Terra Wave", "Heal Friend"},
+	{"Mass Spirit Mend", "Mystic Repulse", "Chained Penance", "Flurry of Blows", "Sweeping Takedown"},
+}
+-- [magia] = {[grau] = {dano %, rouboVida %, rouboMana %, manaMenos %, alvo, area, duracao}}
+local EFEITOS = {
+	["Front Sweep"] = {{rv = 5}, {dano = 14}}, ["Groundshaker"] = {{dano = 12.5}, {}},
+	["Chivalrous Challenge"] = {{mana = 20}, {alvo = 1}}, ["Intense Wound Cleansing"] = {{}, {}},
+	["Fierce Berserk"] = {{mana = 30}, {dano = 10}},
+	["Sharpshooter"] = {{}, {}}, ["Strong Ethereal Spear"] = {{}, {dano = 38}},
+	["Divine Dazzle"] = {{alvo = 1}, {duracao = 4}}, ["Swift Foot"] = {{}, {}},
+	["Divine Caldera"] = {{mana = 20}, {dano = 8.5}},
+	["Magic Shield"] = {{}, {}}, ["Sap Strength"] = {{area = true}, {}}, ["Energy Wave"] = {{dano = 5}, {area = true}},
+	["Great Fire Wave"] = {{}, {dano = 5}}, ["Any_Focus_Mage_Spell"] = {{dano = 5}, {}},
+	["Strong Ice Wave"] = {{rm = 3}, {dano = 10}}, ["Mass Healing"] = {{}, {area = true}}, ["Nature's Embrace"] = {{}, {}},
+	["Terra Wave"] = {{dano = 6.5}, {rv = 5}}, ["Heal Friend"] = {{mana = 10}, {}},
+	["Mass Spirit Mend"] = {{}, {area = true}}, ["Mystic Repulse"] = {{}, {dano = 40}},
+	["Chained Penance"] = {{alvo = 1}, {alvo = 2}}, ["Flurry of Blows"] = {{rv = 5}, {dano = 12}},
+	["Sweeping Takedown"] = {{rm = 3}, {}},
+}
+
+local function efeitoMagia(guid, nome, campo)
+	local a = RODA_OT.ativos[guid]
+	local grau = a and a.graus and a.graus[nome] or 0
+	local e = EFEITOS[nome]
+	if grau <= 0 or not e then
+		return nil
+	end
+	local total
+	for g = 1, grau do
+		local v = e[g] and e[g][campo]
+		if v ~= nil then
+			if type(v) == "boolean" then total = v else total = (total or 0) + v end
+		end
+	end
+	return total
+end
 
 local function vocacaoRoda(player)
 	local voc = player:getVocation()
@@ -137,8 +207,52 @@ local function aplicar(player)
 		kv:set("cap", agora)
 	end
 
-	RODA_OT.ativos[player:getGuid()] = {mitigacao = mitig, rouboVida = rv, rouboMana = rm}
-	return {vida = vida, mana = mana, cap = cap, mitigacao = mitig, skill = skill, rouboVida = rv, rouboMana = rm}
+	-- estagios de revelacao de cada dominio
+	local porDominio = {0, 0, 0, 0}
+	for i, f in ipairs(FATIAS) do
+		porDominio[f[4]] = porDominio[f[4]] + pts[i]
+	end
+	local estagios, revelacao, danoCura = {}, {}, 0
+	for d = 1, 4 do
+		local e = 0
+		for n, minimo in ipairs(ESTAGIO_PONTOS) do
+			if porDominio[d] >= minimo then e = n end
+		end
+		estagios[d] = voc > 0 and e or 0
+		if estagios[d] > 0 then
+			revelacao[REVELACAO[d][voc]] = estagios[d]
+			danoCura = danoCura + ESTAGIO_DANO[estagios[d]]
+		end
+	end
+	-- magias de revelacao: aprende as do estagio alcancado e esquece as outras
+	for d = 1, 4 do
+		for v = 1, 5 do
+			local nome = REVELACAO[d][v]
+			for _, magia in ipairs(ENSINA[nome] or {}) do
+				local deve = v == voc and (revelacao[nome] or 0) > 0
+				if deve and not player:hasLearnedSpell(magia) then
+					player:learnSpell(magia)
+				elseif not deve and v == voc and player:hasLearnedSpell(magia) then
+					player:forgetSpell(magia)
+				end
+			end
+		end
+	end
+	-- grau das magias melhoradas: quantas fatias "spell_N" estao cheias
+	local graus = {}
+	if voc > 0 then
+		for i, f in ipairs(FATIAS) do
+			local n = tonumber(f[3]:match("^spell_(%d)$"))
+			if n and pts[i] >= f[1] then
+				local nome = MAGIAS_RODA[voc][n]
+				graus[nome] = math.min(2, (graus[nome] or 0) + 1)
+			end
+		end
+	end
+	RODA_OT.ativos[player:getGuid()] = {mitigacao = mitig, rouboVida = rv, rouboMana = rm, estagios = estagios,
+		revelacao = revelacao, graus = graus, danoCura = danoCura}
+	return {vida = vida, mana = mana, cap = cap, mitigacao = mitig, skill = skill, rouboVida = rv, rouboMana = rm,
+		estagios = estagios, revelacao = revelacao, graus = graus, danoCura = danoCura}
 end
 RODA_OT.aplicar = aplicar
 
@@ -185,6 +299,15 @@ JANELAS_OT[OPCODE] = function(player, acao, d)
 		gravarPontos(player, novos)
 		local b = aplicar(player)
 		player:getPosition():sendMagicEffect(CONST_ME_MAGIC_BLUE)
+		local rev = {}
+		for nome, e in pairs(b.revelacao) do rev[#rev + 1] = nome .. " " .. e end
+		local mg = {}
+		for nome, g in pairs(b.graus) do mg[#mg + 1] = nome .. " " .. g end
+		if #rev > 0 or #mg > 0 then
+			player:sendTextMessage(MESSAGE_INFO_DESCR, "[Roda do Destino] " ..
+				(#rev > 0 and ("Revelacao: " .. table.concat(rev, ", ") .. string.format(" (+%d de dano). ", b.danoCura)) or "") ..
+				(#mg > 0 and ("Magias melhoradas (grau): " .. table.concat(mg, ", ") .. ".") or ""))
+		end
 		player:sendTextMessage(MESSAGE_INFO_DESCR, string.format(
 			"[Roda do Destino] Pontos aplicados (%d de %d): +%d vida, +%d mana, +%d de capacidade, %.2f%% de mitigacao, +%d skill, %.2f%% de roubo de vida, %.2f%% de roubo de mana.",
 			soma(novos), pontosDisponiveis(player), b.vida, b.mana, b.cap, b.mitigacao, b.skill, b.rouboVida, b.rouboMana))
@@ -192,26 +315,163 @@ JANELAS_OT[OPCODE] = function(player, acao, d)
 	end
 end
 
--- mitigacao (dano recebido de monstros) e roubo de vida e mana (dano causado em monstros)
+-- avatar ativo (a magia de avatar marca o tempo em player:avatarTimer)
+local function estagioAvatar(player, a)
+	if not a or not a.revelacao or not player.avatarTimer then
+		return 0
+	end
+	local fim = tonumber(player:avatarTimer()) or 0
+	if fim <= os.time() * 1000 then
+		return 0
+	end
+	for nome, e in pairs(a.revelacao) do
+		if nome:find("^Avatar of") then return e end
+	end
+	return 0
+end
+
+-- magia que o jogador esta lancando agora (para as melhorias de magia da roda)
+local lancando = {}
+
+-- mitigacao, avatar e Gift of Life (dano recebido de monstros)
 SISTEMA_DANO.defesa[#SISTEMA_DANO.defesa + 1] = function(player, monstro, d)
 	local a = RODA_OT.ativos[player:getGuid()]
-	if a and a.mitigacao > 0 then
-		local f = 1 - math.min(a.mitigacao, 50) / 100
+	if not a then
+		return
+	end
+	local reducao = math.min(a.mitigacao or 0, 50)
+	local av = estagioAvatar(player, a)
+	if av > 0 then
+		reducao = reducao + AVATAR[av]
+	end
+	if reducao > 0 then
+		local f = 1 - math.min(reducao, 80) / 100
 		d.p = d.p * f
 		d.s = d.s * f
+	end
+	-- Gift of Life: o golpe que mataria deixa o jogador vivo e cura parte da vida
+	local gift = a.revelacao and a.revelacao["Gift of Life"] or 0
+	if gift > 0 and d.p + d.s >= player:getHealth() then
+		local kv = player:kv():scoped("roda")
+		if (tonumber(kv:get("giftOfLife")) or 0) <= os.time() then
+			kv:set("giftOfLife", os.time() + GIFT_RECARGA[gift])
+			local cura = math.floor(player:getMaxHealth() * GIFT_CURA[gift] / 100)
+			d.p = math.max(0, player:getHealth() - 1)
+			d.s = 0
+			local cid = player:getId()
+			addEvent(function()
+				local p = Player(cid)
+				if p then
+					p:addHealth(cura)
+					p:getPosition():sendMagicEffect(CONST_ME_WATER_DROP or CONST_ME_MAGIC_BLUE)
+					p:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format(
+						"Por pouco! O Gift of Life da Roda do Destino salvou voce (+%d de vida). Proximo em %d horas.", cura, GIFT_RECARGA[gift] / 3600))
+				end
+			end, 0)
+		end
 	end
 end
 
 SISTEMA_DANO.ataque[#SISTEMA_DANO.ataque + 1] = function(player, monstro, d)
-	local a = RODA_OT.ativos[player:getGuid()]
-	if not a or (a.rouboVida <= 0 and a.rouboMana <= 0) then
+	local guid = player:getGuid()
+	local a = RODA_OT.ativos[guid]
+	if not a then
 		return
 	end
+	-- revelacao: dano fixo a mais; avatar: % a mais; magia melhorada: % a mais
+	local mult = 1
+	local av = estagioAvatar(player, a)
+	if av > 0 then mult = mult + AVATAR[av] / 100 end
+	local magia = lancando[player:getId()]
+	local rvMagia, rmMagia = 0, 0
+	if magia then
+		mult = mult + (efeitoMagia(guid, magia, "dano") or 0) / 100
+		if magia ~= "Any_Focus_Mage_Spell" and (efeitoMagia(guid, "Any_Focus_Mage_Spell", "dano") or 0) > 0 and RODA_OT.magiaFoco and RODA_OT.magiaFoco[magia] then
+			mult = mult + efeitoMagia(guid, "Any_Focus_Mage_Spell", "dano") / 100
+		end
+		rvMagia = efeitoMagia(guid, magia, "rv") or 0
+		rmMagia = efeitoMagia(guid, magia, "rm") or 0
+	end
+	if d.p > 0 then
+		d.p = d.p * mult + (a.danoCura or 0)
+	end
+	if d.s > 0 then
+		d.s = d.s * mult
+	end
 	local total = (d.p or 0) + (d.s or 0)
-	local vida = math.floor(total * a.rouboVida / 100)
-	local mana = math.floor(total * a.rouboMana / 100)
+	local vida = math.floor(total * ((a.rouboVida or 0) + rvMagia) / 100)
+	local mana = math.floor(total * ((a.rouboMana or 0) + rmMagia) / 100)
 	if vida > 0 then player:addHealth(vida) end
 	if mana > 0 then player:addMana(mana) end
+end
+
+-- as magias das focus (sorcerer): Any_Focus_Mage_Spell
+RODA_OT.magiaFoco = {["Great Fire Wave"] = true, ["Hell's Core"] = true, ["Rage of the Skies"] = true, ["Great Energy Beam"] = true}
+
+-- embrulha o onCastSpell de cada magia: guarda qual magia esta saindo (para o dano e o roubo da magia) e devolve a
+-- mana que a roda deixa mais barata
+do
+	local mt = rawgetmetatable("Spell")
+	local anterior = mt.__newindex
+	mt.__newindex = function(self, key, value)
+		if key == "onCastSpell" and type(value) == "function" then
+			local magia, original = self, value
+			value = function(creature, variant, ...)
+				local player = creature and creature:isPlayer() and creature or nil
+				if not player then
+					return original(creature, variant, ...)
+				end
+				local ok, nome = pcall(function() return magia:name() end)
+				nome = ok and nome or nil
+				local id = player:getId()
+				lancando[id] = nome
+				local r = original(creature, variant, ...)
+				lancando[id] = nil
+				if r and nome then
+					local menos = efeitoMagia(player:getGuid(), nome, "mana") or 0
+					if menos > 0 then
+						local ok2, custo = pcall(function() return magia:mana() end)
+						custo = ok2 and tonumber(custo) or 0
+						if custo > 0 then
+							player:addMana(math.floor(custo * menos / 100))
+						end
+					end
+				end
+				return r
+			end
+		end
+		return anterior(self, key, value)
+	end
+end
+
+-- as magias do Canary perguntam a roda por estas funcoes (antes eram so stubs em data/scripts/lib/canary_magias.lua)
+function Player.revelationStageWOD(self, nome)
+	local a = RODA_OT.ativos[self:getGuid()]
+	return a and a.revelacao and a.revelacao[nome] or 0
+end
+
+function Player.instantSkillWOD(self, nome)
+	return Player.revelationStageWOD(self, nome) > 0
+end
+
+function Player.upgradeSpellsWOD(self, nome)
+	if nome == "Drain_Body_Spells" then
+		return Player.revelationStageWOD(self, "Drain Body")
+	end
+	local a = RODA_OT.ativos[self:getGuid()]
+	return a and a.graus and a.graus[nome] or 0
+end
+
+function Player.getWheelSpellAdditionalArea(self, nome)
+	return efeitoMagia(self:getGuid(), nome, "area") == true
+end
+
+function Player.getWheelSpellAdditionalTarget(self, nome)
+	return efeitoMagia(self:getGuid(), nome, "alvo") or 0
+end
+
+function Player.getWheelSpellAdditionalDuration(self, nome)
+	return efeitoMagia(self:getGuid(), nome, "duracao") or 0
 end
 
 local entrar = CreatureEvent("FolgaOtRodaLogin")

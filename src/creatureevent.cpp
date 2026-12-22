@@ -505,10 +505,8 @@ void CreatureEvent::executeHealthChange(Creature* creature, Creature* attacker, 
 		damage.secondary.type = LuaScriptInterface::getNumber<CombatType_t>(L, -1);
 
 		lua_pop(L, 4);
-		if (damage.primary.type != COMBAT_HEALING) {
-			damage.primary.value = -damage.primary.value;
-			damage.secondary.value = -damage.secondary.value;
-		}
+		// FolgaOt: o sinal de dano (negativo) e posto uma vez so, depois de todos os eventos (Game::combatChangeHealth);
+		// antes ele virava negativo aqui e o segundo evento em diante recebia o dano negativo
 	}
 
 	scriptInterface->resetScriptEnv();

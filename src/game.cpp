@@ -3858,6 +3858,11 @@ bool Game::combatChangeHealth(Creature* attacker, Creature* target, CombatDamage
 				for (CreatureEvent* creatureEvent : events) {
 					creatureEvent->executeHealthChange(target, attacker, damage);
 				}
+				// os eventos recebem e devolvem valores positivos; dano volta a ser negativo uma vez so
+				if (damage.primary.type != COMBAT_HEALING) {
+					damage.primary.value = -std::abs(damage.primary.value);
+					damage.secondary.value = -std::abs(damage.secondary.value);
+				}
 				damage.origin = ORIGIN_NONE;
 				return combatChangeHealth(attacker, target, damage);
 			}
@@ -4021,6 +4026,11 @@ bool Game::combatChangeHealth(Creature* attacker, Creature* target, CombatDamage
 			if (!events.empty()) {
 				for (CreatureEvent* creatureEvent : events) {
 					creatureEvent->executeHealthChange(target, attacker, damage);
+				}
+				// os eventos recebem e devolvem valores positivos; dano volta a ser negativo uma vez so
+				if (damage.primary.type != COMBAT_HEALING) {
+					damage.primary.value = -std::abs(damage.primary.value);
+					damage.secondary.value = -std::abs(damage.secondary.value);
 				}
 				damage.origin = ORIGIN_NONE;
 				return combatChangeHealth(attacker, target, damage);
