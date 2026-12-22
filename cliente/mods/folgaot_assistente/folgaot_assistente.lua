@@ -71,7 +71,7 @@ local function padrao()
     suporte = {{tipo = 'magia', fonte = 'utani hur', cond = 'semhaste', valor = 0}},
     equip = {},
     amigos = {},
-    cavebot = {pontos = {}, atacar = true, alvos = '', distancia = 7, explorar = false, raio = 50},
+    cavebot = {pontos = {}, atacar = true, alvos = '', distancia = 7, explorar = false, raio = 50, estilo = 'auto', longe = 4},
     outros = {ocioso = true, comer = 0, alarmePlayer = false, pausarPlayer = false, alarmeVida = 0, seguir = '', runaMagia = '', runaMana = 90, luzTotal = false},
   }
 end
@@ -272,7 +272,9 @@ local function passoCombate(player, agora)
   if agora < proximo.ataque or not g_game.isAttacking() then return end
   local alvo = g_game.getAttackingCreature()
   for _, r in ipairs(cfg.combate) do
-    if condOk(r, player) and magiaPronta(r, player, agora) then
+    -- runa que o jogador nao tem: passa para a proxima da lista sem gastar a vez
+    local temRuna = r.tipo ~= 'runa' or not player.getItemsCount or player:getItemsCount(tonumber(r.fonte) or 0) > 0
+    if temRuna and condOk(r, player) and magiaPronta(r, player, agora) then
       if r.tipo == 'magia' then
         usarMagia(r.fonte)
         tentadas[tostring(r.fonte):lower()] = agora
@@ -287,19 +289,51 @@ local function passoCombate(player, agora)
   end
 end
 
+-- Como cada vocacao caca no Tibia atual:
+--   knight e monk: vao para cima do monstro (corpo a corpo), juntam varios e usam as magias de area em volta;
+--   paladin: fica longe (3-4 sqm), ataca de longe e usa a area (Divine Caldera) com 3 ou mais monstros;
+--   sorcerer e druid: ficam longe, usam as magias de area grandes (exevo gran mas) com 3 ou mais monstros, a runa de
+--   area do elemento (Great Fireball / Avalanche) com 2 ou mais e a Sudden Death no alvo.
+-- Vocacao no servidor: 1 sorcerer, 2 druid, 3 paladin, 4 knight, 5-8 promovidos, 9 monk, 10 exalted monk.
+local PERFIS = {
+  [1] = {nome = 'sorcerer', estilo = 'longe', runas = {
+    {id = 3191, nome = 'great fireball', level = 30, area = true},
+    {id = 3155, nome = 'sudden death', level = 45}}},
+  [2] = {nome = 'druid', estilo = 'longe', runas = {
+    {id = 3161, nome = 'avalanche', level = 30, area = true},
+    {id = 3155, nome = 'sudden death', level = 45}}},
+  [3] = {nome = 'paladin', estilo = 'longe', runas = {}},
+  [4] = {nome = 'knight', estilo = 'perto', runas = {}},
+  [9] = {nome = 'monk', estilo = 'perto', runas = {}},
+}
+
+-- vocacao no numero do servidor. O cliente usa a numeracao do Tibia atual (knight 1, paladin 2, sorcerer 3, druid 4,
+-- monk 5, +10 promovido); no 8.60 ela vem do opcode 210 (mod folgaot, que faz o getVocation devolver esse numero).
+local function vocacaoServidor()
+  local player = g_game.getLocalPlayer()
+  local c = player and player:getVocation() or 0
+  if c == 0 then
+    c = tonumber(modules.folgaot and modules.folgaot.FolgaOtVocacao) or 0
+  end
+  local CLIENTE_SERVIDOR = {[1] = 4, [2] = 3, [3] = 1, [4] = 2, [5] = 9, [11] = 8, [12] = 7, [13] = 5, [14] = 6, [15] = 10}
+  return CLIENTE_SERVIDOR[c] or 0
+end
+
+local function perfilVocacao()
+  local v = vocacaoServidor()
+  if v == 10 then v = 9 elseif v >= 5 and v <= 8 then v = v - 4 end
+  return PERFIS[v], v
+end
+
 -- monta a rotacao com as magias de ataque da vocacao (as mais fortes, de recarga longa, primeiro)
-local VOC_PROMOVIDA = {[1] = 5, [2] = 6, [3] = 7, [4] = 8}
+local VOC_PROMOVIDA = {[1] = 5, [2] = 6, [3] = 7, [4] = 8, [9] = 10}
 local function montarRotacao(abaId)
   abaId = abaId or 'combate'
   local player = g_game.getLocalPlayer()
-  local voc = player and player:getVocation() or 0
-  -- o cliente numera knight 1, paladin 2, sorcerer 3, druid 4 (+10 promovido); a lista de magias usa a do servidor
-  local CLIENTE_SERVIDOR = {[1] = 4, [2] = 3, [3] = 1, [4] = 2, [11] = 8, [12] = 7, [13] = 5, [14] = 6}
-  local vocServidor = CLIENTE_SERVIDOR[voc] or 0
-  if vocServidor == 0 or not SpellInfo or not SpellInfo.Default then
+  local perfil, base = perfilVocacao()
+  if not perfil or not SpellInfo or not SpellInfo.Default then
     return false, 'Nao sei a sua vocacao ainda. Entre no jogo e tente de novo.'
   end
-  local base = vocServidor > 4 and (vocServidor - 4) or vocServidor
   local lista = {}
   local grupo = abaId == 'cura' and 2 or 1
   for _, spell in pairs(SpellInfo.Default) do
@@ -337,17 +371,108 @@ local function montarRotacao(abaId)
     if (a.exhaustion or 0) ~= (b.exhaustion or 0) then return (a.exhaustion or 0) > (b.exhaustion or 0) end
     return (a.level or 0) > (b.level or 0)
   end)
-  local regras = {}
+  local areas, alvos = {}, {}
   for _, spell in ipairs(lista) do
-    -- magia de area em volta do jogador (sem alvo e sem alcance): so com 2 ou mais monstros perto
+    -- magia de area em volta do jogador (sem alvo e sem alcance): so com monstros juntos (as grandes, 3 ou mais)
     local area = not spell.needTarget and (spell.range or -1) < 0
-    regras[#regras + 1] = {tipo = 'magia', fonte = spell.words, cond = area and 'monstros' or 'alvo', valor = area and 2 or 0}
+    if area then
+      local grande = spell.words:find('^exevo gran mas') or spell.words:find('^exori gran$')
+      areas[#areas + 1] = {tipo = 'magia', fonte = spell.words, cond = 'monstros', valor = grande and 3 or 2}
+    else
+      alvos[#alvos + 1] = {tipo = 'magia', fonte = spell.words, cond = 'alvo', valor = 0}
+    end
+  end
+  -- ordem: area grande, area pequena, runa de area, magias no alvo e por ultimo a runa no alvo
+  table.sort(areas, function(a, b) return a.valor > b.valor end)
+  local regras = {}
+  for _, r in ipairs(areas) do regras[#regras + 1] = r end
+  local nRunas = 0
+  for _, ru in ipairs(perfil.runas) do
+    if ru.area and player:getLevel() >= ru.level then
+      regras[#regras + 1] = {tipo = 'runa', fonte = ru.id, cond = 'monstros', valor = 2}
+      nRunas = nRunas + 1
+    end
+  end
+  for _, r in ipairs(alvos) do regras[#regras + 1] = r end
+  for _, ru in ipairs(perfil.runas) do
+    if not ru.area and player:getLevel() >= ru.level then
+      regras[#regras + 1] = {tipo = 'runa', fonte = ru.id, cond = 'alvo', valor = 0}
+      nRunas = nRunas + 1
+    end
   end
   if #regras == 0 then
     return false, 'Nenhuma magia de ataque para a sua vocacao e level.'
   end
   cfg.combate = regras
-  return true, string.format('Rotacao montada com %d magias. Ajuste a ordem e as condicoes como quiser.', #regras)
+  return true, string.format('Ataque de %s montado: %d magias e %d runas (%s). Ajuste a ordem e as condicoes como quiser.',
+    perfil.nome, #regras - nRunas, nRunas, perfil.estilo == 'perto' and 'vai para cima do monstro' or 'fica longe do monstro')
+end
+
+-- jeito de ficar na luta: 'perto' segue o monstro; 'longe' fica a cb.longe sqm (paladin e magos), saindo de perto
+-- quando o monstro encosta
+local function estiloAtaque()
+  local e = cfg.cavebot.estilo or 'auto'
+  if e == 'auto' then
+    local perfil = perfilVocacao()
+    return perfil and perfil.estilo or 'perto'
+  end
+  return e
+end
+
+local ultimoChase, proximoAfastar = nil, 0
+local function posicionar(player, agora)
+  local alvo = g_game.getAttackingCreature()
+  if not alvo then return end
+  local estilo = estiloAtaque()
+  local pos, pa = player:getPosition(), alvo:getPosition()
+  local dist = math.max(math.abs(pa.x - pos.x), math.abs(pa.y - pos.y))
+  local querido = math.max(2, math.min(6, tonumber(cfg.cavebot.longe) or 4))
+  local chase = ChaseOpponent
+  if estilo == 'longe' and dist <= querido + 2 then chase = DontChase end
+  if ultimoChase ~= chase then
+    g_game.setChaseMode(chase)
+    ultimoChase = chase
+  end
+  if estilo ~= 'longe' or agora < proximoAfastar or player:isAutoWalking() then return end
+  -- monstros perto demais: procura um piso a ate 3 sqm que fique longe de todos e ainda no alcance do alvo
+  local monstros, encostado = {}, false
+  for _, cr in ipairs(g_map.getSpectators(pos, false)) do
+    if cr:isMonster() then
+      local p = cr:getPosition()
+      if p.z == pos.z then
+        monstros[#monstros + 1] = p
+        if math.max(math.abs(p.x - pos.x), math.abs(p.y - pos.y)) <= 1 then encostado = true end
+      end
+    end
+  end
+  if not encostado and dist >= querido - 1 then return end
+  local melhor, nota = nil, -1
+  for dy = -3, 3 do
+    for dx = -3, 3 do
+      if dx ~= 0 or dy ~= 0 then
+        local q = {x = pos.x + dx, y = pos.y + dy, z = pos.z}
+        local t = g_map.getTile(q)
+        if t and t:isWalkable() and t:isPathable() then
+          local menor = 99
+          for _, m in ipairs(monstros) do
+            menor = math.min(menor, math.max(math.abs(m.x - q.x), math.abs(m.y - q.y)))
+          end
+          local dAlvo = math.max(math.abs(pa.x - q.x), math.abs(pa.y - q.y))
+          if menor >= 2 and dAlvo <= querido + 1 then
+            local n = math.min(menor, querido) * 10 - math.abs(dAlvo - querido) * 3 - math.max(math.abs(dx), math.abs(dy))
+            if n > nota then
+              local _, res = g_map.findPath(pos, q, 30, 0)
+              if res == 0 then melhor, nota = q, n end
+            end
+          end
+        end
+      end
+    end
+  end
+  if melhor then
+    player:autoWalk(melhor)
+  end
+  proximoAfastar = agora + 700
 end
 
 local function passoSuporte(player, agora)
@@ -548,7 +673,10 @@ local function passoCavebot(player, agora)
       ignorados[c.cr:getId()] = agora + 10000
     end
   end
-  if g_game.isAttacking() then return end
+  if g_game.isAttacking() then
+    posicionar(player, agora)
+    return
+  end
   if cb.explorar then passoExplorar(player, agora) return end
   if #cb.pontos == 0 or agora < proximo.andar then return end
   local n = #cb.pontos
@@ -941,6 +1069,42 @@ local function desenharCavebot()
   bt('Apagar último ponto', function() table.remove(cb.pontos); salvar(); desenhar() end)
   bt('Apagar todos', function() cb.pontos = {}; cavebotIndice, cavebotSentido = 1, 1; salvar(); desenhar() end)
   checkOpcao('Atacar monstros perto', cb.atacar, function(v) cb.atacar = v end)
+  -- jeito de atacar: automatico pela vocacao, ou escolhido
+  local linha2 = g_ui.createWidget('Panel', janela.opcoes)
+  linha2:setHeight(26)
+  linha2:setLayout(UIHorizontalLayout.create(linha2))
+  local ESTILOS = {auto = 'pela voca\231\227o', perto = 'perto (corpo a corpo)', longe = 'longe (paladin e magos)'}
+  local proxEstilo = {auto = 'perto', perto = 'longe', longe = 'auto'}
+  local perfil = perfilVocacao()
+  local bEstilo = g_ui.createWidget('Button', linha2)
+  bEstilo:setWidth(300)
+  bEstilo:setHeight(22)
+  bEstilo:setMarginRight(6)
+  local function textoEstilo()
+    local e = cb.estilo or 'auto'
+    local extra = e == 'auto' and perfil and (': ' .. perfil.nome .. ' ' .. (perfil.estilo == 'perto' and 'vai para cima' or 'fica longe')) or ''
+    bEstilo:setText('Jeito de atacar: ' .. ESTILOS[e] .. extra)
+  end
+  textoEstilo()
+  bEstilo.onClick = function()
+    cb.estilo = proxEstilo[cb.estilo or 'auto'] or 'auto'
+    salvar(); textoEstilo()
+  end
+  local bMontar = g_ui.createWidget('Button', linha2)
+  bMontar:setText('Montar ataque da voca\231\227o')
+  bMontar:setWidth(190)
+  bMontar:setHeight(22)
+  bMontar.onClick = function()
+    local ok, msg = montarRotacao('combate')
+    if ok then
+      cb.estilo = 'auto'
+      cfg.ligado.combate = true
+      salvar()
+    end
+    pcall(function() janela.rodape.status:setText(msg) end)
+    if ok then desenhar() end
+  end
+  campoOpcao('Dist\226ncia para ficar longe do monstro (sqm, paladin e magos)', cb.longe, function(t) cb.longe = tonumber(t) or 4 end)
   checkOpcao('Auto explore: anda sozinho pela cave (sem pontos), mata o que achar e roda a cave de novo', cb.explorar,
     function(v) cb.explorar = v; reiniciarExplorar() end)
   campoOpcao('Raio do auto explore (sqm a partir de onde ligou)', cb.raio, function(t) cb.raio = tonumber(t) or 50; reiniciarExplorar() end)

@@ -197,6 +197,13 @@ Cada etapa é testada no servidor e no cliente antes de seguir.
   amigos, cavebot (pontos gravados ou auto explore: caça sozinho) e outros. Os botões **Montar rotação** e **Montar cura**
   preenchem as listas com as magias da vocação e do level. A vocação vem do servidor (opcode 210,
   `data/scripts/sistemas/vocacao_cliente.lua`), e a barra de atalhos mostra a recarga das magias e runas.
+  - **Jeito de atacar de cada vocação** (aba Cavebot): knight e monk vão para cima do monstro; paladin e magos ficam a
+    3-4 sqm e saem de perto quando o monstro encosta. O botão **Montar ataque da vocação** monta a rotação como cada
+    vocação caça no Tibia atual: as áreas grandes (exevo gran mas, exori gran) só com 3 ou mais monstros, as outras áreas
+    com 2, a runa de área dos magos (Great Fireball / Avalanche) com 2, as magias no alvo e a Sudden Death no alvo.
+    Runa que o jogador não tem é pulada.
+  - **Cavebot**: no fim dos pontos, rota em círculo recomeça e rota de ida volta pelos pontos; ponto inalcançável é
+    pulado; o auto explore volta pelo caminho no fim da cave sem parar.
 - ✅ **Cliente como o do FolgaOt antigo**: instalador para Windows (`FolgaOt-Instalador.exe`, NSIS,
   `cliente/instalador/folgaot.nsi`, gerado pelo `publicar-cliente.sh`: instala sem pedir administrador, atalho na área de
   trabalho e no menu Iniciar) e a **abertura** com o logo do FolgaOt e o emblema girando enquanto o cliente carrega
