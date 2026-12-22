@@ -107,12 +107,25 @@ if [ "${1:-}" != "--aplicar" ]; then
 		. "$CONF"
 		ANT_HOST="$SMTP_HOST"; ANT_PORTA="$SMTP_PORTA"; ANT_USUARIO="$SMTP_USUARIO"; ANT_REMETENTE="$SMTP_REMETENTE"
 	fi
-	read -r -p "Servidor SMTP [$ANT_HOST]: " SMTP_HOST; SMTP_HOST="${SMTP_HOST:-$ANT_HOST}"
+	# um email digitado no lugar do servidor (erro comum) volta para o padrao do Gmail
+	case "$ANT_HOST" in *@*) ANT_HOST="smtp.gmail.com" ;; esac
+	while true; do
+		read -r -p "Servidor SMTP (para Gmail: smtp.gmail.com) [$ANT_HOST]: " SMTP_HOST; SMTP_HOST="${SMTP_HOST:-$ANT_HOST}"
+		case "$SMTP_HOST" in
+			*@*) echo "   Isso e um email. Aqui vai o servidor: para Gmail, smtp.gmail.com (ou so aperte Enter)." ;;
+			*) break ;;
+		esac
+	done
 	read -r -p "Porta (587 = TLS, 465 = SSL) [$ANT_PORTA]: " SMTP_PORTA; SMTP_PORTA="${SMTP_PORTA:-$ANT_PORTA}"
 	read -r -p "Usuario (o email que envia) [$ANT_USUARIO]: " SMTP_USUARIO; SMTP_USUARIO="${SMTP_USUARIO:-$ANT_USUARIO}"
 	read -r -p "Email que aparece como remetente [${ANT_REMETENTE:-$SMTP_USUARIO}]: " SMTP_REMETENTE
 	SMTP_REMETENTE="${SMTP_REMETENTE:-${ANT_REMETENTE:-$SMTP_USUARIO}}"
-	read -r -s -p "Senha do email (nao aparece enquanto digita; Enter mantem a atual): " SMTP_SENHA_NOVA; echo
+	if [ "$SMTP_HOST" = "smtp.gmail.com" ] && [ "$SMTP_REMETENTE" != "$SMTP_USUARIO" ]; then
+		echo "   Gmail so envia como a propria conta do login: o remetente passa a ser $SMTP_USUARIO."
+		SMTP_REMETENTE="$SMTP_USUARIO"
+	fi
+	read -r -s -p "Senha do email (Gmail: a senha de app de 16 letras da conta $SMTP_USUARIO; nao aparece enquanto digita; Enter mantem a atual): " SMTP_SENHA_NOVA; echo
+	SMTP_SENHA_NOVA="${SMTP_SENHA_NOVA// /}"  # a senha de app do Google aparece com espacos; sem eles tambem vale
 	if [ -n "$SMTP_SENHA_NOVA" ]; then
 		SMTP_SENHA="$SMTP_SENHA_NOVA"
 	elif [ -z "${SMTP_SENHA:-}" ]; then
