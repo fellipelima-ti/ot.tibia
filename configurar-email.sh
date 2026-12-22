@@ -32,8 +32,18 @@ definir() { # definir chave valor
 INSERT INTO myaac_settings (name, \`key\`, value) VALUES ('core', '$(esc "$1")', '$(esc "$2")');"
 }
 
+# o MyAAC guarda as configuracoes em cache (arquivos em system/cache, por 10 min): apaga e reinicia o PHP do site
+limpar_cache() {
+	local site="${FOLGAOT_SITE_DIR:-/var/www/folgaot}"
+	find "$site/system/cache" -mindepth 1 -type f ! -name index.html ! -name .htaccess -delete 2> /dev/null || true
+	for servico in $(systemctl list-units --type=service --no-legend 'php*-fpm*' 2> /dev/null | awk '{print $1}'); do
+		systemctl restart "$servico" 2> /dev/null || true
+	done
+}
+
 if [ "${1:-}" = "--desligar" ]; then
 	definir account_mail_verify false
+	limpar_cache
 	echo "Confirmacao de email desligada."
 	exit 0
 fi
@@ -111,6 +121,6 @@ if [ "$JA_LIGADO" != "true" ]; then
 	sql "UPDATE accounts SET email_verified = 1 WHERE email_verified = 0;"
 	echo "As contas que ja existiam foram marcadas como confirmadas."
 fi
-find "${FOLGAOT_SITE_DIR:-/var/www/folgaot}/system/cache" -mindepth 2 -type f -delete 2> /dev/null || true
+limpar_cache
 echo "Pronto: emails pelo $SMTP_HOST ($SMTP_USUARIO) e confirmacao de email ligada (presente: $PRESENTE_FOC FOC)."
 echo "Teste: crie uma conta nova no site com um email seu e veja se o link chega (olhe o spam)."
