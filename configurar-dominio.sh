@@ -66,10 +66,22 @@ certbot --nginx --non-interactive --agree-tos --redirect -m "$EMAIL_LE" "${NOMES
 systemctl reload nginx
 
 echo ">> [4/4] Endereco do site no cliente e no MyAAC..."
-DB_NOME="$(grep -oP '^mysqlDatabase = "\K[^"]*' "$DIR/config.lua")"
-if [ -n "$(mysql -N -e "SHOW TABLES FROM \`$DB_NOME\` LIKE 'myaac_settings';" 2> /dev/null)" ]; then
-	find /var/www/folgaot/system/cache -mindepth 1 -type f ! -name index.html ! -name .htaccess -delete 2> /dev/null || true
+# o assistente do MyAAC grava o endereco da instalacao (http://IP) em site_url: com ele o site pelo dominio (https)
+# pede estilo, imagens e scripts no http://IP, que o navegador bloqueia (site "quebrado"), e os links dos emails vao
+# para o IP. Passa a ser o https://dominio.
+LOCAL=/var/www/folgaot/config.local.php
+if [ -f "$LOCAL" ]; then
+	if grep -q "\$config\['site_url'\]" "$LOCAL"; then
+		sed -i "s#^\$config\['site_url'\].*#\$config['site_url'] = 'https://$DOMINIO';#" "$LOCAL"
+	else
+		echo "\$config['site_url'] = 'https://$DOMINIO';" >> "$LOCAL"
+	fi
+	echo "   site_url do MyAAC: https://$DOMINIO"
 fi
+find /var/www/folgaot/system/cache -mindepth 1 -type f ! -name index.html ! -name .htaccess -delete 2> /dev/null || true
+for servico in $(systemctl list-units --type=service --no-legend 'php*-fpm*' 2> /dev/null | awk '{print $1}'); do
+	systemctl restart "$servico" 2> /dev/null || true
+done
 if [ -x "$DIR/publicar-cliente.sh" ]; then
 	SITE_URL="https://$DOMINIO" "$DIR/publicar-cliente.sh" > /dev/null 2>&1 || echo "   (nao consegui republicar o cliente agora; rode o preparar-vps.sh depois)"
 fi

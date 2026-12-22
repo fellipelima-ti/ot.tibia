@@ -163,6 +163,15 @@ chmod o+x "$DIR"
 chmod o+r "$DIR/config.lua"
 if grep -q "managed by Certbot" /etc/nginx/sites-available/folgaot 2> /dev/null; then
 	echo "   nginx com HTTPS (dominio) ja configurado, mantendo."
+	# o endereco do site no MyAAC tem que ser o https://dominio (senao estilo e imagens vem do http://IP e o navegador bloqueia)
+	DOM_SITE="$(grep -oP 'server_name\s+\K[^ ;]+' /etc/nginx/sites-available/folgaot | grep -v '^_$' | head -1)"
+	if [ -n "$DOM_SITE" ] && [ -f "$SITE/config.local.php" ]; then
+		if grep -q "\$config\['site_url'\]" "$SITE/config.local.php"; then
+			sed -i "s#^\$config\['site_url'\].*#\$config['site_url'] = 'https://$DOM_SITE';#" "$SITE/config.local.php"
+		else
+			echo "\$config['site_url'] = 'https://$DOM_SITE';" >> "$SITE/config.local.php"
+		fi
+	fi
 else
 	cat > /etc/nginx/sites-available/folgaot <<EOF
 server {
