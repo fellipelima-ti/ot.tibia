@@ -4,6 +4,10 @@ ec.onDropLoot = function(self, corpse)
 	if configManager.getNumber(configKeys.RATE_LOOT) == 0 then
 		return
 	end
+	-- boss com recompensa: o loot vai para cada jogador que ajudou (sistemas/recompensa_boss.lua), nao para o corpo
+	if FOLGAOT_BOSSES_RECOMPENSA and FOLGAOT_BOSSES_RECOMPENSA[self:getName():lower()] then
+		return
+	end
 
 	local player = Player(corpse:getCorpseOwner())
 	local mType = self:getType()

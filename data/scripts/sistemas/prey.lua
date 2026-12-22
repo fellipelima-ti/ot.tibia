@@ -137,6 +137,9 @@ loot.onDropLoot = function(monster, corpse)
 	if not player then
 		return
 	end
+	if FOLGAOT_BOSSES_RECOMPENSA and FOLGAOT_BOSSES_RECOMPENSA[monster:getName():lower()] then
+		return -- boss com recompensa: o bonus de loot entra na parte de cada jogador (recompensa_boss.lua)
+	end
 	local tipo, valor = PREY_OT.bonus(player, monster:getName())
 	if tipo == "loot" and math.random(100) <= valor then
 		for _, item in ipairs(monster:getType():getLoot()) do

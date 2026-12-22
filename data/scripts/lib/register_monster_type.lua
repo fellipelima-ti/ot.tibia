@@ -93,6 +93,11 @@ registerMonsterType.flags = function(mtype, mask)
 		if mask.flags.boss ~= nil then
 			mtype:isBoss(mask.flags.boss)
 		end
+		-- FolgaOt: boss com loot por jogador (data/scripts/sistemas/recompensa_boss.lua)
+		if mask.flags.rewardBoss then
+			FOLGAOT_BOSSES_RECOMPENSA = FOLGAOT_BOSSES_RECOMPENSA or {}
+			FOLGAOT_BOSSES_RECOMPENSA[mtype:name():lower()] = true
+		end
 		if mask.flags.challengeable ~= nil then
 			mtype:isChallengeable(mask.flags.challengeable)
 		end
