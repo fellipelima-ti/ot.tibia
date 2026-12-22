@@ -13,7 +13,8 @@
 	As magias de revelacao (needLearn) sao aprendidas e esquecidas conforme o estagio.
 	Magias melhoradas (fatias "spell" cheias, grau 1 e 2): +% de dano, roubo de vida/mana da magia, mana mais barata, alvo
 	extra, area maior e duracao (as magias do Canary perguntam com upgradeSpellsWOD e getWheelSpellAdditional*).
-	Ainda sem efeito: gemas (vessel), reducao de recarga das magias e os perks especiais (Battle Instinct...).
+	Gemas (vessel): data/scripts/sistemas/roda_gemas.lua (RODA_OT.efeitosGemas soma os efeitos aqui).
+	Ainda sem efeito: reducao de recarga das magias e os perks especiais (Battle Instinct...).
 	Dados: KV do personagem (scoped "roda": "pontos", "cap" e "giftOfLife").
 ]]
 
@@ -183,6 +184,17 @@ local function aplicar(player)
 		end
 	end
 
+	-- gemas equipadas (roda_gemas.lua)
+	local gem = RODA_OT.efeitosGemas and RODA_OT.efeitosGemas(player, voc, pts, FATIAS) or nil
+	if gem then
+		vida = vida + math.floor(gem.vida)
+		mana = mana + math.floor(gem.mana)
+		cap = cap + math.floor(gem.cap)
+		mitig = mitig * (1 + gem.mitigMult / 100)
+		rv = rv + gem.rv
+		rm = rm + gem.rm
+	end
+
 	player:removeCondition(CONDITION_ATTRIBUTES, CONDITIONID_DEFAULT, SUBID)
 	if vida > 0 or mana > 0 or skill > 0 then
 		local c = Condition(CONDITION_ATTRIBUTES, CONDITIONID_DEFAULT)
@@ -211,6 +223,9 @@ local function aplicar(player)
 	local porDominio = {0, 0, 0, 0}
 	for i, f in ipairs(FATIAS) do
 		porDominio[f[4]] = porDominio[f[4]] + pts[i]
+	end
+	if gem then
+		for d = 1, 4 do porDominio[d] = porDominio[d] + math.floor(gem.revelacao[d] or 0) end
 	end
 	local estagios, revelacao, danoCura = {}, {}, 0
 	for d = 1, 4 do
@@ -250,7 +265,7 @@ local function aplicar(player)
 		end
 	end
 	RODA_OT.ativos[player:getGuid()] = {mitigacao = mitig, rouboVida = rv, rouboMana = rm, estagios = estagios,
-		revelacao = revelacao, graus = graus, danoCura = danoCura}
+		revelacao = revelacao, graus = graus, danoCura = danoCura, gema = gem}
 	return {vida = vida, mana = mana, cap = cap, mitigacao = mitig, skill = skill, rouboVida = rv, rouboMana = rm,
 		estagios = estagios, revelacao = revelacao, graus = graus, danoCura = danoCura}
 end
@@ -263,16 +278,25 @@ end
 
 local function enviarEstado(player)
 	local voc, promovido = vocacaoRoda(player)
-	enviarJanela(player, OPCODE, "estado", {
+	local dados = {
 		vocacao = (promovido and player:getLevel() >= 51) and voc or 0,
 		pontos = pontosDisponiveis(player),
 		investidos = lerPontos(player),
 		mudar = naZonaSegura(player) and 1 or 0,
-	})
+	}
+	if RODA_OT.estadoGemas then
+		dados.gemas = RODA_OT.estadoGemas(player)
+	end
+	enviarJanela(player, OPCODE, "estado", dados)
 end
 
 JANELAS_OT[OPCODE] = function(player, acao, d)
 	if acao == "abrir" then
+		enviarEstado(player)
+	elseif acao == "gema" then
+		if RODA_OT.acaoGema then
+			RODA_OT.acaoGema(player, d.acao, d.param, d.pos)
+		end
 		enviarEstado(player)
 	elseif acao == "aplicar" then
 		if not naZonaSegura(player) then
@@ -297,6 +321,9 @@ JANELAS_OT[OPCODE] = function(player, acao, d)
 			return
 		end
 		gravarPontos(player, novos)
+		if RODA_OT.equiparGemas and type(d.gemas) == "table" then
+			RODA_OT.equiparGemas(player, d.gemas)
+		end
 		local b = aplicar(player)
 		player:getPosition():sendMagicEffect(CONST_ME_MAGIC_BLUE)
 		local rev = {}
@@ -338,6 +365,16 @@ SISTEMA_DANO.defesa[#SISTEMA_DANO.defesa + 1] = function(player, monstro, d)
 	local a = RODA_OT.ativos[player:getGuid()]
 	if not a then
 		return
+	end
+	local g = a.gema
+	if g then
+		if (g.esquiva or 0) > 0 and math.random(10000) <= g.esquiva * 100 then
+			d.p, d.s = 0, 0
+			player:getPosition():sendMagicEffect(CONST_ME_BLOCKHIT)
+			return
+		end
+		if g.res[d.pt] then d.p = d.p * (1 - math.min(g.res[d.pt], 80) / 100) end
+		if d.s > 0 and g.res[d.st] then d.s = d.s * (1 - math.min(g.res[d.st], 80) / 100) end
 	end
 	local reducao = math.min(a.mitigacao or 0, 50)
 	local av = estagioAvatar(player, a)
@@ -391,6 +428,18 @@ SISTEMA_DANO.ataque[#SISTEMA_DANO.ataque + 1] = function(player, monstro, d)
 		end
 		rvMagia = efeitoMagia(guid, magia, "rv") or 0
 		rmMagia = efeitoMagia(guid, magia, "rm") or 0
+	end
+	local g = a.gema
+	if g then
+		local critico = g.critico or 0
+		if magia and g.magias[magia] then
+			mult = mult + (g.magias[magia].dano or 0) / 100
+			critico = critico + (g.magias[magia].critico or 0)
+		end
+		-- dano critico das gemas: 10% de chance de somar o critico
+		if critico > 0 and math.random(100) <= 10 then
+			mult = mult + critico / 100
+		end
 	end
 	if d.p > 0 then
 		d.p = d.p * mult + (a.danoCura or 0)

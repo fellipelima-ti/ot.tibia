@@ -120,6 +120,11 @@ function morte.onDeath(creature, corpse, killer, mostDamageKiller, lastHitUnjust
 					end
 				end
 			end
+			-- gema da Roda do Destino (sistemas/roda_gemas.lua)
+			local gemaId = RODA_OT and RODA_OT.gemaBoss and RODA_OT.gemaBoss(player)
+			if gemaId then
+				itens[#itens + 1] = {id = gemaId, n = 1, it = ItemType(gemaId)}
+			end
 			if #itens == 0 then
 				player:sendTextMessage(MESSAGE_INFO_DESCR, string.format("[Recompensa] %s: dessa vez nao veio nada para voce.", nome))
 			else
