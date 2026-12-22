@@ -80,10 +80,34 @@ local function chaveSalvar()
   return 'folgaot_assistente'
 end
 
+-- o g_settings devolve as listas com chaves em texto ("1", "2"...): para o Lua elas ficam vazias (#lista == 0).
+-- Volta a ser lista de verdade, na ordem.
+local function comoLista(t)
+  if type(t) ~= 'table' then return {} end
+  local chaves = {}
+  for k in pairs(t) do
+    local n = tonumber(k)
+    if n then chaves[#chaves + 1] = {n = n, k = k} end
+  end
+  table.sort(chaves, function(a, b) return a.n < b.n end)
+  local lista = {}
+  for _, c in ipairs(chaves) do lista[#lista + 1] = t[c.k] end
+  return lista
+end
+
 local function carregar()
   local tudo = g_settings.getNode(chaveSalvar()) or {}
   local nome = g_game.getCharacterName() or 'padrao'
   cfg = tudo[nome] or padrao()
+  for _, k in ipairs({'cura', 'combate', 'suporte', 'equip', 'amigos'}) do
+    if cfg[k] ~= nil then cfg[k] = comoLista(cfg[k]) end
+  end
+  if type(cfg.cavebot) == 'table' then
+    cfg.cavebot.pontos = comoLista(cfg.cavebot.pontos)
+    for _, ponto in ipairs(cfg.cavebot.pontos) do
+      ponto.x, ponto.y, ponto.z = tonumber(ponto.x), tonumber(ponto.y), tonumber(ponto.z)
+    end
+  end
   local p = padrao()
   for k, v in pairs(p) do
     if cfg[k] == nil then cfg[k] = v end
@@ -435,15 +459,48 @@ local function passoExplorar(player, agora)
       return
     end
   end
-  -- tudo por perto ja foi visitado: esquece o que e mais antigo que 30 s para poder voltar pelo caminho
+  -- fim da cave (tudo por perto ja foi visitado): volta pelo caminho, indo para o piso visitado ha mais tempo
+  -- (ou nunca visitado) numa area maior, sem ficar parado esperando
+  local volta = {}
+  for dy = -7, 7 do
+    for dx = -9, 9 do
+      local d = math.max(math.abs(dx), math.abs(dy))
+      local x, y = pos.x + dx, pos.y + dy
+      if d >= 4 and math.max(math.abs(x - ini.x), math.abs(y - ini.y)) <= raio then
+        local tile = g_map.getTile({x = x, y = y, z = pos.z})
+        if tile and tile:isWalkable(true) and tile:isPathable() and not (tile.isHouseTile and tile:isHouseTile()) then
+          local quando = explorar.visitados[chavePos(x, y, pos.z)]
+          local nota = (quando and (agora - quando) or 600000) / 1000 + d + math.random() * 2
+          volta[#volta + 1] = {x = x, y = y, z = pos.z, nota = nota, dx = sinal(dx), dy = sinal(dy)}
+        end
+      end
+    end
+  end
+  table.sort(volta, function(a, b) return a.nota > b.nota end)
+  for i = 1, math.min(8, #volta) do
+    local c = volta[i]
+    local _, res = g_map.findPath(pos, {x = c.x, y = c.y, z = c.z}, 400, 0)
+    if res == 0 then
+      player:autoWalk({x = c.x, y = c.y, z = c.z})
+      explorar.dir = {c.dx, c.dy}
+      explorar.desde = agora
+      proximo.andar = agora + 800
+      return
+    end
+  end
+  -- nem voltando: esquece o que e mais antigo que 15 s e tenta de novo logo
   for k, t in pairs(explorar.visitados) do
-    if agora - t > 30000 then explorar.visitados[k] = nil end
+    if agora - t > 15000 then explorar.visitados[k] = nil end
   end
   explorar.dir = {-explorar.dir[1], -explorar.dir[2]}
-  proximo.andar = agora + 1000
+  proximo.andar = agora + 500
 end
 
+local jogadorEstranho -- definida mais abaixo (usada aqui para pausar o cavebot)
 local cavebotIndice = 1
+local cavebotSentido = 1      -- 1 = indo pelos pontos, -1 = voltando (rota que nao fecha um circulo)
+local cavebotFalhas = 0       -- tentativas sem conseguir andar ate o ponto atual
+local cavebotUltima = nil     -- onde o personagem estava na ultima tentativa de andar
 local ignorados, ataqueAtual = {}, {id = 0, desde = 0, vida = 100}
 local function passoCavebot(player, agora)
   local cb = cfg.cavebot
@@ -494,15 +551,48 @@ local function passoCavebot(player, agora)
   if g_game.isAttacking() then return end
   if cb.explorar then passoExplorar(player, agora) return end
   if #cb.pontos == 0 or agora < proximo.andar then return end
-  if cavebotIndice > #cb.pontos then cavebotIndice = 1 end
+  local n = #cb.pontos
+  if cavebotIndice > n or cavebotIndice < 1 then cavebotIndice, cavebotSentido = 1, 1 end
   local alvo = cb.pontos[cavebotIndice]
   local pos = player:getPosition()
+
+  local function avancar()
+    cavebotFalhas, cavebotUltima = 0, nil
+    local prox = cavebotIndice + cavebotSentido
+    if prox > n then
+      -- fim da cave: se o ultimo ponto fica perto do primeiro, a rota e um circulo e recomeca; senao volta pelos pontos
+      local p1, pn = cb.pontos[1], cb.pontos[n]
+      if n > 2 and p1.z == pn.z and math.max(math.abs(p1.x - pn.x), math.abs(p1.y - pn.y)) <= 12 then
+        prox = 1
+      else
+        cavebotSentido = -1
+        prox = math.max(1, n - 1)
+      end
+    elseif prox < 1 then
+      cavebotSentido = 1
+      prox = math.min(n, 2)
+    end
+    cavebotIndice = prox
+  end
+
   if pos.z == alvo.z and math.max(math.abs(pos.x - alvo.x), math.abs(pos.y - alvo.y)) <= 1 then
-    cavebotIndice = cavebotIndice + 1
+    avancar()
     return
   end
   if not player:isAutoWalking() then
-    player:autoWalk({x = alvo.x, y = alvo.y, z = alvo.z})
+    -- conta como falha se o cliente nao achou caminho ou se o personagem nao saiu do lugar desde a ultima tentativa
+    local parado = cavebotUltima and cavebotUltima.x == pos.x and cavebotUltima.y == pos.y and cavebotUltima.z == pos.z
+    local ok = player:autoWalk({x = alvo.x, y = alvo.y, z = alvo.z})
+    if ok == false or parado then
+      cavebotFalhas = cavebotFalhas + 1
+    else
+      cavebotFalhas = 0
+    end
+    cavebotUltima = {x = pos.x, y = pos.y, z = pos.z}
+    -- ponto que nao da para alcancar (bloqueado, outro andar sem escada no caminho...): pula para o proximo
+    if cavebotFalhas >= 4 then
+      avancar()
+    end
     proximo.andar = agora + 1500
   end
 end
@@ -520,7 +610,7 @@ end
 local function passoAmigos(player, agora)
   for _, r in ipairs(cfg.amigos) do
     local amigo = acharCriatura(r.amigo)
-    if amigo and amigo ~= player then
+    if amigo and amigo:getId() ~= player:getId() then
       r.criatura = amigo
       local ok = condOk(r, player)
       r.criatura = nil
@@ -540,9 +630,9 @@ local function passoAmigos(player, agora)
 end
 
 -- jogador que nao e voce nem do seu grupo
-local function jogadorEstranho(player)
+jogadorEstranho = function(player)
   for _, cr in ipairs(g_map.getSpectators(player:getPosition(), false)) do
-    if cr:isPlayer() and cr ~= player and (not cr.getShield or cr:getShield() == ShieldNone) then
+    if cr:isPlayer() and cr:getId() ~= player:getId() and (not cr.getShield or cr:getShield() == ShieldNone) then
       return cr
     end
   end
@@ -849,7 +939,7 @@ local function desenharCavebot()
     salvar(); desenhar()
   end)
   bt('Apagar último ponto', function() table.remove(cb.pontos); salvar(); desenhar() end)
-  bt('Apagar todos', function() cb.pontos = {}; cavebotIndice = 1; salvar(); desenhar() end)
+  bt('Apagar todos', function() cb.pontos = {}; cavebotIndice, cavebotSentido = 1, 1; salvar(); desenhar() end)
   checkOpcao('Atacar monstros perto', cb.atacar, function(v) cb.atacar = v end)
   checkOpcao('Auto explore: anda sozinho pela cave (sem pontos), mata o que achar e roda a cave de novo', cb.explorar,
     function(v) cb.explorar = v; reiniciarExplorar() end)
@@ -958,7 +1048,7 @@ local function aoEntrar()
   carregar()
   aplicarLuz()
   scheduleEvent(aplicarLuz, 1500) -- de novo depois que o modulo de opcoes termina de aplicar as dele
-  cavebotIndice = 1
+  cavebotIndice, cavebotSentido, cavebotFalhas, cavebotUltima = 1, 1, 0, nil
   reiniciarExplorar()
 end
 
