@@ -306,6 +306,15 @@ local function montar()
 			"Bolsa m\225gica que N\195O PESA e tem 1.017 espa\231os (4 p\225ginas de bolsa: a principal e mais 3 dentro dela).\n\nCom ela no invent\225rio, os itens da sua lista do !autoloot (VIP) v\227o direto para ela.",
 			folgaotEntregarLootFoc)
 	end
+	-- Hireling (sistemas/hirelings.lua): a lampada, para usar dentro da sua casa
+	oferta("Itens FolgaOt", CAT_ITEM, "Hireling", 29432, 250, 1,
+		"Ajudante para a sua casa: banqueiro, vende pocoes, runas e pratos gourmet, e compra o seu loot.\n\nUse a lampada dentro da sua casa, olhando para um piso livre. Ate 2 por casa. !hireling para os comandos.",
+		function(player)
+			if player:addItem(29432, 1) then
+				return true
+			end
+			return semEspaco()
+		end)
 
 	-- Servicos
 	local servicos = "Servi\231os"
