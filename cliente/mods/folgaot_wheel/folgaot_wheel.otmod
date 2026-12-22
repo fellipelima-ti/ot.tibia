@@ -1,0 +1,10 @@
+Module
+  name: folgaot_wheel
+  description: FolgaOt - Roda do Destino (Wheel of Destiny) no servidor 8.60
+  author: FolgaOt
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1005
+  scripts: [ folgaot_wheel ]
+  @onLoad: init()
+  @onUnload: terminate()
