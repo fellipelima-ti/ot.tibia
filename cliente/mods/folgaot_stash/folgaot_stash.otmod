@@ -1,0 +1,10 @@
+Module
+  name: folgaot_stash
+  description: FolgaOt - Supply Stash no servidor 8.60
+  author: FolgaOt
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1005
+  scripts: [ folgaot_stash ]
+  @onLoad: init()
+  @onUnload: terminate()
