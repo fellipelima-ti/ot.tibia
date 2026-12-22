@@ -1,0 +1,36 @@
+{# FolgaOt - entrar na conta (substitui o account.login do MyAAC) #}
+{{ hook('HOOK_ACCOUNT_LOGIN_BEFORE_PAGE') }}
+<style>
+	.fo-entrar { max-width: 420px; margin: 6px auto 10px; background: var(--painel-2); border: 1px solid var(--borda); border-top: 3px solid var(--vermelho);
+		border-radius: 4px; padding: 16px 18px; }
+	.fo-entrar h2 { margin: 0 0 4px; }
+	.fo-entrar p { color: var(--texto-fraco); margin: 0 0 12px; }
+	.fo-entrar label { display: block; font-weight: 600; margin: 10px 0 4px; }
+	.fo-entrar input[type=text], .fo-entrar input[type=password] { width: 100%; }
+	.fo-entrar .lembrar { display: flex; align-items: center; gap: 6px; margin: 10px 0 14px; font-weight: normal; }
+	.fo-entrar button { width: 100%; padding: 9px; border: 1px solid #8e1810; border-radius: 4px; cursor: pointer; font-family: 'Cinzel', Georgia, serif;
+		font-weight: 800; letter-spacing: 1px; font-size: 14px; color: #fff; background: linear-gradient(#d8352b, #8e1810); }
+	.fo-entrar button:hover { filter: brightness(1.12); }
+	.fo-entrar-links { display: flex; justify-content: space-between; margin-top: 12px; font-size: 12px; }
+</style>
+<form class="fo-entrar" action="{{ getLink('account/manage') }}" method="post">
+	{{ csrf() }}
+	{% if redirect is not null %}<input type="hidden" name="redirect" value="{{ redirect }}" />{% endif %}
+	<h2>Entrar na conta</h2>
+	<p>Use a mesma conta e senha do jogo.</p>
+	{{ hook('HOOK_ACCOUNT_LOGIN_BEFORE_ACCOUNT') }}
+	<label for="fo-entrar-conta"{% if error is not null %} class="red"{% endif %}>{{ setting('core.account_login_by_email') ? 'Email' : 'Conta' }}</label>
+	<input id="fo-entrar-conta" type="text" name="account_login" maxlength="{{ setting('core.account_login_by_email') ? '255' : '30' }}" autocomplete="username" autofocus />
+	{{ hook('HOOK_ACCOUNT_LOGIN_AFTER_ACCOUNT') }}
+	{{ hook('HOOK_ACCOUNT_LOGIN_BEFORE_PASSWORD') }}
+	<label for="fo-entrar-senha"{% if error is not null %} class="red"{% endif %}>Senha</label>
+	<input id="fo-entrar-senha" type="password" name="password_login" maxlength="29" autocomplete="current-password" />
+	{{ hook('HOOK_ACCOUNT_LOGIN_AFTER_PASSWORD') }}
+	<label class="lembrar"><input type="checkbox" name="remember_me" value="true" /> Manter conectado neste computador</label>
+	{{ hook('HOOK_ACCOUNT_LOGIN_AFTER_REMEMBER_ME') }}
+	<button type="submit" name="Submit" value="Submit">Entrar</button>
+	<div class="fo-entrar-links">
+		<a href="{{ getLink('account/create') }}">Criar conta</a>
+		<a href="{{ getLink('account/lost') }}">Esqueci a senha</a>
+	</div>
+</form>

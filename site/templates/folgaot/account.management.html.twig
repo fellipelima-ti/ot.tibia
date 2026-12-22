@@ -1,0 +1,157 @@
+{# FolgaOt - Minha conta (substitui o account.management do MyAAC): painel em portugues com o estado da conta #}
+{% set agora = "now"|date("U") %}
+{% set vipAte = account_logged.getCustomField('vip_ate')|default(0) %}
+{% set vipDias = vipAte > agora ? ((vipAte - agora) / 86400)|round(0, 'ceil') : 0 %}
+{% set foc = account_logged.getCustomField('coins')|default(0) %}
+{% set emailOk = account_logged.getCustomField('email_verified') == 1 or not setting('core.account_mail_verify') %}
+{% set ultimoLogin = account_logged.getCustomField('web_lastlogin') %}
+<style>
+	.fo-conta-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+	.fo-conta-topo h1 { margin: 0; }
+	.fo-conta-sub { color: var(--texto-fraco); margin: 2px 0 0; }
+	.fo-conta-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0; }
+	.fo-conta-card { background: var(--painel-2); border: 1px solid var(--borda); border-top: 3px solid var(--vermelho); border-radius: 4px; padding: 10px 12px; }
+	.fo-conta-card.ok { border-top-color: #4fd36b; }
+	.fo-conta-card.dourado { border-top-color: var(--dourado); }
+	.fo-conta-card.alerta { border-top-color: #e0473d; }
+	.fo-conta-rot { color: var(--texto-fraco); font-size: 11px; text-transform: uppercase; letter-spacing: .6px; }
+	.fo-conta-val { font-family: 'Cinzel', Georgia, serif; font-size: 17px; white-space: nowrap; font-weight: 800; color: var(--texto); margin: 2px 0; }
+	.fo-conta-card.ok .fo-conta-val { color: #4fd36b; }
+	.fo-conta-card.dourado .fo-conta-val { color: var(--dourado); }
+	.fo-conta-card.alerta .fo-conta-val { color: #e0473d; }
+	.fo-conta-card small { color: var(--texto-fraco); }
+	.fo-conta-atalhos { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 16px; }
+	.fo-conta-atalhos a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 4px; background: var(--painel-2);
+		border: 1px solid var(--borda); color: var(--texto); font-weight: 600; }
+	.fo-conta-atalhos a:hover { border-color: var(--dourado); color: var(--dourado); text-decoration: none; }
+	.fo-conta-atalhos a.principal { background: linear-gradient(#d8352b, #8e1810); border-color: #8e1810; color: #fff; }
+	.fo-conta-atalhos a.sair { margin-left: auto; }
+	.fo-conta-alerta { background: #2a0f0c; border: 1px solid #7d150f; border-left: 4px solid #e0473d; padding: 10px 12px; border-radius: 4px; margin: 12px 0; }
+	.fo-conta-pers { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin: 10px 0; }
+	.fo-conta-per { background: var(--painel-2); border: 1px solid var(--borda); border-radius: 4px; padding: 10px 12px; }
+	.fo-conta-per h3 { margin: 0 0 4px; font-size: 15px; display: flex; justify-content: space-between; gap: 6px; }
+	.fo-conta-per p { margin: 2px 0; color: var(--texto-fraco); }
+	.fo-conta-per .on { color: #4fd36b; font-size: 11px; font-family: 'Open Sans', sans-serif; }
+	.fo-conta-per .off { color: var(--texto-fraco); font-size: 11px; font-family: 'Open Sans', sans-serif; }
+	.fo-conta-per .acoes { margin-top: 6px; font-size: 12px; }
+	.fo-conta-info td:first-child { color: var(--texto-fraco); width: 170px; }
+	.fo-conta-logs { max-height: 260px; overflow: auto; }
+	@media (max-width: 760px) { .fo-conta-cards { grid-template-columns: repeat(2, 1fr); } .fo-conta-atalhos a.sair { margin-left: 0; } }
+</style>
+
+<div class="fo-conta-topo">
+	<div>
+		<h1>Minha conta</h1>
+		<p class="fo-conta-sub">Olá, <b>{{ account }}</b>! {% if ultimoLogin %}Último acesso ao site: {{ ultimoLogin|date("d/m/Y H:i") }}.{% endif %}</p>
+	</div>
+</div>
+
+{% if account_logged.isBanned() %}
+	<div class="fo-conta-alerta">
+		<b>Conta banida</b>{% if account_logged.getBanTime() > 0 %} até {{ account_logged.getBanTime()|date("d/m/Y H:i") }}{% else %} para sempre{% endif %}.
+		Se acha que é um engano, abra um chamado no <a href="{{ getLink('suporte') }}">Suporte</a>.
+	</div>
+{% endif %}
+
+{% if not emailOk %}
+	<div class="fo-conta-alerta">
+		<b>Falta confirmar o seu email.</b> Enquanto não confirmar, a conta não entra no jogo.
+		Abra o link que enviamos para <b>{{ account_email }}</b> (veja também o spam) ou
+		<a href="{{ getLink('account/resend-email-verify') }}">peça outro link</a>.
+		{% if setting('core.account_mail_confirmed_reward') %}Ao confirmar você ganha {{ setting('core.account_mail_confirmed_reward_coins') }} FOC.{% endif %}
+	</div>
+{% endif %}
+
+{% if email_request %}
+	<div class="fo-aviso">
+		Há um pedido para trocar o email desta conta para <b>{{ email_new }}</b>. A troca pode ser concluída a partir de
+		<b>{{ email_new_time|date("d/m/Y H:i") }}</b>. Se não foi você, <a href="{{ getLink('account/change-email') }}">cancele o pedido</a> e troque a senha.
+	</div>
+{% endif %}
+
+<div class="fo-conta-cards">
+	<div class="fo-conta-card {{ emailOk ? 'ok' : 'alerta' }}">
+		<div class="fo-conta-rot">Email</div>
+		<div class="fo-conta-val">{{ emailOk ? 'Confirmado' : 'Não confirmado' }}</div>
+		<small>{{ account_email }}</small>
+	</div>
+	<div class="fo-conta-card dourado">
+		<div class="fo-conta-rot">FolgaCoins</div>
+		<div class="fo-conta-val">{{ foc|number_format(0, ',', '.') }} FOC</div>
+		<small>Use na Store do jogo</small>
+	</div>
+	<div class="fo-conta-card {{ vipDias > 0 ? 'dourado' : '' }}">
+		<div class="fo-conta-rot">VIP</div>
+		<div class="fo-conta-val">{% if vipDias > 0 %}{{ vipDias }} dia{{ vipDias > 1 ? 's' : '' }}{% else %}Sem VIP{% endif %}</div>
+		<small>{% if vipDias > 0 %}até {{ vipAte|date("d/m/Y") }}{% else %}Compre na Store do jogo{% endif %}</small>
+	</div>
+	<div class="fo-conta-card {{ recovery_key is empty ? 'alerta' : 'ok' }}">
+		<div class="fo-conta-rot">Chave de recuperação</div>
+		<div class="fo-conta-val">{{ recovery_key is empty ? 'Não gerada' : 'Gerada' }}</div>
+		<small>{% if recovery_key is empty %}<a href="{{ getLink('account/register') }}">Gerar agora</a>{% else %}Guarde em lugar seguro{% endif %}</small>
+	</div>
+</div>
+
+<div class="fo-conta-atalhos">
+	<a class="principal" href="{{ getLink('account/characters/create') }}">+ Criar personagem</a>
+	<a href="{{ getLink('account/change-password') }}">Trocar senha</a>
+	<a href="{{ getLink('account/change-email') }}">Trocar email</a>
+	<a href="{{ getLink('account/change-info') }}">Meus dados</a>
+	{% if setting('core.account_change_character_name') %}<a href="{{ getLink('account/characters/change-name') }}">Trocar nome</a>{% endif %}
+	{% if setting('core.account_change_character_sex') %}<a href="{{ getLink('account/characters/change-sex') }}">Trocar sexo</a>{% endif %}
+	<a href="{{ getLink('suporte') }}">Suporte</a>
+	<a class="sair" href="{{ getLink('account/logout') }}">Sair</a>
+</div>
+
+{{ hook('HOOK_ACCOUNT_MANAGE_BEFORE_GENERAL_INFORMATION') }}
+{{ hook('HOOK_ACCOUNT_MANAGE_BEFORE_CHARACTERS') }}
+<h2>Personagens ({{ players|length }})</h2>
+{% if players|length == 0 %}
+	<p>Você ainda não tem personagem. <a href="{{ getLink('account/characters/create') }}">Crie o primeiro</a>!</p>
+{% else %}
+	<div class="fo-conta-pers">
+		{% for player in players %}
+			<div class="fo-conta-per">
+				<h3>
+					<a href="{{ getLink('characters/' ~ player.getName()|urlencode) }}">{{ player.getName() }}</a>
+					{% if player.isOnline() %}<span class="on">● online</span>{% else %}<span class="off">offline</span>{% endif %}
+				</h3>
+				<p>Level <b>{{ player.getLevel() }}</b> · {{ player.getVocationName() }}</p>
+				<p>{{ config.towns[player.getTownId()]|default('') }}{% if player.getLastLogin() > 0 %} · último login {{ player.getLastLogin()|date('d/m/Y H:i') }}{% else %} · nunca entrou{% endif %}</p>
+				{% if player.isDeleted() %}<p style="color:#e0473d"><b>Será apagado</b></p>{% endif %}
+				{% if player.isHidden() %}<p>Escondido no site</p>{% endif %}
+				<div class="acoes">
+					{% if not player.isDeleted() %}<a href="{{ getLink('account/characters/change-comment?name=' ~ player.getName()|urlencode) }}">Editar perfil</a>{% endif %}
+				</div>
+			</div>
+		{% endfor %}
+	</div>
+	<p style="font-size:12px"><a href="{{ getLink('account/characters/delete') }}" style="color: var(--texto-fraco)">Apagar um personagem</a></p>
+{% endif %}
+{{ hook('HOOK_ACCOUNT_MANAGE_AFTER_CHARACTERS') }}
+
+{{ hook('HOOK_ACCOUNT_MANAGE_BEFORE_PUBLIC_INFORMATION') }}
+<h2>Dados da conta</h2>
+<table class="fo-tabela fo-conta-info">
+	{% if not config.account_login_by_email or config.account_login_by_email_fallback %}
+	<tr><td>{% if constant('USE_ACCOUNT_NAME') %}Nome da conta{% else %}Número da conta{% endif %}</td><td>{{ account }}</td></tr>
+	{% endif %}
+	<tr><td>Email</td><td>{{ account_email }}{{ email_change|raw }}</td></tr>
+	<tr><td>Criada em</td><td>{{ account_created|date("d/m/Y H:i") }}</td></tr>
+	<tr><td>Nome</td><td>{{ account_rlname|default('—') }}</td></tr>
+	<tr><td>Cidade/país</td><td>{{ account_location|default('—') }}</td></tr>
+</table>
+
+{{ hook('HOOK_ACCOUNT_MANAGE_BEFORE_ACCOUNT_LOGS') }}
+<h2>Segurança: últimos acessos e mudanças</h2>
+<p class="fo-conta-sub">Se aparecer algo que não foi você, troque a senha na hora.</p>
+<div class="fo-conta-logs">
+	<table class="fo-tabela">
+		<tr><th>Ação</th><th>Data</th><th>IP</th></tr>
+		{% for action in actions|slice(0, 30) %}
+			<tr><td>{{ action.action|replace({'Account created.': 'Conta criada.', 'Account password changed.': 'Senha trocada.', 'Account email changed to ': 'Email trocado para ', 'Changed comment for character ': 'Perfil editado: ', 'Changed name from ': 'Nome trocado de ', ' to ': ' para ', 'Changed sex on character ': 'Sexo trocado: ', 'Created character ': 'Personagem criado: ', 'Deleted character ': 'Personagem apagado: ', 'Generated new recovery key for ': 'Nova chave de recuperação por ', 'Generated recovery key.': 'Chave de recuperação gerada.'})|raw }}</td><td>{{ action.date|date("d/m/Y H:i") }}</td><td>{{ action.ip }}</td></tr>
+		{% else %}
+			<tr><td colspan="3">Nada registrado ainda.</td></tr>
+		{% endfor %}
+	</table>
+</div>

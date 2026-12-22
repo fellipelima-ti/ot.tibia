@@ -66,7 +66,7 @@ cp "$DIR/site/icone/favicon.ico" "$DIR/site/icone/apple-touch-icon.png" "$SITE/"
 # textos de "conta criada" e "personagem criado" em portugues e com o nome do servidor
 python3 - "$SITE/system/pages/account/create.php" "$SITE/system/src/CreateCharacter.php" "$SITE/system/pages/account/login.php" \
 	"$SITE/system/pages/account/confirm-email.php" "$SITE/system/pages/account/resend-email-verify.php" \
-	"$SITE/plugins/email-confirmed-reward/reward.php" <<'PYTEXTOS' || echo "   AVISO: nao consegui traduzir os textos de conta criada"
+	"$SITE/plugins/email-confirmed-reward/reward.php" "$SITE/system/pages/account/manage.php" "$SITE/system/pages/account/base.php" <<'PYTEXTOS' || echo "   AVISO: nao consegui traduzir os textos de conta criada"
 import sys
 trocas = {
 	sys.argv[1]: [
@@ -101,6 +101,12 @@ trocas = {
 	sys.argv[6]: [
 		("$rewardMessage = 'You received %d %s for confirming your E-Mail address.';", "$rewardMessage = 'Voce ganhou %d %s por confirmar o seu email.';"),
 		("success(sprintf($rewardMessage, $rewardCoins, 'coins'));", "success(sprintf($rewardMessage, $rewardCoins, 'FolgaCoins'));"),
+	],
+	sys.argv[8]: [
+		("$title = 'Login';", "$title = 'Entrar';"),
+	],
+	sys.argv[7]: [
+		("$title = 'Account Management';", "$title = 'Minha conta';"),
 	],
 	sys.argv[2]: [
 		("'title' => 'Character Created',", "'title' => 'Personagem criado',"),
