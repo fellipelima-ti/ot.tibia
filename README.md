@@ -167,6 +167,7 @@ Cada etapa é testada no servidor e no cliente antes de seguir.
    - **Piso de Thais**: as ruas de Thais usam um calçamento próprio (item 479, 16 desenhos em `cliente/folgaot_sprites/piso_thais_*.png`, grade 4x4); o servidor troca o 870 pelo 479 ao ligar (`data/scripts/sistemas/piso_thais.lua`).
    - **Monstro e boss do dia**: `data/scripts/sistemas/boosted.lua` sorteia todo dia um monstro (dobro de experiência e de loot) e um boss (sorteio extra de recompensa por participante); aviso no login, `!boosted` e cards na página inicial do site.
    - **Calendário de eventos** (`data/scripts/sistemas/calendario.lua`, horário de Brasília): sábado e domingo +50% de experiência, terça skills em dobro, quarta loot em dobro, invasões todo dia às 15h e às 21h (tema de monstros por dia, cidade alternando, 4 ondas e um chefe). `!eventos` no jogo, "Próximos eventos" na página inicial; equipe: `/invasao [cidade]`.
+   - **Raids e chefes raros**: as 64 raids do Tibia (Canary, `data/raids`) rodam no sistema de raids do servidor; e `data/scripts/sistemas/chefes_raros.lua` faz 27 bosses que não tinham raid nem quest aparecerem de tempos em tempos numa hunt de monstros parecidos (somem em 2 h). Equipe: `/chefe [nome]`. Viagens conferidas: as 54 rotas de barco/tapete levam a pisos válidos.
 10. **VPS** ✅: instalação e atualização automática numa VPS Ubuntu 22.04/24.04 (8 GB de RAM; o servidor usa uns 4 GB).
     Na VPS, como root:
     ```bash
