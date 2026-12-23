@@ -454,3 +454,14 @@ body.fo-mag-aberto { overflow: hidden; }
 	.fo-ini-passos, .fo-ini-sistemas { grid-template-columns: 1fr; }
 	.fo-ini-rates a { margin-left: 0; }
 }
+.fo-ini-boost { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.fo-ini-boost-card { display: flex; align-items: center; gap: 12px; background: linear-gradient(135deg, #1f1a0d, #17110f);
+	border: 1px solid #6b4a14; border-radius: 6px; padding: 10px 14px; color: var(--texto); }
+.fo-ini-boost-card:hover { border-color: var(--dourado); text-decoration: none; }
+.fo-ini-boost-boss { background: linear-gradient(135deg, #2a0d09, #17110f); border-color: #7d150f; }
+.fo-ini-boost-card img { width: 64px; height: 64px; image-rendering: pixelated; flex: 0 0 64px; object-fit: contain; }
+.fo-ini-boost-card div { display: flex; flex-direction: column; }
+.fo-ini-boost-card small { color: var(--texto-fraco); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+.fo-ini-boost-card b { font-family: 'Cinzel', Georgia, serif; color: var(--dourado); font-size: 18px; }
+.fo-ini-boost-card span { color: var(--texto-fraco); font-size: 12px; }
+@media (max-width: 760px) { .fo-ini-boost { grid-template-columns: 1fr; } }

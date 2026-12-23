@@ -19,6 +19,8 @@
 
 #include "otpch.h"
 
+#include <limits>
+
 #include <algorithm>
 #if __has_include("luajit/lua.hpp")
 #include <luajit/lua.hpp>
@@ -110,6 +112,10 @@ ExperienceStages loadLuaStages(lua_State* L)
 		const auto tableIndex = lua_gettop(L);
 		auto minLevel = LuaScriptInterface::getField<uint32_t>(L, tableIndex, "minlevel");
 		auto maxLevel = LuaScriptInterface::getField<uint32_t>(L, tableIndex, "maxlevel");
+		if (maxLevel == 0) {
+			// sem maxlevel = sem limite (antes virava 0 e o ultimo estagio nunca valia: acima dele caia no rateExp)
+			maxLevel = std::numeric_limits<uint32_t>::max();
+		}
 		auto multiplier = LuaScriptInterface::getField<float>(L, tableIndex, "multiplier");
 		stages.emplace_back(minLevel, maxLevel, multiplier);
 		lua_pop(L, 4);
@@ -136,7 +142,7 @@ ExperienceStages loadXMLStages()
 				return {};
 			}
 		} else {
-			uint32_t minLevel, maxLevel, multiplier;
+			uint32_t minLevel, maxLevel = std::numeric_limits<uint32_t>::max(), multiplier;
 
 			if (auto minLevelAttribute = stageNode.attribute("minlevel")) {
 				minLevel = pugi::cast<uint32_t>(minLevelAttribute.value());

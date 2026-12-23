@@ -35,10 +35,10 @@ function playerLoginGlobal.onLogin(player)
 
 	-- Boosted
 	if Game.getBoostedCreature() ~= "" then
-		player:sendTextMessage(MESSAGE_BOOSTED_CREATURE, string.format("Today's boosted creature: %s.", Game.getBoostedCreature()))
+		player:sendTextMessage(MESSAGE_BOOSTED_CREATURE, string.format("Monstro do dia: %s (dobro de experiencia e de loot). Veja com !boosted.", Game.getBoostedCreature()))
 	end
 	if Game.getBoostedBoss() ~= "" then
-		player:sendTextMessage(MESSAGE_BOOSTED_CREATURE, string.format("Today's boosted boss: %s.", Game.getBoostedBoss()))
+		player:sendTextMessage(MESSAGE_BOOSTED_CREATURE, string.format("Boss do dia: %s (recompensa extra para quem ajudar a matar).", Game.getBoostedBoss()))
 	end
 
 	-- Rewards

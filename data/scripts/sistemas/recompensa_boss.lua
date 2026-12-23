@@ -120,6 +120,12 @@ function morte.onDeath(creature, corpse, killer, mostDamageKiller, lastHitUnjust
 					end
 				end
 			end
+			-- boss do dia (sistemas/boosted.lua): um sorteio extra para cada participante
+			if BOOSTED_OT and BOOSTED_OT.ehBoss and BOOSTED_OT.ehBoss(nome) then
+				for _, i in ipairs(sortear(mt, fator, rate)) do
+					itens[#itens + 1] = i
+				end
+			end
 			-- gema da Roda do Destino (sistemas/roda_gemas.lua)
 			local gemaId = RODA_OT and RODA_OT.gemaBoss and RODA_OT.gemaBoss(player)
 			if gemaId then

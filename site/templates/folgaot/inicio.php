@@ -19,6 +19,14 @@ try {
 		AND `deletion` = 0 ORDER BY `id` DESC LIMIT 5")->fetchAll();
 } catch (Throwable $e) {
 }
+// monstro e boss do dia (data/scripts/sistemas/boosted.lua grava em folgaot_boosted)
+$fiBoost = null;
+try {
+	$q = $db->query("SELECT `monstro`, `boss` FROM `folgaot_boosted` WHERE `id` = 1");
+	$fiBoost = $q ? $q->fetch() : null;
+} catch (Throwable $e) {
+}
+$fiImg = fn($n) => BASE_URL . 'images/monstros/' . trim(preg_replace('/[^a-z0-9]+/', '_', strtolower($n)), '_') . '.png';
 $fiCfg = [];
 if (is_file(SYSTEM . 'pages/folgaot_config.php')) {
 	require_once SYSTEM . 'pages/folgaot_config.php';
@@ -81,6 +89,23 @@ $fiSistemas = [
 	<div><small>Magic level</small><b><?php echo $fiX($fiCfg['rateMagic']); ?></b></div>
 	<div><small>Loot</small><b><?php echo $fiX($fiCfg['rateLoot']); ?></b></div>
 	<a href="<?php echo getLink('ots-info'); ?>">todas as informações »</a>
+</section>
+<?php } ?>
+
+<?php if ($fiBoost && ($fiBoost['monstro'] !== '' || $fiBoost['boss'] !== '')) { ?>
+<section class="fo-ini-boost">
+	<?php if ($fiBoost['monstro'] !== '') { ?>
+	<a href="<?php echo getLink('monstros'); ?>" class="fo-ini-boost-card">
+		<img src="<?php echo $fiImg($fiBoost['monstro']); ?>" alt="" onerror="this.style.visibility='hidden'" />
+		<div><small>Monstro do dia</small><b><?php echo htmlspecialchars($fiBoost['monstro']); ?></b><span>dobro de experiência e de loot</span></div>
+	</a>
+	<?php } ?>
+	<?php if ($fiBoost['boss'] !== '') { ?>
+	<a href="<?php echo getLink('monstros'); ?>" class="fo-ini-boost-card fo-ini-boost-boss">
+		<img src="<?php echo $fiImg($fiBoost['boss']); ?>" alt="" onerror="this.style.visibility='hidden'" />
+		<div><small>Boss do dia</small><b><?php echo htmlspecialchars($fiBoost['boss']); ?></b><span>recompensa extra para quem ajudar</span></div>
+	</a>
+	<?php } ?>
 </section>
 <?php } ?>
 
