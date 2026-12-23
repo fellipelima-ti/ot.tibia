@@ -1,0 +1,10 @@
+Module
+  name: folgaot_level
+  description: FolgaOt - aviso na tela ao subir de level (logo, mensagem e o level novo)
+  author: FolgaOt
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1010
+  scripts: [ folgaot_level ]
+  @onLoad: init()
+  @onUnload: terminate()

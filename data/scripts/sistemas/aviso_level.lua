@@ -66,6 +66,17 @@ function evento.onAdvance(player, skill, oldLevel, newLevel)
 	end
 
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("[Level] Parabens! Voce chegou ao level %d.", newLevel))
+	-- aviso na tela do cliente FolgaOt (mod folgaot_level): logo, mensagem e o level novo
+	if enviarJanela and player:isUsingOtClient() then
+		local nomes = {}
+		for _, m in ipairs(FOLGAOT_MAGIAS_LEVEL or {}) do
+			if m.level > oldLevel and m.level <= newLevel and voc and temVocacao(m.vocacoes, voc) then
+				nomes[#nomes + 1] = m.nome
+			end
+		end
+		enviarJanela(player, 220, "level", {level = newLevel, magias = nomes})
+	end
+	player:getPosition():sendMagicEffect(CONST_ME_FIREWORK_YELLOW)
 	if #magias > 0 then
 		player:sendTextMessage(MESSAGE_INFO_DESCR, "[Level " .. newLevel .. "] Magias novas: " .. table.concat(magias, ", ") ..
 			". Veja todas na lista de magias ou no site.")
