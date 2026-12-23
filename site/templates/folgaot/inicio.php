@@ -26,6 +26,12 @@ try {
 	$fiBoost = $q ? $q->fetch() : null;
 } catch (Throwable $e) {
 }
+$fiEventos = [];
+try {
+	$q = $db->query("SELECT `quando`, `texto`, `hoje` FROM `folgaot_eventos` ORDER BY `ordem` LIMIT 6");
+	$fiEventos = $q ? $q->fetchAll() : [];
+} catch (Throwable $e) {
+}
 $fiImg = fn($n) => BASE_URL . 'images/monstros/' . trim(preg_replace('/[^a-z0-9]+/', '_', strtolower($n)), '_') . '.png';
 $fiCfg = [];
 if (is_file(SYSTEM . 'pages/folgaot_config.php')) {
@@ -106,6 +112,17 @@ $fiSistemas = [
 		<div><small>Boss do dia</small><b><?php echo htmlspecialchars($fiBoost['boss']); ?></b><span>recompensa extra para quem ajudar</span></div>
 	</a>
 	<?php } ?>
+</section>
+<?php } ?>
+
+<?php if ($fiEventos) { ?>
+<section class="fo-ini-bloco fo-ini-eventos">
+	<h2>Próximos eventos</h2>
+	<?php foreach ($fiEventos as $ev) { ?>
+		<p class="<?php echo $ev['hoje'] ? 'hoje' : ''; ?>"><b><?php echo htmlspecialchars(ucfirst($ev['quando'])); ?></b>
+			<span><?php echo htmlspecialchars(strtr($ev['texto'], ['Invasao' => 'Invasão', 'Dragoes' => 'Dragões', 'Demonios' => 'Demônios', 'experiencia' => 'experiência', 'Terca' => 'Terça'])); ?></span></p>
+	<?php } ?>
+	<small class="fo-ini-vazio">Horário de Brasília · no jogo: !eventos</small>
 </section>
 <?php } ?>
 

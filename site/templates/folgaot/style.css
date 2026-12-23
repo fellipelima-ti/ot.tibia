@@ -465,3 +465,6 @@ body.fo-mag-aberto { overflow: hidden; }
 .fo-ini-boost-card b { font-family: 'Cinzel', Georgia, serif; color: var(--dourado); font-size: 18px; }
 .fo-ini-boost-card span { color: var(--texto-fraco); font-size: 12px; }
 @media (max-width: 760px) { .fo-ini-boost { grid-template-columns: 1fr; } }
+.fo-ini-eventos { margin-bottom: 12px; }
+.fo-ini-eventos p b { min-width: 150px; color: var(--texto); }
+.fo-ini-eventos p.hoje b { color: #4fd36b; }
