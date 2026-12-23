@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS `players` (
   `skull` tinyint NOT NULL DEFAULT '0',
   `skulltime` bigint NOT NULL DEFAULT '0',
   `lastlogout` bigint unsigned NOT NULL DEFAULT '0',
-  `blessings` tinyint NOT NULL DEFAULT '0',
+  `blessings` smallint unsigned NOT NULL DEFAULT '0',
   `onlinetime` bigint NOT NULL DEFAULT '0',
   `deletion` bigint NOT NULL DEFAULT '0',
   `balance` bigint unsigned NOT NULL DEFAULT '0',

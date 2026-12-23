@@ -47,12 +47,13 @@ function Player.getLossPercent(self)
 		[5] = 0
 	}
 
-	for i = 1, 5 do
+	-- bencaos que protegem (2 a 8; a 1 e o Twist of Fate), como no Tibia atual
+	for i = 2, 8 do
 		if self:hasBlessing(i) then
 			blessings = blessings + 1
 		end
 	end
-	return lossPercent[blessings]
+	return lossPercent[math.min(blessings, 5)]
 end
 
 function Player.getPremiumTime(self)

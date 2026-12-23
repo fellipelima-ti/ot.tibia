@@ -1982,12 +1982,14 @@ void Player::death(Creature* lastHitCreature)
 			}
 		}
 
-		if (blessings.test(5)) {
+		// Twist of Fate (bit 0): na morte por jogador ele se gasta e protege as outras bencaos; na morte por monstro
+		// as outras se perdem e ele fica (como no Tibia atual)
+		if (blessings.test(0)) {
 			if (lastHitPlayer) {
-				blessings.reset(5);
+				blessings.reset(0);
 			} else {
 				blessings.reset();
-				blessings.set(5);
+				blessings.set(0);
 			}
 		} else {
 			blessings.reset();
@@ -3865,7 +3867,7 @@ double Player::getLostPercent() const
 			deathLosePercent -= 3;
 		}
 
-		deathLosePercent -= blessings.count();
+		deathLosePercent -= getProtectionBlessingCount();
 		return std::max<int32_t>(0, deathLosePercent) / 100.;
 	}
 
@@ -3881,7 +3883,7 @@ double Player::getLostPercent() const
 	if (isPromoted()) {
 		percentReduction += 30;
 	}
-	percentReduction += blessings.count() * 8;
+	percentReduction += getProtectionBlessingCount() * 8;
 	return lossPercent * (1 - (percentReduction / 100.)) / 100.;
 }
 

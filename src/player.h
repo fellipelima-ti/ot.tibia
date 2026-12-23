@@ -269,13 +269,21 @@ class Player final : public Creature, public Cylinder
 		}
 
 		void addBlessing(uint8_t blessing) {
-			blessings.set(blessing);
+			if (blessing < blessings.size()) {
+				blessings.set(blessing);
+			}
 		}
 		void removeBlessing(uint8_t blessing) {
-			blessings.reset(blessing);
+			if (blessing < blessings.size()) {
+				blessings.reset(blessing);
+			}
 		}
 		bool hasBlessing(uint8_t blessing) const {
-			return blessings.test(blessing);
+			return blessing < blessings.size() && blessings.test(blessing);
+		}
+		// bencaos que reduzem a perda na morte (todas menos o Twist of Fate): ate 7, 8% cada
+		size_t getProtectionBlessingCount() const {
+			return blessings.count() - (blessings.test(0) ? 1 : 0);
 		}
 
 		bool isOffline() const {
@@ -1183,7 +1191,8 @@ class Player final : public Creature, public Cylinder
 		int16_t lastDepotId = -1;
 
 		uint8_t soul = 0;
-		std::bitset<6> blessings;
+		// bencaos do Tibia atual (bit = id - 1): 0 Twist of Fate; 1-5 as cinco bencaos; 6 Heart e 7 Blood of the Mountain
+		std::bitset<8> blessings;
 		uint8_t levelPercent = 0;
 		uint8_t magLevelPercent = 0;
 

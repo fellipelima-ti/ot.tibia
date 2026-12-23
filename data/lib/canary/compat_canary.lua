@@ -397,11 +397,11 @@ if not logger then
 	}
 end
 
--- Bencaos: o TFS 8.60 tem 6 (bitset de 6); o Canary usa ate 8 (Twist of Fate, Adventurer's...).
--- Bencao fora do intervalo vira "nao tem" em vez de uma excecao do C++ (que derrubava o login).
+-- Bencaos: 8, como no Canary e no Tibia atual (1 Twist of Fate, 2-6 as cinco, 7 Heart e 8 Blood of the Mountain;
+-- no C++ o bit e o id - 1). Bencao fora do intervalo vira "nao tem" em vez de uma excecao do C++.
 if Player and Player.hasBlessing and not BENCAOS_OT then
 	BENCAOS_OT = true
-	local MAX = 6
+	local MAX = 8
 	local tem, poe, tira = Player.hasBlessing, Player.addBlessing, Player.removeBlessing
 	Player.hasBlessing = function(self, n) if type(n) ~= "number" or n < 1 or n > MAX then return false end return tem(self, n) end
 	Player.addBlessing = function(self, n, ...) if type(n) ~= "number" or n < 1 or n > MAX then return false end return poe(self, n, ...) end
