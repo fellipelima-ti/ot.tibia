@@ -94,6 +94,38 @@ if [ -f "$NGINX" ] && ! grep -q "cliente_atual" "$NGINX"; then
 	fi
 fi
 chown -R www-data:www-data "$SITE/cliente_atual" "$SITE/cliente_atual.json" "$SITE/atualizar_cliente.php"
+# Com HTTPS (certbot) o nginx so responde pelo dominio: pelo IP dava 404. Clientes instalados antes do dominio guardam
+# o endereco de atualizacao pelo IP (http://IP/atualizar_cliente.php) e paravam de se atualizar sem avisar. Este bloco
+# responde pelo IP so a atualizacao do cliente e os downloads; o resto vai para o https://dominio.
+if [ -n "${DOMINIO:-}" ]; then
+	IP_VPS="$(curl -4 -s --max-time 5 https://api.ipify.org || hostname -I | awk '{print $1}')"
+	SOCK="$(ls /run/php/php*-fpm.sock 2> /dev/null | head -1)"
+	if [ -n "$IP_VPS" ] && [ -n "$SOCK" ]; then
+		cat > /etc/nginx/sites-available/folgaot-ip <<NGINXIP
+# FolgaOt (publicar-cliente.sh): atualizacao do cliente pelo IP, para clientes antigos; o resto vai para o dominio
+server {
+	listen 80;
+	server_name $IP_VPS;
+	root $SITE;
+	location = /atualizar_cliente.php {
+		include snippets/fastcgi-php.conf;
+		fastcgi_pass unix:$SOCK;
+	}
+	location ^~ /cliente_atual/ { try_files \$uri =404; }
+	location ^~ /downloads/ { try_files \$uri =404; }
+	location / { return 301 https://$DOMINIO\$request_uri; }
+}
+NGINXIP
+		ln -sf /etc/nginx/sites-available/folgaot-ip /etc/nginx/sites-enabled/folgaot-ip
+		if nginx -t > /dev/null 2>&1; then
+			systemctl reload nginx
+			echo "   nginx: atualizacao do cliente tambem pelo IP ($IP_VPS), para clientes instalados antes do dominio"
+		else
+			rm -f /etc/nginx/sites-enabled/folgaot-ip
+			echo "   AVISO: nao consegui liberar a atualizacao pelo IP (clientes antigos: baixar de novo no site)"
+		fi
+	fi
+fi
 
 echo ">> Gerando o instalador para Windows (FolgaOt-Instalador.exe)..."
 apt-get install -y -qq nsis > /dev/null 2>&1 || { apt-get update -qq > /dev/null && apt-get install -y -qq nsis > /dev/null; }
