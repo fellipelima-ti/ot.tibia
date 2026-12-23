@@ -29,7 +29,7 @@ local function yasirwebhook(message)
 end
 
 local function spawnYasir(position)
-	local npc = Game.createNpc("yasir", position)
+	local npc = Game.createNpc("Yasir", position)
 	if npc then
 		npc:setMasterPos(position)
 	end

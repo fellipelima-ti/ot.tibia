@@ -97,7 +97,8 @@ atual, novo = padrao.search(s), padrao.search(d)
 # se o dono mudou os estagios na mao, ficam como estao
 def padrao_antigo(t):
 	return ("multiplier = 7 }" in t and "minlevel = 101, multiplier = 3 }" in t) or \
-		("maxlevel = 50, multiplier = 50 }" in t and "minlevel = 301, multiplier = 8 }" in t)
+		("maxlevel = 50, multiplier = 50 }" in t and "minlevel = 301, multiplier = 8 }" in t) or \
+		("maxlevel = 50, multiplier = 100 }" in t and "minlevel = 301, multiplier = 16 }" in t)
 if atual and novo and atual.group(0) != novo.group(0) and padrao_antigo(atual.group(0)):
 	s = s[:atual.start()] + novo.group(0) + s[atual.end():]
 	open(cfg, "w").write(s)
