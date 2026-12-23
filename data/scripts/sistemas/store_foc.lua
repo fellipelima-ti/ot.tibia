@@ -161,6 +161,7 @@ local OUTFITS = { -- nome, looktype masculino, feminino, preco (FOC)
 	{"Soil Guardian", 516, 514, 350},
 }
 
+local MONTARIA_AUMENTO = 1.15 -- dez/2026: montarias 15% mais caras (sobre os valores abaixo, arredondado)
 local MONTARIA_PRECO_PADRAO = 50
 local MONTARIA_PRECOS = { -- nome em minusculas
 	["war horse"] = 30, ["donkey"] = 20, ["rented horse"] = 15, ["rented horse 2"] = 15, ["rented horse 3"] = 15,
@@ -491,7 +492,7 @@ local function montar()
 	-- Montarias
 	local montarias = Game.getMounts() or {}
 	porFaixas("Montarias", montarias, function(m) return m.name end, 40, 14, CAT_MONTARIA, function(cat, m)
-		oferta(cat, CAT_MONTARIA, m.name, m.clientId, MONTARIA_PRECOS[m.name:lower()] or MONTARIA_PRECO_PADRAO, 1,
+		oferta(cat, CAT_MONTARIA, m.name, m.clientId, math.floor((MONTARIA_PRECOS[m.name:lower()] or MONTARIA_PRECO_PADRAO) * MONTARIA_AUMENTO + 0.5), 1,
 			"Montaria " .. m.name .. ".\n\nMonte com Ctrl+R.",
 			function(player)
 				if player:hasMount(m.id) then
