@@ -139,6 +139,7 @@ $folgaUri = trim(explode('?', URI)[0] ?? '', '/');
 	<main class="fo-conteudo">
 		<div class="fo-trilha"><a href="<?php echo getLink('news'); ?>"><?php echo htmlspecialchars($config['lua']['serverName']); ?></a> &raquo; <?php echo substr(folgaTraduzir('>' . $title . '<'), 1, -1); ?></div>
 		<div class="fo-pagina">
+			<?php if ($folgaUri === '' || $folgaUri === 'news') { include __DIR__ . '/inicio.php'; } ?>
 			<?php echo tickers() . template_place_holder('center_top') . folgaTraduzir($content); ?>
 		</div>
 	</main>

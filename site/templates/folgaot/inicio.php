@@ -1,0 +1,118 @@
+<?php
+defined('MYAAC') or die('Direct access not allowed!');
+/*
+ * FolgaOt - topo da pagina inicial (aparece acima das noticias): servidor agora, como comecar, rates, destaques
+ * do mundo (ultimas mortes e personagens novos) e os sistemas do FolgaOt. So le o banco e o config.lua.
+ */
+global $db, $status, $config;
+
+$fi = ['online' => !empty($status['online']), 'jogadores' => (int)($status['players'] ?? 0), 'recorde' => 0,
+	'personagens' => 0, 'contas' => 0, 'mortes' => [], 'novos' => []];
+try {
+	$r = $db->query("SELECT `value` FROM `server_config` WHERE `config` = 'players_record'")->fetch();
+	$fi['recorde'] = $r ? (int)$r['value'] : 0;
+	$fi['personagens'] = (int)$db->query("SELECT COUNT(*) AS n FROM `players` WHERE `group_id` = 1 AND `name` NOT LIKE '% Sample' AND `deletion` = 0")->fetch()['n'];
+	$fi['contas'] = (int)$db->query("SELECT COUNT(*) AS n FROM `accounts`")->fetch()['n'];
+	$fi['mortes'] = $db->query("SELECT p.`name`, d.`level`, d.`killed_by`, d.`is_player`, d.`time` FROM `player_deaths` d
+		JOIN `players` p ON p.`id` = d.`player_id` WHERE p.`group_id` = 1 ORDER BY d.`time` DESC LIMIT 5")->fetchAll();
+	$fi['novos'] = $db->query("SELECT `name`, `level`, `vocation` FROM `players` WHERE `group_id` = 1 AND `name` NOT LIKE '% Sample'
+		AND `deletion` = 0 ORDER BY `id` DESC LIMIT 5")->fetchAll();
+} catch (Throwable $e) {
+}
+$fiCfg = [];
+if (is_file(SYSTEM . 'pages/folgaot_config.php')) {
+	require_once SYSTEM . 'pages/folgaot_config.php';
+	$fiCfg = folgaConfigLua();
+}
+$fiX = fn($v) => 'x' . rtrim(rtrim(number_format((float)$v, 2, ',', ''), '0'), ',');
+$fiExpIni = $fiCfg['stages'][0]['mult'] ?? ($fiCfg['rateExp'] ?? null);
+$fiExpFim = !empty($fiCfg['stages']) ? end($fiCfg['stages'])['mult'] : $fiExpIni;
+$fiVoc = config('vocations') ?? [];
+$fiQuando = function (int $t): string {
+	$d = time() - $t;
+	if ($d < 3600) return 'há ' . max(1, (int)floor($d / 60)) . ' min';
+	if ($d < 86400) return 'há ' . (int)floor($d / 3600) . ' h';
+	return 'há ' . (int)floor($d / 86400) . ' dia' . ($d >= 172800 ? 's' : '');
+};
+$fiSistemas = [
+	['⚔', 'Wheel of Destiny', 'A roda de talentos do Tibia atual, com gemas e revelações.'],
+	['🎯', 'Prey e Hunting Tasks', 'Bônus de experiência, dano e loot nos monstros que você escolher.'],
+	['📖', 'Bestiário e Charms', 'Cada monstro conta. Desbloqueie charms e veja tudo na Cyclopedia.'],
+	['🔥', 'Forja e Imbuements', 'Encante e melhore os seus itens como no Tibia de hoje.'],
+	['🤖', 'Assistente', 'Cavebot, cura e rotação de magias já no cliente: sem programa de fora.'],
+	['👑', 'Bosses e recompensas', 'Bosstiary, loot por jogador e os bosses do Tibia atual.'],
+];
+?>
+<section class="fo-ini-hero">
+	<div class="fo-ini-hero-texto">
+		<h1>Bem-vindo ao FolgaOt</h1>
+		<p>O Tibia de hoje no 8.60: o mapa atual, os monstros, as quests e os sistemas novos, com cliente próprio e experiência rápida no começo.</p>
+		<div class="fo-ini-botoes">
+			<a class="fo-botao fo-botao-vermelho" href="<?php echo getLink('account/create'); ?>">Criar conta grátis</a>
+			<a class="fo-botao fo-botao-dourado" href="<?php echo getLink('baixar'); ?>">Baixar cliente</a>
+		</div>
+	</div>
+	<div class="fo-ini-status">
+		<?php if ($fi['online']) { ?>
+			<div class="fo-ini-status-on">&#9679; Servidor online</div>
+			<div class="fo-ini-numero"><?php echo $fi['jogadores']; ?></div>
+			<div class="fo-ini-rot">jogando agora</div>
+		<?php } else { ?>
+			<div class="fo-ini-status-off">&#9679; Servidor offline</div>
+			<div class="fo-ini-rot">Volta já: acompanhe nas notícias.</div>
+		<?php } ?>
+		<div class="fo-ini-mini">
+			<span><b><?php echo number_format($fi['personagens'], 0, ',', '.'); ?></b> personagens</span>
+			<span>recorde <b><?php echo $fi['recorde']; ?></b> online</span>
+		</div>
+	</div>
+</section>
+
+<section class="fo-ini-passos">
+	<a href="<?php echo getLink('account/create'); ?>"><span>1</span><b>Crie a conta</b><small>e confirme o email</small></a>
+	<a href="<?php echo getLink('baixar'); ?>"><span>2</span><b>Baixe o cliente</b><small>já vem configurado</small></a>
+	<a href="<?php echo getLink('comandos'); ?>"><span>3</span><b>Entre e jogue</b><small>veja os comandos</small></a>
+</section>
+
+<?php if ($fiExpIni !== null) { ?>
+<section class="fo-ini-rates">
+	<div><small>Experiência</small><b><?php echo $fiX($fiExpIni); ?> → <?php echo $fiX($fiExpFim); ?></b></div>
+	<div><small>Skills</small><b><?php echo $fiX($fiCfg['rateSkill']); ?></b></div>
+	<div><small>Magic level</small><b><?php echo $fiX($fiCfg['rateMagic']); ?></b></div>
+	<div><small>Loot</small><b><?php echo $fiX($fiCfg['rateLoot']); ?></b></div>
+	<a href="<?php echo getLink('ots-info'); ?>">todas as informações »</a>
+</section>
+<?php } ?>
+
+<section class="fo-ini-colunas">
+	<div class="fo-ini-bloco">
+		<h2>Últimas mortes</h2>
+		<?php if (empty($fi['mortes'])) { ?><p class="fo-ini-vazio">Ninguém morreu ainda. Por enquanto.</p><?php } ?>
+		<?php foreach ($fi['mortes'] as $m) { ?>
+			<p><a href="<?php echo getLink('characters/' . urlencode($m['name'])); ?>"><?php echo htmlspecialchars($m['name']); ?></a>
+				<span>morreu no level <?php echo (int)$m['level']; ?> para <?php echo htmlspecialchars($m['killed_by'] === 'field item' ? 'fogo/campo' : $m['killed_by']); ?></span>
+				<small><?php echo $fiQuando((int)$m['time']); ?></small></p>
+		<?php } ?>
+		<a class="fo-ini-mais" href="<?php echo getLink('last-kills'); ?>">ver todas »</a>
+	</div>
+	<div class="fo-ini-bloco">
+		<h2>Novos aventureiros</h2>
+		<?php if (empty($fi['novos'])) { ?><p class="fo-ini-vazio">Seja o primeiro!</p><?php } ?>
+		<?php foreach ($fi['novos'] as $n) { ?>
+			<p><a href="<?php echo getLink('characters/' . urlencode($n['name'])); ?>"><?php echo htmlspecialchars($n['name']); ?></a>
+				<span>level <?php echo (int)$n['level']; ?> · <?php echo htmlspecialchars($fiVoc[$n['vocation']] ?? ''); ?></span></p>
+		<?php } ?>
+		<a class="fo-ini-mais" href="<?php echo getLink('highscores'); ?>">ver o ranking »</a>
+	</div>
+</section>
+
+<section>
+	<h2>Só no FolgaOt</h2>
+	<div class="fo-ini-sistemas">
+		<?php foreach ($fiSistemas as $s) { ?>
+			<a href="<?php echo getLink('sistemas'); ?>"><span><?php echo $s[0]; ?></span><b><?php echo $s[1]; ?></b><small><?php echo $s[2]; ?></small></a>
+		<?php } ?>
+	</div>
+</section>
+
+<h2 class="fo-ini-titulo-noticias">Notícias</h2>

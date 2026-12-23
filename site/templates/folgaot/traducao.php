@@ -15,7 +15,7 @@ function folgaTraducoes(): array
 	}
 	$palavras = [
 		// titulos (trilha)
-		'Latest News' => 'Últimas notícias', 'News Archive' => 'Arquivo de notícias', 'Changelog' => 'Mudanças',
+		'Latest News' => 'Início', 'News Archive' => 'Arquivo de notícias', 'Changelog' => 'Mudanças',
 		'Lost Account Interface' => 'Perdi minha conta', 'Who is online?' => 'Quem está online?', 'Highscores' => 'Ranking',
 		'Last Kills' => 'Últimas mortes', 'Support in game' => 'Equipe do jogo', 'Experience Table' => 'Tabela de experiência',
 		'Frequently Asked Questions' => 'Perguntas frequentes', 'Change Password' => 'Trocar senha', 'Change E-Mail' => 'Trocar email',

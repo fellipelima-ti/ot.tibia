@@ -404,3 +404,53 @@ body.fo-mag-aberto { overflow: hidden; }
 /* espaco vazio do equipamento na pagina do personagem */
 .fo-slot-vazio { display: inline-block; width: 32px; height: 32px; border: 1px solid #3a2a22; border-radius: 3px;
 	background: linear-gradient(135deg, #1a1210, #2a1d18); vertical-align: middle; }
+
+/* ---------- pagina inicial ---------- */
+.fo-ini-hero { display: grid; grid-template-columns: 1fr 230px; gap: 16px; align-items: stretch; margin-bottom: 14px; }
+.fo-ini-hero-texto { background: linear-gradient(135deg, #2a0d09, #160d0b); border: 1px solid var(--borda); border-left: 4px solid var(--vermelho);
+	border-radius: 6px; padding: 16px 18px; }
+.fo-ini-hero-texto h1 { margin: 0 0 6px; font-size: 26px; }
+.fo-ini-hero-texto p { margin: 0 0 14px; font-size: 14px; }
+.fo-ini-botoes { display: flex; flex-wrap: wrap; gap: 10px; }
+.fo-ini-status { background: var(--painel-2); border: 1px solid var(--borda); border-radius: 6px; padding: 14px; text-align: center;
+	display: flex; flex-direction: column; justify-content: center; }
+.fo-ini-status-on { color: #4fd36b; font-weight: 700; }
+.fo-ini-status-off { color: #e0473d; font-weight: 700; }
+.fo-ini-numero { font-family: 'Cinzel', Georgia, serif; font-size: 44px; font-weight: 800; color: var(--dourado); line-height: 1.1; }
+.fo-ini-rot { color: var(--texto-fraco); }
+.fo-ini-mini { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed #3a2a22; font-size: 12px; color: var(--texto-fraco); }
+.fo-ini-mini b { color: var(--texto); }
+.fo-ini-passos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.fo-ini-passos a { display: grid; grid-template-columns: 38px 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center;
+	background: var(--painel-2); border: 1px solid var(--borda); border-radius: 6px; padding: 10px 12px; color: var(--texto); }
+.fo-ini-passos a:hover { border-color: var(--dourado); text-decoration: none; }
+.fo-ini-passos span { grid-row: 1 / 3; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+	background: linear-gradient(#d8352b, #8e1810); color: #fff; font-family: 'Cinzel', Georgia, serif; font-weight: 800; font-size: 18px; }
+.fo-ini-passos small { color: var(--texto-fraco); }
+.fo-ini-rates { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; background: #1d1310; border: 1px solid #6b4a14;
+	border-radius: 6px; padding: 10px 14px; margin-bottom: 16px; }
+.fo-ini-rates div { display: flex; flex-direction: column; }
+.fo-ini-rates small { color: var(--texto-fraco); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+.fo-ini-rates b { font-family: 'Cinzel', Georgia, serif; color: var(--dourado); font-size: 17px; }
+.fo-ini-rates a { margin-left: auto; font-size: 12px; }
+.fo-ini-colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; }
+.fo-ini-bloco { background: var(--painel-2); border: 1px solid var(--borda); border-radius: 6px; padding: 10px 14px; }
+.fo-ini-bloco h2 { margin: 0 0 6px; font-size: 16px; }
+.fo-ini-bloco p { margin: 0; padding: 5px 0; border-bottom: 1px dashed #2f221c; display: flex; flex-wrap: wrap; gap: 0 6px; align-items: baseline; }
+.fo-ini-bloco p span { color: var(--texto-fraco); }
+.fo-ini-bloco p small { margin-left: auto; color: var(--texto-fraco); font-size: 11px; }
+.fo-ini-mais { display: inline-block; margin-top: 6px; font-size: 12px; }
+.fo-ini-vazio { color: var(--texto-fraco); }
+.fo-ini-sistemas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+.fo-ini-sistemas a { display: flex; flex-direction: column; gap: 2px; background: var(--painel-2); border: 1px solid var(--borda);
+	border-top: 3px solid var(--vermelho); border-radius: 6px; padding: 10px 12px; color: var(--texto); transition: transform .15s, border-color .15s; }
+.fo-ini-sistemas a:hover { transform: translateY(-2px); border-color: var(--dourado); text-decoration: none; }
+.fo-ini-sistemas span { font-size: 22px; }
+.fo-ini-sistemas b { font-family: 'Cinzel', Georgia, serif; color: var(--dourado); }
+.fo-ini-sistemas small { color: var(--texto-fraco); }
+.fo-ini-titulo-noticias { margin-top: 4px; }
+@media (max-width: 760px) {
+	.fo-ini-hero, .fo-ini-colunas { grid-template-columns: 1fr; }
+	.fo-ini-passos, .fo-ini-sistemas { grid-template-columns: 1fr; }
+	.fo-ini-rates a { margin-left: 0; }
+}
