@@ -272,6 +272,8 @@ local function atualizacaoFim()
     end
 end
 
+folgaotBaixando = false
+
 local function atualizacaoErro(msg)
     g_logger.warning('[FolgaOt] atualizacao automatica: ' .. tostring(msg))
     atualizacaoFim()
@@ -309,6 +311,7 @@ local function atualizar(dados)
     if abertura then
         abertura:raise()
     end
+    folgaotBaixando = true
     local base = dados.url:gsub('/+$', '')
     local function baixarArquivo(i, tentativas)
         local item = baixar[i]
@@ -362,9 +365,19 @@ if Services.folgaotAtualizacao and Services.folgaotAtualizacao ~= '' and HTTP an
             if err then
                 return atualizacaoErro(err)
             end
-            atualizar(dados)
+            -- qualquer erro aqui nao pode prender o logo na tela: registra e abre o cliente
+            local ok, erro = pcall(atualizar, dados)
+            if not ok then
+                atualizacaoErro(erro)
+            end
         end)
     end)
+    -- trava de seguranca: se em 2 minutos nao comecou a baixar nada, abre o cliente assim mesmo
+    scheduleEvent(function()
+        if aberturaAtualizando and not folgaotBaixando then
+            atualizacaoErro('a verificacao da atualizacao nao terminou')
+        end
+    end, 120000)
     -- o site nao respondeu em 50 s (o logo fica 58 s): abre o cliente assim mesmo
     scheduleEvent(function()
         if not respondeu then
