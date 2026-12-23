@@ -142,7 +142,7 @@ fi
 # cliente. O unico ajuste e o desenho proprio da LootFOC (item 53074): uma folha de sprites nova, sem mudar marcacoes.
 python3 "$DIR/../tools/ajustar_appearances.py" "$G" desenho 53074 "$DIR/folgaot_sprites/mochila_lootfoc.png"
 # piso proprio das ruas de Thais (item 479; o servidor troca o calcamento 870 por ele: data/scripts/sistemas/piso_thais.lua)
-python3 "$DIR/../tools/ajustar_appearances.py" "$G" piso 479 2x2 "$DIR"/folgaot_sprites/piso_thais_{1,2,3,4}.png
+python3 "$DIR/../tools/ajustar_appearances.py" "$G" piso 479 4x4 $(for i in $(seq 1 16); do echo "$DIR/folgaot_sprites/piso_thais_$i.png"; done)
 # os graficos antigos (8.60) nao sao mais usados, mas a pasta data/things/860 tem que existir: a tela de login so oferece
 # as versoes que tem pasta ali; so com a 1525 ela escolhia o protocolo 15 e tentava entrar por HTTP ("Failed to connect")
 rm -rf "$DEST/data/things/860"

@@ -2,7 +2,7 @@
 	FolgaOt - piso proprio das ruas de Thais
 	Ao ligar o servidor, troca o calcamento de pedra (cobbled pavement, 870) das ruas de Thais pelo piso do FolgaOt
 	(item 479, que o mapa nao usa em nenhum outro lugar). O desenho novo vem no cliente FolgaOt
-	(cliente/folgaot_sprites/piso_thais_1..4.png, aplicado pelo montar-cliente.sh com tools/ajustar_appearances.py).
+	(cliente/folgaot_sprites/piso_thais_1..16.png, grade 4x4, aplicado pelo montar-cliente.sh com tools/ajustar_appearances.py).
 	O arquivo do mapa nao muda: para voltar ao piso antigo, basta apagar este script.
 ]]
 

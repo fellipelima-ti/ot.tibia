@@ -61,6 +61,14 @@ function onSay(player, words, param)
 				result:decay()
 			end
 		end
+		-- FolgaOt: o que nao coube na mochila e caiu no chao vira decoracao fixa (data/scripts/sistemas/decoracao_gm.lua)
+		if folgaotFixarDecoracao then
+			for _, item in ipairs(type(result) == "table" and result or {result}) do
+				if folgaotFixarDecoracao(item) then
+					player:sendTextMessage(MESSAGE_INFO_DESCR, "[Decoracao] Item no chao: fixo e salvo (jogadores nao conseguem mover).")
+				end
+			end
+		end
 		player:getPosition():sendMagicEffect(CONST_ME_MAGIC_GREEN)
 	end
 	return false
