@@ -8,6 +8,9 @@ Uso:
   python3 tools/ajustar_appearances.py <pasta com appearances-*.dat> desenho 53074 cliente/folgaot_sprites/mochila_lootfoc.png
       troca o desenho do item (id do cliente) por uma imagem 32x32 propria: cria uma folha de sprites nova
       (sprites-folgaot-<id>.bmp.lzma), poe no catalog-content.json e aponta o item para ela
+  python3 tools/ajustar_appearances.py <pasta com appearances-*.dat> piso 479 2x2 a.png b.png c.png d.png
+      troca o desenho de um piso por varias imagens 32x32 que se alternam pela posicao no mapa (aqui 2x2: a e b na
+      linha de cima, c e d na de baixo), numa folha de sprites nova (sprites-folgaot-<id>.bmp.lzma)
   python3 tools/ajustar_appearances.py <pasta com appearances-*.dat> sincronizar data/items/items.otb
       deixa empilhavel / fluido / poca (as marcacoes que fazem o servidor mandar a quantidade do item) igual ao
       items.otb do servidor. Sem isso o cliente le um byte a mais ou a menos e o mapa se desencontra
@@ -187,7 +190,9 @@ def sincronizar(obj, quer):
 
 
 def folha_cip(pasta, rgba):
-	"""folha de sprites do Tibia 15 (BMP 384x384 de 32 bits em LZMA, com o cabecalho da CipSoft) com a imagem 32x32 na 1a casa"""
+	"""folha de sprites do Tibia 15 (BMP 384x384 de 32 bits em LZMA, com o cabecalho da CipSoft) com a imagem 32x32 na 1a casa
+	(rgba: bytes de uma imagem, ou lista de bytes de varias: a imagem k vai para a casa k, 12 por linha)"""
+	imagens = rgba if isinstance(rgba, list) else [rgba]
 	import json
 	import lzma
 	import struct
@@ -201,14 +206,16 @@ def folha_cip(pasta, rgba):
 	ini = struct.unpack('<I', bmp[10:14])[0]
 	lado = 384
 	px = bytearray(b'\xff\x00\xff\x00' * (lado * lado))  # magenta = transparente (BGRA)
-	for y in range(32):
-		for x in range(32):
-			r, g, b, a = rgba[(y * 32 + x) * 4:(y * 32 + x) * 4 + 4]
-			if a < 128:
-				continue
-			linha = lado - 1 - y  # o BMP guarda de baixo para cima
-			o = (linha * lado + x) * 4
-			px[o:o + 4] = bytes((b, g, r, 255))
+	for k, img in enumerate(imagens):
+		ox, oy = (k % 12) * 32, (k // 12) * 32
+		for y in range(32):
+			for x in range(32):
+				r, g, b, a = img[(y * 32 + x) * 4:(y * 32 + x) * 4 + 4]
+				if a < 128:
+					continue
+				linha = lado - 1 - (oy + y)  # o BMP guarda de baixo para cima
+				o = (linha * lado + ox + x) * 4
+				px[o:o + 4] = bytes((b, g, r, 255))
 	novo_bmp = bmp[:ini] + bytes(px)
 	novo_bmp = novo_bmp[:2] + struct.pack('<I', len(novo_bmp)) + novo_bmp[6:]
 	dados = lzma.compress(novo_bmp, format=lzma.FORMAT_RAW, filters=filtro)
@@ -274,7 +281,88 @@ def trocar_desenho(pasta, oid, imagem):
 	print('item %d com o desenho de %s (sprite %d, folha %s)' % (oid, imagem, primeiro, nome))
 
 
+def trocar_piso(pasta, oid, imagens, pw, ph):
+	"""troca o desenho de um piso por pw x ph imagens 32x32 que se alternam pela posicao no mapa (padrao do cliente:
+	a imagem da coluna x % pw e linha y % ph); a imagem k da lista e a da coluna k % pw, linha k // pw"""
+	import json
+	from PIL import Image
+	ims = []
+	for arq in imagens:
+		im = Image.open(arq).convert('RGBA')
+		if im.size != (32, 32):
+			im = im.resize((32, 32), Image.LANCZOS)
+		ims.append(im.tobytes())
+	if len(ims) != pw * ph:
+		sys.exit('precisa de %d imagens (%dx%d)' % (pw * ph, pw, ph))
+	cat_arq = os.path.join(pasta, 'catalog-content.json')
+	cat = json.load(open(cat_arq))
+	nome = 'sprites-folgaot-%d.bmp.lzma' % oid
+	cat = [x for x in cat if x.get('file') != nome]
+	primeiro = max(x['lastspriteid'] for x in cat if x['type'] == 'sprite') + 1
+	open(os.path.join(pasta, nome), 'wb').write(folha_cip(pasta, ims))
+	cat.append({'type': 'sprite', 'file': nome, 'spritetype': 0, 'firstspriteid': primeiro, 'lastspriteid': primeiro + 143, 'area': 0})
+	json.dump(cat, open(cat_arq, 'w'), indent=1)
+	for arq in [a for a in glob.glob(os.path.join(pasta, 'appearances-*.dat')) if not a.endswith('.lzma')]:
+		d = open(arq, 'rb').read()
+		saida = bytearray()
+		achou = False
+		for f, t, v, raw in campos(d):
+			if f == 1 and t == 2 and not achou:
+				pid = next((v2 for f2, t2, v2, r2 in campos(v) if f2 == 1), 0)
+				if pid == oid:
+					obj = bytearray()
+					for f2, t2, v2, r2 in campos(v):
+						if f2 == 2 and t2 == 2:
+							grupo = bytearray()
+							for f3, t3, v3, r3 in campos(v2):
+								if f3 == 3 and t3 == 2:
+									info = bytearray()
+									for f4, t4, v4, r4 in campos(v3):
+										if f4 == 1 and t4 == 0:
+											info += enc_varint(1 << 3) + enc_varint(pw)
+										elif f4 == 2 and t4 == 0:
+											info += enc_varint(2 << 3) + enc_varint(ph)
+										elif f4 == 5:
+											continue  # os ids dos sprites vao todos juntos depois
+										else:
+											info += r4
+									# ids dos sprites (um por imagem), logo depois dos tamanhos
+									ids = b''.join(enc_varint(5 << 3) + enc_varint(primeiro + k) for k in range(pw * ph))
+									grupo += campo_bytes(3, _inserir_ids(bytes(info), ids))
+								else:
+									grupo += r3
+							obj += campo_bytes(2, bytes(grupo))
+						else:
+							obj += r2
+					saida += campo_bytes(1, bytes(obj))
+					achou = True
+					continue
+			saida += raw
+		if not achou:
+			sys.exit('item %d nao encontrado no %s' % (oid, arq))
+		open(arq, 'wb').write(saida)
+	print('piso %d com %d desenhos (%dx%d; sprites %d-%d, folha %s)' % (oid, pw * ph, pw, ph, primeiro, primeiro + pw * ph - 1, nome))
+
+
+def _inserir_ids(info, ids):
+	"""poe os ids dos sprites (campo 5) depois dos campos 1 a 4 do SpriteInfo, na ordem do protobuf"""
+	saida = bytearray()
+	pos = None
+	for f, t, v, raw in campos(info):
+		if f > 5 and pos is None:
+			saida += ids
+			pos = True
+		saida += raw
+	if pos is None:
+		saida += ids
+	return bytes(saida)
+
+
 def main():
+	if len(sys.argv) >= 6 and sys.argv[2] == 'piso':
+		pw, ph = (int(v) for v in sys.argv[4].split('x'))
+		trocar_piso(sys.argv[1], int(sys.argv[3]), sys.argv[5:], pw, ph)
+		return
 	if len(sys.argv) == 5 and sys.argv[2] == 'desenho':
 		trocar_desenho(sys.argv[1], int(sys.argv[3]), sys.argv[4])
 		return
