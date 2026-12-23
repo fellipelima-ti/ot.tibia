@@ -400,3 +400,7 @@ body.fo-mag-aberto { overflow: hidden; }
 .fo-inaug-relogio span { display: inline-flex; flex-direction: column; align-items: center; min-width: 64px; padding: 6px 4px; background: #120c05; border: 1px solid #6b4a14; border-radius: 4px; font-size: 12px; color: var(--texto-fraco); }
 .fo-inaug-relogio b { font-size: 28px; color: #fff3c4; line-height: 1.1; }
 .fo-inaug-bonus { margin-top: 10px; }
+
+/* espaco vazio do equipamento na pagina do personagem */
+.fo-slot-vazio { display: inline-block; width: 32px; height: 32px; border: 1px solid #3a2a22; border-radius: 3px;
+	background: linear-gradient(135deg, #1a1210, #2a1d18); vertical-align: middle; }

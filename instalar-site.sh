@@ -61,12 +61,14 @@ mkdir -p "$SITE/templates/folgaot"
 # botoes e icones genericos vem do tema kathrine do MyAAC
 cp -rn "$SITE/templates/kathrine/images" "$SITE/templates/folgaot/" 2> /dev/null || true
 cp -r "$DIR/site/templates/folgaot/." "$SITE/templates/folgaot/"
+# paginas do MyAAC reescritas para o FolgaOt (informacoes do servidor e estagios de experiencia, lidos do config.lua)
+cp "$DIR/site/paginas-sistema/"*.php "$SITE/system/pages/"
 cp "$DIR/site/icone/favicon.png" "$SITE/images/folgaot-icone.png"
 cp "$DIR/site/icone/favicon.ico" "$DIR/site/icone/apple-touch-icon.png" "$SITE/"
 # textos de "conta criada" e "personagem criado" em portugues e com o nome do servidor
 python3 - "$SITE/system/pages/account/create.php" "$SITE/system/src/CreateCharacter.php" "$SITE/system/pages/account/login.php" \
 	"$SITE/system/pages/account/confirm-email.php" "$SITE/system/pages/account/resend-email-verify.php" \
-	"$SITE/plugins/email-confirmed-reward/reward.php" "$SITE/system/pages/account/manage.php" "$SITE/system/pages/account/base.php" <<'PYTEXTOS' || echo "   AVISO: nao consegui traduzir os textos de conta criada"
+	"$SITE/plugins/email-confirmed-reward/reward.php" "$SITE/system/pages/account/manage.php" "$SITE/system/pages/account/base.php" "$SITE/system/pages/characters.php" <<'PYTEXTOS' || echo "   AVISO: nao consegui traduzir os textos de conta criada"
 import sys
 trocas = {
 	sys.argv[1]: [
@@ -104,6 +106,10 @@ trocas = {
 	],
 	sys.argv[8]: [
 		("$title = 'Login';", "$title = 'Entrar';"),
+	],
+	sys.argv[9]: [
+		("""$equipment[$i] = '<img src="images/items/' . $equipment[$i] . '.gif" width="32" height="32" border="0" alt=" ' . $equipment[$i] . '" />';""",
+		 """$equipment[$i] = '<span class="fo-slot-vazio" title="vazio"></span>';"""),
 	],
 	sys.argv[7]: [
 		("$title = 'Account Management';", "$title = 'Minha conta';"),
@@ -220,9 +226,11 @@ PRONTO=0
 if [ -n "$(mysql -N -e "SHOW TABLES FROM \`$DB_NOME\` LIKE 'myaac_settings';" 2> /dev/null)" ]; then
 	# so o tema do FolgaOt, fuso do Brasil, as imagens dos itens geradas acima e as cidades do mapa (personagem novo em Thais)
 	mysql --default-character-set=utf8mb4 "$DB_NOME" -e "DELETE FROM myaac_settings WHERE name = 'core' AND \`key\` IN ('template', 'template_allow_change', 'date_timezone',
-	'account_countries_most_popular', 'meta_favicon', 'item_images_url', 'item_images_extension', 'character_towns', 'towns');
+	'account_countries_most_popular', 'online_datacenter', 'meta_description', 'meta_keywords', 'meta_favicon', 'item_images_url', 'item_images_extension', 'character_towns', 'towns');
 INSERT INTO myaac_settings (name, \`key\`, value) VALUES ('core', 'template', 'folgaot'), ('core', 'template_allow_change', 'false'),
-('core', 'date_timezone', 'America/Sao_Paulo'), ('core', 'account_countries_most_popular', 'br,pt,us'),
+('core', 'date_timezone', 'America/Sao_Paulo'), ('core', 'account_countries_most_popular', 'br,pt,us'), ('core', 'online_datacenter', 'Brasil'),
+('core', 'meta_description', 'FolgaOt: o Tibia atual no 8.60. Mapa, monstros, quests e sistemas do Tibia de hoje, com cliente próprio e Assistente.'),
+('core', 'meta_keywords', 'folgaot, tibia, ot server, otserv, tibia 8.60, servidor de tibia, mmorpg'),
 ('core', 'meta_favicon', '/images/folgaot-icone.png'), ('core', 'item_images_url', '/images/items/'), ('core', 'item_images_extension', '.png'),
 ('core', 'character_towns', '8'), ('core', 'towns', '0=Sem cidade\n1=Dawnport Tutorial\n2=Dawnport\n3=Rookgaard\n4=Island of Destiny\n5=Ab''Dendriel\n6=Carlin\n7=Kazordoon\n8=Thais\n9=Venore\n10=Ankrahmun\n11=Edron\n12=Farmine\n13=Darashia\n14=Liberty Bay\n15=Port Hope\n16=Svargrond\n17=Yalahar\n18=Gray Beach\n19=Krailos\n20=Rathleton\n21=Roshamuul\n22=Issavi\n24=Cobra Bastion\n25=Bounac\n26=Feyrist\n33=Blue Valley');"
 	# troca as noticias de exemplo do MyAAC (so se ainda forem as de exemplo)

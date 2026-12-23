@@ -2,6 +2,7 @@
 defined('MYAAC') or die('Direct access not allowed!');
 
 // FolgaOt - layout do site
+require_once __DIR__ . '/traducao.php';
 $menus = get_template_menus();
 if (empty($menus) && is_array(config('menus'))) {
 	// primeira vez com este tema: cria os menus padrao (menus.php) no banco
@@ -136,9 +137,9 @@ $folgaUri = trim(explode('?', URI)[0] ?? '', '/');
 	</aside>
 
 	<main class="fo-conteudo">
-		<div class="fo-trilha"><a href="<?php echo getLink('news'); ?>"><?php echo htmlspecialchars($config['lua']['serverName']); ?></a> &raquo; <?php echo $title; ?></div>
+		<div class="fo-trilha"><a href="<?php echo getLink('news'); ?>"><?php echo htmlspecialchars($config['lua']['serverName']); ?></a> &raquo; <?php echo substr(folgaTraduzir('>' . $title . '<'), 1, -1); ?></div>
 		<div class="fo-pagina">
-			<?php echo tickers() . template_place_holder('center_top') . $content; ?>
+			<?php echo tickers() . template_place_holder('center_top') . folgaTraduzir($content); ?>
 		</div>
 	</main>
 
@@ -169,7 +170,7 @@ $folgaUri = trim(explode('?', URI)[0] ?? '', '/');
 </div>
 
 <footer class="fo-rodape">
-	<p><?php echo template_footer(); ?></p>
+	<p><?php echo folgaTraduzir(template_footer()); ?></p>
 </footer>
 
 <script>
