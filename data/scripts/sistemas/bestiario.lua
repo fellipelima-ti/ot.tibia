@@ -84,6 +84,10 @@ local function creditar(monstro)
 		local p = Player(cid)
 		if p then
 			contarBestiario(p, info)
+			-- talisma do Task Board (quadro_tarefas.lua): chance de contar o abate em dobro
+			if BESTIARIO_DOBRO and BESTIARIO_DOBRO(p, monstro) then
+				contarBestiario(p, info)
+			end
 			contarBoss(p, info)
 		end
 	end

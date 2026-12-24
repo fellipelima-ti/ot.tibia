@@ -181,6 +181,49 @@ local function ehCorpoNoChao(thing)
   return ok and corpo and pos and pos.x ~= 0xffff
 end
 
+-- Task Board (modules/game_taskboard): Bounty, Weekly e Shop pelo opcode 224 (data/scripts/sistemas/quadro_tarefas.lua)
+local OPCODE_TB = 224
+
+local function enviarTB(acao, d)
+  local protocolo = g_game.getProtocolGame()
+  if protocolo then
+    protocolo:sendExtendedOpcode(OPCODE_TB, json.encode({action = acao, data = d or {}}))
+  end
+end
+
+local function aoTaskBoard(protocol, opcode, buffer)
+  local ok, p = pcall(function() return type(buffer) == 'table' and buffer or json.decode(buffer) end)
+  if not ok or type(p) ~= 'table' then return end
+  local d = p.data or {}
+  if p.action == 'bounty' then
+    signalcall(g_game.onBountyTaskData, d.cab or {}, lista(d.monstros), lista(d.talisma))
+  elseif p.action == 'semana' then
+    signalcall(g_game.onWeeklyTaskData, d.cab or {}, lista(d.monstros), lista(d.itens))
+  elseif p.action == 'loja' then
+    signalcall(g_game.onTaskHuntingShopData, lista(d.itens))
+  elseif p.action == 'compra' then
+    signalcall(g_game.onTaskHuntingShopResult, tonumber(d.id) or 0, tonumber(d.resultado) or 0)
+  elseif p.action == 'abate' then
+    local evento = d.tipo == 'bounty' and g_game.onBountyKillUpdate or g_game.onWeeklyKillUpdate
+    signalcall(evento, tonumber(d.raceId) or 0, tonumber(d.cur) or 0, tonumber(d.total) or 0, tonumber(d.feito) or 0)
+  elseif p.action == 'saldos' then
+    local player = g_game.getLocalPlayer()
+    if player and player.setResourceBalance and ResourceTypes then
+      pcall(function()
+        if ResourceTypes.TASK_HUNTING then player:setResourceBalance(ResourceTypes.TASK_HUNTING, tonumber(d.tarefa) or 0) end
+        if ResourceTypes.BOUNTY_POINTS then player:setResourceBalance(ResourceTypes.BOUNTY_POINTS, tonumber(d.bounty) or 0) end
+        if ResourceTypes.SOULSEALS then player:setResourceBalance(ResourceTypes.SOULSEALS, tonumber(d.selos) or 0) end
+      end)
+    end
+  end
+end
+
+local function avisoTB(texto)
+  if modules.game_textmessage and modules.game_textmessage.displayFailureMessage then
+    modules.game_textmessage.displayFailureMessage(tr(texto))
+  end
+end
+
 local function mostrarBotaoBencaos()
   local inv = modules.game_inventory
   if not inv then return end
@@ -199,6 +242,7 @@ local function aoEntrar()
   bitsAntes = 0
   qlRecebido = false
   scheduleEvent(function() enviarQL('listas') end, 1500)
+  scheduleEvent(function() enviarTB('saldos') end, 2500)
   scheduleEvent(mostrarBotaoBencaos, 500)
   scheduleEvent(function()
     mostrarBotaoBencaos()
@@ -249,6 +293,31 @@ local function ligar()
       modules.game_textmessage.displayFailureMessage(tr('No FolgaOt o loot vai para a LootFOC (ou a mochila); o gold, para o banco com !autoloot gold.'))
     end
   end
+  -- Task Board
+  local tbNomes = {'bountyTaskAction', 'bountyTalismanUpgrade', 'weeklyTaskAction', 'taskHuntingShopRequest',
+    'taskHuntingShopPurchase', 'bountyPreferredAction', 'soulsealFightAction', 'sendRequestUsefulThings'}
+  for _, nome in ipairs(tbNomes) do originais[nome] = g_game[nome] end
+  local function tbReal() return g_game.getClientVersion() >= 1512 end
+  local function ponte(nome, f)
+    g_game[nome] = function(...)
+      if tbReal() and originais[nome] then return originais[nome](...) end
+      return f(...)
+    end
+  end
+  ponte('bountyTaskAction', function(acao, n) enviarTB('bounty', {acao = tonumber(acao) or 4, n = tonumber(n) or 0}) end)
+  ponte('bountyTalismanUpgrade', function(n) enviarTB('talisma', {n = tonumber(n) or 0}) end)
+  ponte('weeklyTaskAction', function(acao, n) enviarTB('semana', {acao = tonumber(acao) or 2, n = tonumber(n) or 0}) end)
+  ponte('taskHuntingShopRequest', function() enviarTB('loja') end)
+  ponte('taskHuntingShopPurchase', function(id) enviarTB('comprar', {n = tonumber(id) or 0}) end)
+  ponte('bountyPreferredAction', function(acao)
+    -- monstros preferidos/indesejados: ainda nao existem no FolgaOt
+    signalcall(g_game.onBountyPreferredData, {}, 0, {})
+    if tonumber(acao) ~= 0 then avisoTB('Monstros preferidos ainda nao existem no FolgaOt.') end
+  end)
+  ponte('soulsealFightAction', function() avisoTB('No FolgaOt as lutas de alma ficam no Soul Pit (use uma soul core).') end)
+  ponte('sendRequestUsefulThings', function()
+    if modules.game_shop and modules.game_shop.toggle then modules.game_shop.toggle() end
+  end)
   local gi = modules.game_interface
   if gi and gi.addMenuHook then
     gi.addMenuHook('folgaot_quickloot', tr('Loot corpse'), function(menuPosition, lookThing, useThing)
@@ -276,6 +345,10 @@ local function desligar()
   g_game.openContainerQuickLoot = originais.openContainerQuickLoot
   local gi = modules.game_interface
   if gi and gi.removeMenuHook then gi.removeMenuHook('folgaot_quickloot') end
+  for _, nome in ipairs({'bountyTaskAction', 'bountyTalismanUpgrade', 'weeklyTaskAction', 'taskHuntingShopRequest',
+    'taskHuntingShopPurchase', 'bountyPreferredAction', 'soulsealFightAction', 'sendRequestUsefulThings'}) do
+    g_game[nome] = originais[nome]
+  end
   originais = {}
 end
 
@@ -283,6 +356,7 @@ function init()
   ProtocolGame.registerExtendedJSONOpcode(OPCODE, aoReceber)
   ProtocolGame.registerExtendedJSONOpcode(OPCODE_ANALYTICS, aoAnalytics)
   ProtocolGame.registerExtendedJSONOpcode(OPCODE_QL, aoQuickLoot)
+  ProtocolGame.registerExtendedJSONOpcode(OPCODE_TB, aoTaskBoard)
   connect(g_game, {onGameStart = aoEntrar})
   ligar()
   if g_game.isOnline() then aoEntrar() end
@@ -292,6 +366,7 @@ function terminate()
   ProtocolGame.unregisterExtendedJSONOpcode(OPCODE)
   ProtocolGame.unregisterExtendedJSONOpcode(OPCODE_ANALYTICS)
   ProtocolGame.unregisterExtendedJSONOpcode(OPCODE_QL)
+  ProtocolGame.unregisterExtendedJSONOpcode(OPCODE_TB)
   disconnect(g_game, {onGameStart = aoEntrar})
   desligar()
 end

@@ -252,6 +252,9 @@ local function comprar(player, n)
 	return true, string.format("Voce comprou %s por %d pontos (restam %d).", o.nome, o.preco, pontos(player))
 end
 
+-- usados pelo Task Board oficial (quadro_tarefas.lua): os mesmos pontos de tarefa e a mesma loja
+T.pontos, T.darPontos, T.loja, T.comprar = pontos, darPontos, LOJA, comprar
+
 -- ------------------------------------------------------------------ abates (todo jogador que causou dano conta)
 folgaotAoAbater(function(player, nome)
 	local d = dados[player:getGuid()]
