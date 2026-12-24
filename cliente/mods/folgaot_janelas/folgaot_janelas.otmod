@@ -1,0 +1,11 @@
+Module
+  name: folgaot_janelas
+  description: FolgaOt - janelas oficiais (Bencaos e Highscores) no servidor 8.60
+  author: FolgaOt
+  website: https://github.com/fellipelima-ti/ot.tibia
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1012
+  scripts: [ folgaot_janelas ]
+  @onLoad: init()
+  @onUnload: terminate()
