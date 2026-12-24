@@ -2550,6 +2550,7 @@ void LuaScriptInterface::registerFunctions()
 	registerMethod("Player", "bloquearGrupoMagia", LuaScriptInterface::luaPlayerBloquearGrupoMagia);
 	registerMethod("Player", "recargaMagia", LuaScriptInterface::luaPlayerRecargaMagia);
 	registerMethod("Player", "recarregarGuerras", LuaScriptInterface::luaPlayerRecarregarGuerras);
+	registerMethod("Player", "pegarSuprimentos", LuaScriptInterface::luaPlayerPegarSuprimentos);
 	registerMethod("Game", "getMounts", LuaScriptInterface::luaGameGetMounts);
 	registerMethod("Player", "addOutfitAddon", LuaScriptInterface::luaPlayerAddOutfitAddon);
 	registerMethod("Player", "removeOutfit", LuaScriptInterface::luaPlayerRemoveOutfit);
@@ -9472,6 +9473,23 @@ int LuaScriptInterface::luaPlayerBloquearGrupoMagia(lua_State* L)
 	}
 	player->bloquearGrupo(getNumber<uint8_t>(L, 2), getNumber<int64_t>(L, 3));
 	pushBoolean(L, true);
+	return 1;
+}
+
+int LuaScriptInterface::luaPlayerPegarSuprimentos(lua_State* L)
+{
+	// player:pegarSuprimentos() - {[itemId] = quantidade} de runas e municao gastas desde a ultima chamada (zera)
+	Player* player = getUserdata<Player>(L, 1);
+	if (!player) {
+		lua_pushnil(L);
+		return 1;
+	}
+	lua_createtable(L, 0, player->suprimentosGastos.size());
+	for (const auto& it : player->suprimentosGastos) {
+		lua_pushnumber(L, it.second);
+		lua_rawseti(L, -2, it.first);
+	}
+	player->suprimentosGastos.clear();
 	return 1;
 }
 

@@ -105,6 +105,7 @@ static constexpr int32_t PLAYER_MIN_SPEED = 10;
 class Player final : public Creature, public Cylinder
 {
 	public:
+		void gastarSuprimento(uint16_t itemId) { ++suprimentosGastos[itemId]; }
 		explicit Player(ProtocolGame_ptr p);
 		~Player();
 
@@ -1099,6 +1100,7 @@ class Player final : public Creature, public Cylinder
 
 		std::vector<OutfitEntry> outfits;
 		GuildWarVector guildWarVector;
+		std::map<uint16_t, uint32_t> suprimentosGastos; // FolgaOt: Analytics (player:pegarSuprimentos())
 
 		std::list<ShopInfo> shopItemList;
 

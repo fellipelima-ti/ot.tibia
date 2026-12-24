@@ -525,12 +525,14 @@ coleta.onDropLoot = function(monster, corpse)
 		if item then
 			local id = item:getId()
 			if querGold and MOEDAS[id] then
+				if TRACKER_HUNT then TRACKER_HUNT.loot(player, id, item:getCount()) end -- Analytics
 				gold = gold + item:getCount() * ItemType(id):getWorth()
 				item:remove()
 			elseif quer[id] and not cheio then
 				local copia = item:clone()
 				local foi = bolsa and folgaotGuardarNaLootFoc(bolsa, copia)
 				if foi or player:addItemEx(copia) == RETURNVALUE_NOERROR then
+					if TRACKER_HUNT then TRACKER_HUNT.loot(player, id, item:getCount()) end -- Analytics
 					coletados[#coletados + 1] = item:getCount() > 1 and string.format("%d %s", item:getCount(), ItemType(id):getPluralName()) or ItemType(id):getName()
 					item:remove()
 				else

@@ -24,7 +24,15 @@ function noMonstro.onHealthChange(creature, attacker, primaryDamage, primaryType
 		player = nil -- dano de invocacao nao recebe os bonus do jogador
 	end
 	if player and creature:isMonster() then
-		return rodar(SISTEMA_DANO.ataque, player, creature, primaryDamage, primaryType, secondaryDamage, secondaryType, origin)
+		local p, pt, s, st = rodar(SISTEMA_DANO.ataque, player, creature, primaryDamage, primaryType, secondaryDamage, secondaryType, origin)
+		if TRACKER_HUNT and pt ~= COMBAT_HEALING then
+			-- Analytics (sistemas/tracker_hunt.lua): o dano conta ate a vida que o monstro ainda tem
+			local vida = creature:getHealth()
+			local p2 = math.min(p, vida)
+			TRACKER_HUNT.causado(player, p2, pt)
+			TRACKER_HUNT.causado(player, math.min(s, vida - p2), st)
+		end
+		return p, pt, s, st
 	end
 	return primaryDamage, primaryType, secondaryDamage, secondaryType
 end
@@ -33,7 +41,16 @@ noMonstro:register()
 local noJogador = CreatureEvent("SistemaDanoJogador")
 function noJogador.onHealthChange(creature, attacker, primaryDamage, primaryType, secondaryDamage, secondaryType, origin)
 	if attacker and attacker:isMonster() and creature:isPlayer() then
-		return rodar(SISTEMA_DANO.defesa, creature, attacker, primaryDamage, primaryType, secondaryDamage, secondaryType, origin)
+		local p, pt, s, st = rodar(SISTEMA_DANO.defesa, creature, attacker, primaryDamage, primaryType, secondaryDamage, secondaryType, origin)
+		if TRACKER_HUNT and pt ~= COMBAT_HEALING then
+			TRACKER_HUNT.recebido(creature, p, pt, attacker)
+			TRACKER_HUNT.recebido(creature, s, st, attacker)
+		end
+		return p, pt, s, st
+	end
+	if TRACKER_HUNT and primaryType == COMBAT_HEALING and attacker and attacker:isPlayer() then
+		-- cura que o jogador fez (nele ou em outro jogador): conta so o que encheu a vida
+		TRACKER_HUNT.cura(attacker, math.min(primaryDamage, creature:getMaxHealth() - creature:getHealth()))
 	end
 	return primaryDamage, primaryType, secondaryDamage, secondaryType
 end

@@ -83,6 +83,47 @@ local function aoReceber(protocol, opcode, buffer)
   end
 end
 
+-- Analytics (modules/game_analyser): um lote por segundo de data/scripts/sistemas/tracker_hunt.lua (opcode 222)
+local OPCODE_ANALYTICS = 222
+
+local function criarItem(id, quantidade)
+  local ok, item = pcall(Item.create, tonumber(id) or 0, tonumber(quantidade) or 1)
+  if ok and item then
+    pcall(function() item:setCount(tonumber(quantidade) or 1) end)
+    return item
+  end
+end
+
+local function aoAnalytics(protocol, opcode, buffer)
+  local ok, p = pcall(function() return type(buffer) == 'table' and buffer or json.decode(buffer) end)
+  if not ok or type(p) ~= 'table' or p.action ~= 'lote' then return end
+  local d = p.data or {}
+  for _, e in ipairs(lista(d.imp)) do
+    -- {tipo (0 cura, 1 causado, 2 recebido), valor, elemento, atacante}
+    signalcall(g_game.onImpactTracker, tonumber(e[1]) or 0, tonumber(e[2]) or 0, tonumber(e[3]) or 0, tostring(e[4] or ''))
+  end
+  for _, l in ipairs(lista(d.loot)) do
+    local item = criarItem(l[1], l[2])
+    if item then signalcall(g_game.onLootStats, item, tostring(l[3] or '')) end
+  end
+  for _, k in ipairs(lista(d.kill)) do
+    local o = k.o or {}
+    local outfit = {type = tonumber(o[1]) or 0, head = tonumber(o[2]) or 0, body = tonumber(o[3]) or 0,
+      legs = tonumber(o[4]) or 0, feet = tonumber(o[5]) or 0, addons = tonumber(o[6]) or 0}
+    local itens = {}
+    for _, i in ipairs(lista(k.i)) do
+      local item = criarItem(i[1], i[2])
+      if item then itens[#itens + 1] = item end
+    end
+    signalcall(g_game.onKillTracker, tostring(k.n or ''), outfit, itens)
+  end
+  for _, s in ipairs(lista(d.sup)) do
+    for _ = 1, math.min(200, tonumber(s[2]) or 1) do
+      signalcall(g_game.onSupplyTracker, tonumber(s[1]) or 0)
+    end
+  end
+end
+
 local function mostrarBotaoBencaos()
   local inv = modules.game_inventory
   if not inv then return end
@@ -136,6 +177,7 @@ end
 
 function init()
   ProtocolGame.registerExtendedJSONOpcode(OPCODE, aoReceber)
+  ProtocolGame.registerExtendedJSONOpcode(OPCODE_ANALYTICS, aoAnalytics)
   connect(g_game, {onGameStart = aoEntrar})
   ligar()
   if g_game.isOnline() then aoEntrar() end
@@ -143,6 +185,7 @@ end
 
 function terminate()
   ProtocolGame.unregisterExtendedJSONOpcode(OPCODE)
+  ProtocolGame.unregisterExtendedJSONOpcode(OPCODE_ANALYTICS)
   disconnect(g_game, {onGameStart = aoEntrar})
   desligar()
 end
