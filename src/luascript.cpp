@@ -23,6 +23,7 @@
 #include <fmt/format.h>
 
 #include "luascript.h"
+#include "ioguild.h"
 #include "chat.h"
 #include "player.h"
 #include "game.h"
@@ -2548,6 +2549,7 @@ void LuaScriptInterface::registerFunctions()
 	registerMethod("Player", "toggleMount", LuaScriptInterface::luaPlayerToggleMount);
 	registerMethod("Player", "bloquearGrupoMagia", LuaScriptInterface::luaPlayerBloquearGrupoMagia);
 	registerMethod("Player", "recargaMagia", LuaScriptInterface::luaPlayerRecargaMagia);
+	registerMethod("Player", "recarregarGuerras", LuaScriptInterface::luaPlayerRecarregarGuerras);
 	registerMethod("Game", "getMounts", LuaScriptInterface::luaGameGetMounts);
 	registerMethod("Player", "addOutfitAddon", LuaScriptInterface::luaPlayerAddOutfitAddon);
 	registerMethod("Player", "removeOutfit", LuaScriptInterface::luaPlayerRemoveOutfit);
@@ -9469,6 +9471,22 @@ int LuaScriptInterface::luaPlayerBloquearGrupoMagia(lua_State* L)
 		return 1;
 	}
 	player->bloquearGrupo(getNumber<uint8_t>(L, 2), getNumber<int64_t>(L, 3));
+	pushBoolean(L, true);
+	return 1;
+}
+
+int LuaScriptInterface::luaPlayerRecarregarGuerras(lua_State* L)
+{
+	// player:recarregarGuerras() - le de novo as guerras ativas da guild do jogador (FolgaOt: !guerra aceitar)
+	Player* player = getUserdata<Player>(L, 1);
+	if (!player) {
+		lua_pushnil(L);
+		return 1;
+	}
+	player->guildWarVector.clear();
+	if (Guild* guild = player->getGuild()) {
+		IOGuild::getWarList(guild->getId(), player->guildWarVector);
+	}
 	pushBoolean(L, true);
 	return 1;
 }

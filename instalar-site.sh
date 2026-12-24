@@ -246,6 +246,11 @@ DELETE FROM myaac_news WHERE type = 2 AND body LIKE '%my-aac.org%';"
 		mysql --default-character-set=utf8mb4 "$DB_NOME" -e "INSERT INTO myaac_news (title, body, type, date, category, player_id, last_modified_by, last_modified_date, comments, article_text, article_image, hide)
 			VALUES ('Baixe o cliente novo do FolgaOt', '<p>Se o seu cliente fica parado em <b>Carregando...</b> na abertura, baixe o instalador de novo na página <b>Baixar cliente</b> e instale por cima (as suas configurações ficam guardadas). O cliente novo já vem com o piso de Thais, o aviso de level e a atualização automática pelo site.</p>', 1, UNIX_TIMESTAMP(), 1, 0, 0, UNIX_TIMESTAMP(), '', '', '', 0);" 2> /dev/null || true
 	fi
+	# menu Comunidade: Guerras e PvP (sites instalados antes dela)
+	if [ -z "$(mysql "$DB_NOME" -N -e "SELECT id FROM myaac_menu WHERE template = 'folgaot' AND link = 'guerras'")" ]; then
+		mysql --default-character-set=utf8mb4 "$DB_NOME" -e "INSERT INTO myaac_menu (template, name, link, blank, color, category, ordering, enabled)
+			SELECT 'folgaot', 'Guerras e PvP', 'guerras', 0, '', category, ordering, 1 FROM myaac_menu WHERE template = 'folgaot' AND link = 'guilds' LIMIT 1;"
+	fi
 	# menu Biblioteca: Monstros e Magias (sites instalados antes delas)
 	for PAG in "monstros:Monstros" "magias:Magias"; do
 		LINK="${PAG%%:*}"; NOME="${PAG#*:}"

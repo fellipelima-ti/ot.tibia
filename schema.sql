@@ -180,6 +180,7 @@ CREATE TABLE IF NOT EXISTS `guild_wars` (
   `status` tinyint NOT NULL DEFAULT '0',
   `started` bigint NOT NULL DEFAULT '0',
   `ended` bigint NOT NULL DEFAULT '0',
+  `frags_limit` smallint unsigned NOT NULL DEFAULT '50',
   PRIMARY KEY (`id`),
   KEY `guild1` (`guild1`),
   KEY `guild2` (`guild2`)

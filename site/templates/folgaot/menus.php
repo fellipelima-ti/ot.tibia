@@ -27,6 +27,7 @@ return [
 		'Casas' => 'houses',
 		'Mercado' => 'mercado',
 		'Guilds' => 'guilds',
+		'Guerras e PvP' => 'guerras',
 		'Equipe' => 'team',
 	],
 	MENU_CATEGORY_LIBRARY => [
