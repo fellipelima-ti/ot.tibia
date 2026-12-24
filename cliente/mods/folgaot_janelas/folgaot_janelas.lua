@@ -21,7 +21,7 @@ end
 
 local function lista(t)
   local r = {}
-  for i = 1, 64 do
+  for i = 1, 1000 do
     local v = t and (t[i] or t[tostring(i)])
     if v == nil then break end
     r[i] = v
@@ -124,6 +124,63 @@ local function aoAnalytics(protocol, opcode, buffer)
   end
 end
 
+-- Quick Loot (modules/game_quickloot): listas e "Loot corpse" pelo opcode 223 (data/scripts/sistemas/quick_loot.lua).
+-- As listas ficam no servidor (as mesmas do !autoloot); ate elas chegarem, o envio da lista local e ignorado para
+-- nao apagar a lista do servidor com uma lista vazia do cliente.
+local OPCODE_QL = 223
+local qlRecebido = false
+
+local function enviarQL(acao, d)
+  local protocolo = g_game.getProtocolGame()
+  if protocolo then
+    protocolo:sendExtendedOpcode(OPCODE_QL, json.encode({action = acao, data = d or {}}))
+  end
+end
+
+local function numeros(t)
+  local r = {}
+  for _, v in ipairs(lista(t)) do
+    local n = tonumber(v)
+    if n then r[#r + 1] = n end
+  end
+  return r
+end
+
+local function aoQuickLoot(protocol, opcode, buffer)
+  local ok, p = pcall(function() return type(buffer) == 'table' and buffer or json.decode(buffer) end)
+  if not ok or type(p) ~= 'table' or p.action ~= 'listas' then return end
+  local d = p.data or {}
+  local mod = modules.game_quickloot
+  local QL = mod and mod.QuickLoot
+  if not QL or not QL.data then return end
+  QL.data.loots = QL.data.loots or {}
+  QL.data.loots[1] = numeros(d.pulados)
+  QL.data.loots[2] = numeros(d.aceitos)
+  QL.data.filter = d.modo == 'aceitar' and 2 or 1
+  -- so atualiza a janela: QL.filter reenviaria a lista e gravaria um modo que o jogador nao escolheu
+  -- (para o VIP, o modo escolhido liga o autoloot)
+  local ui = mod.quickLootController and mod.quickLootController.ui
+  if ui and ui.filters then
+    local aceitar = QL.data.filter == 2
+    local nome = aceitar and 'Accepted' or 'Skipped'
+    pcall(function()
+      ui.filters.accepted:setChecked(aceitar)
+      ui.filters.skipped:setChecked(not aceitar)
+      ui.filters.add:setText(string.format('Add to %s Loot List', nome))
+      ui.filters.clear:setText(string.format('Clear %s Loot List', nome))
+    end)
+  end
+  if QL.loadFilterItems then pcall(QL.loadFilterItems) end
+  qlRecebido = true
+end
+
+local function ehCorpoNoChao(thing)
+  if not thing or not thing.isLyingCorpse then return false end
+  local ok, corpo = pcall(function() return thing:isLyingCorpse() end)
+  local pos = thing:getPosition()
+  return ok and corpo and pos and pos.x ~= 0xffff
+end
+
 local function mostrarBotaoBencaos()
   local inv = modules.game_inventory
   if not inv then return end
@@ -140,6 +197,8 @@ end
 
 local function aoEntrar()
   bitsAntes = 0
+  qlRecebido = false
+  scheduleEvent(function() enviarQL('listas') end, 1500)
   scheduleEvent(mostrarBotaoBencaos, 500)
   scheduleEvent(function()
     mostrarBotaoBencaos()
@@ -158,6 +217,46 @@ local function ligar()
     end
     enviar('bencaos')
   end
+  originais.requestQuickLootBlackWhiteList = g_game.requestQuickLootBlackWhiteList
+  originais.sendQuickLoot = g_game.sendQuickLoot
+  originais.openContainerQuickLoot = g_game.openContainerQuickLoot
+  local function quickLootReal()
+    return g_game.getFeature(GameThingQuickLoot)
+  end
+  g_game.requestQuickLootBlackWhiteList = function(filtro, tamanho, itens)
+    if quickLootReal() and originais.requestQuickLootBlackWhiteList then
+      return originais.requestQuickLootBlackWhiteList(filtro, tamanho, itens)
+    end
+    if not qlRecebido then return end
+    enviarQL('filtro', {filtro = tonumber(filtro) or 0, ids = numeros(itens)})
+  end
+  g_game.sendQuickLoot = function(variante, thing, ...)
+    if quickLootReal() and originais.sendQuickLoot then
+      return originais.sendQuickLoot(variante, thing, ...)
+    end
+    if tonumber(variante) == 2 or not thing then
+      enviarQL('perto')
+    else
+      local pos = thing:getPosition()
+      if pos then enviarQL('lootar', {x = pos.x, y = pos.y, z = pos.z}) end
+    end
+  end
+  g_game.openContainerQuickLoot = function(...)
+    if quickLootReal() and originais.openContainerQuickLoot then
+      return originais.openContainerQuickLoot(...)
+    end
+    if modules.game_textmessage and modules.game_textmessage.displayFailureMessage then
+      modules.game_textmessage.displayFailureMessage(tr('No FolgaOt o loot vai para a LootFOC (ou a mochila); o gold, para o banco com !autoloot gold.'))
+    end
+  end
+  local gi = modules.game_interface
+  if gi and gi.addMenuHook then
+    gi.addMenuHook('folgaot_quickloot', tr('Loot corpse'), function(menuPosition, lookThing, useThing)
+      g_game.sendQuickLoot(1, useThing or lookThing)
+    end, function(menuPosition, lookThing, useThing)
+      return not quickLootReal() and ehCorpoNoChao(useThing or lookThing)
+    end)
+  end
   g_game.requestHighscore = function(acao, categoria, vocacao, mundo, tipoMundo, battlEye, pagina, porPagina)
     if g_game.getClientVersion() >= 1310 and originais.requestHighscore then
       return originais.requestHighscore(acao, categoria, vocacao, mundo, tipoMundo, battlEye, pagina, porPagina)
@@ -172,12 +271,18 @@ local function desligar()
   if not originais.ligado then return end
   g_game.requestBless = originais.requestBless
   g_game.requestHighscore = originais.requestHighscore
+  g_game.requestQuickLootBlackWhiteList = originais.requestQuickLootBlackWhiteList
+  g_game.sendQuickLoot = originais.sendQuickLoot
+  g_game.openContainerQuickLoot = originais.openContainerQuickLoot
+  local gi = modules.game_interface
+  if gi and gi.removeMenuHook then gi.removeMenuHook('folgaot_quickloot') end
   originais = {}
 end
 
 function init()
   ProtocolGame.registerExtendedJSONOpcode(OPCODE, aoReceber)
   ProtocolGame.registerExtendedJSONOpcode(OPCODE_ANALYTICS, aoAnalytics)
+  ProtocolGame.registerExtendedJSONOpcode(OPCODE_QL, aoQuickLoot)
   connect(g_game, {onGameStart = aoEntrar})
   ligar()
   if g_game.isOnline() then aoEntrar() end
@@ -186,6 +291,7 @@ end
 function terminate()
   ProtocolGame.unregisterExtendedJSONOpcode(OPCODE)
   ProtocolGame.unregisterExtendedJSONOpcode(OPCODE_ANALYTICS)
+  ProtocolGame.unregisterExtendedJSONOpcode(OPCODE_QL)
   disconnect(g_game, {onGameStart = aoEntrar})
   desligar()
 end

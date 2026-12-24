@@ -30,7 +30,7 @@ LOOTFOC = {
 	paginas = 3,     -- bolsas extras dentro da LootFOC (cada uma com 255 espacos)
 }
 
-local AUTOLOOT = {maxItens = 20, distancia = 10}
+local AUTOLOOT = {maxItens = 100, distancia = 10}
 local MOEDAS = {[ITEM_GOLD_COIN] = true, [ITEM_PLATINUM_COIN] = true, [ITEM_CRYSTAL_COIN] = true}
 
 local function ehStaff(player)
@@ -497,28 +497,10 @@ end
 autoloot:separator(" ")
 autoloot:register()
 
--- coleta: roda depois do loot normal
-local coleta = EventCallback
-coleta.onDropLoot = function(monster, corpse)
-	local player = Player(corpse:getCorpseOwner())
-	if not player or not podeUsar(player) then
-		return
-	end
-	local querGold = goldLigado(player)
-	local quer, temLista = {}, false
-	for _, id in ipairs(lista(player)) do
-		quer[id] = true
-		temLista = true
-	end
-	if not temLista and not querGold then
-		return
-	end
-	local pPos, mPos = player:getPosition(), corpse:getPosition()
-	if pPos.z ~= mPos.z or math.max(math.abs(pPos.x - mPos.x), math.abs(pPos.y - mPos.y)) > AUTOLOOT.distancia then
-		return
-	end
-
-	local coletados, gold, cheio = {}, 0, false
+-- tira do corpo os itens que o jogador quer (quer(id) -> true) e o gold (para o banco, se querGold);
+-- usado pelo autoloot (abaixo) e pela Quick Loot (quick_loot.lua). Devolve quantos itens pegou.
+local function coletar(player, corpse, quer, querGold, prefixo)
+	local coletados, gold, cheio, pegos = {}, 0, false, 0
 	local bolsa = folgaotAcharLootFoc(player)
 	for i = corpse:getSize() - 1, 0, -1 do -- de tras para frente: os itens saem do corpo durante o laco
 		local item = corpse:getItem(i)
@@ -528,13 +510,15 @@ coleta.onDropLoot = function(monster, corpse)
 				if TRACKER_HUNT then TRACKER_HUNT.loot(player, id, item:getCount()) end -- Analytics
 				gold = gold + item:getCount() * ItemType(id):getWorth()
 				item:remove()
-			elseif quer[id] and not cheio then
+				pegos = pegos + 1
+			elseif quer(id) and not cheio and ItemType(id):isPickupable() then
 				local copia = item:clone()
 				local foi = bolsa and folgaotGuardarNaLootFoc(bolsa, copia)
 				if foi or player:addItemEx(copia) == RETURNVALUE_NOERROR then
 					if TRACKER_HUNT then TRACKER_HUNT.loot(player, id, item:getCount()) end -- Analytics
 					coletados[#coletados + 1] = item:getCount() > 1 and string.format("%d %s", item:getCount(), ItemType(id):getPluralName()) or ItemType(id):getName()
 					item:remove()
+					pegos = pegos + 1
 				else
 					copia:remove()
 					cheio = true
@@ -553,11 +537,80 @@ coleta.onDropLoot = function(monster, corpse)
 		if gold > 0 then
 			partes[#partes + 1] = string.format("%d gold para o banco", gold)
 		end
-		local msg = "[Autoloot] " .. (#partes > 0 and table.concat(partes, " e ") or "nada")
+		local msg = "[" .. (prefixo or "Autoloot") .. "] " .. (#partes > 0 and table.concat(partes, " e ") or "nada")
 		if cheio then
 			msg = msg .. " (mochila cheia ou sem capacidade: o resto ficou no corpo)"
 		end
 		player:sendTextMessage(MESSAGE_INFO_DESCR, msg .. ".")
 	end
+	return pegos
+end
+
+-- listas da Quick Loot do cliente: "aceitar" (so os itens da lista) ou "pular" (tudo menos os da lista)
+local function listaPulados(player)
+	local t = {}
+	for id in tostring(player:kv():scoped("autoloot"):get("pulados") or ""):gmatch("%d+") do
+		t[#t + 1] = tonumber(id)
+	end
+	return t
+end
+
+local function modo(player)
+	local m = player:kv():scoped("autoloot"):get("modo")
+	if m == "aceitar" or m == "pular" then
+		return m, true
+	end
+	return #lista(player) > 0 and "aceitar" or "pular", false
+end
+
+local function filtro(player)
+	local m = modo(player)
+	local conj = {}
+	for _, id in ipairs(m == "aceitar" and lista(player) or listaPulados(player)) do
+		conj[id] = true
+	end
+	if m == "aceitar" then
+		return function(id) return conj[id] == true end
+	end
+	return function(id) return not conj[id] and not MOEDAS[id] end
+end
+
+AUTOLOOT_OT = {
+	lista = lista, listaPulados = listaPulados, modo = modo, filtro = filtro, coletar = coletar,
+	podeUsar = podeUsar, goldLigado = goldLigado, maxItens = AUTOLOOT.maxItens, moedas = MOEDAS,
+	gravar = function(player, m, ids)
+		local kv = player:kv():scoped("autoloot")
+		kv:set("modo", m)
+		local t = {}
+		for _, id in ipairs(ids or {}) do
+			id = tonumber(id)
+			if id and id > 0 and not MOEDAS[id] and #t < AUTOLOOT.maxItens then
+				t[#t + 1] = id
+			end
+		end
+		kv:set(m == "aceitar" and "itens" or "pulados", table.concat(t, ","))
+		return #t
+	end,
+}
+
+-- coleta automatica (VIP): roda depois do loot normal
+local coleta = EventCallback
+coleta.onDropLoot = function(monster, corpse)
+	local player = Player(corpse:getCorpseOwner())
+	if not player or not podeUsar(player) then
+		return
+	end
+	local querGold = goldLigado(player)
+	local m, escolhido = modo(player)
+	-- sem lista e sem modo escolhido na Quick Loot: o autoloot fica parado (so o gold, se ligado)
+	if not escolhido and #lista(player) == 0 and not querGold then
+		return
+	end
+	local pPos, mPos = player:getPosition(), corpse:getPosition()
+	if pPos.z ~= mPos.z or math.max(math.abs(pPos.x - mPos.x), math.abs(pPos.y - mPos.y)) > AUTOLOOT.distancia then
+		return
+	end
+	local quer = (escolhido or #lista(player) > 0) and filtro(player) or function() return false end
+	coletar(player, corpse, quer, querGold)
 end
 coleta:register(10)

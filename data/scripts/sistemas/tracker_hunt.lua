@@ -9,8 +9,8 @@
 	  - suprimentos: pocoes e comida (player:updateSupplyTracker), cargas de runa e municao (player:pegarSuprimentos,
 	    contadas no C++).
 	O valor do loot e dos suprimentos o cliente calcula com os precos de NPC dos graficos do Tibia 15.25.
-	O nome do arquivo importa: os scripts carregam em ordem alfabetica, e o onDropLoot daqui precisa rodar depois do
-	loot extra (boosted, calendario, prey, gemas) e antes do autoloot (vip_lootfoc.lua).
+	O onDropLoot daqui roda com indice 9: depois do loot extra (boosted, calendario, prey, gemas, indice 0) e antes
+	do autoloot (vip_lootfoc.lua, indice 10).
 ]]
 
 local OPCODE = 222
@@ -105,7 +105,7 @@ morte.onDropLoot = function(monster, corpse)
 			o.lookFeet or 0, o.lookAddons or 0}, i = itens}
 	end
 end
-morte:register()
+morte:register(9) -- depois do loot extra (indice 0) e antes do autoloot (vip_lootfoc.lua, indice 10)
 
 -- ------------------------------------------------------------------ loot pego do corpo
 local function chamar(obj, metodo)

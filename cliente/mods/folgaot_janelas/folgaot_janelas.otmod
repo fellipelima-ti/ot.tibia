@@ -1,6 +1,6 @@
 Module
   name: folgaot_janelas
-  description: FolgaOt - janelas oficiais (Bencaos, Highscores e Analytics) no servidor 8.60
+  description: FolgaOt - janelas oficiais (Bencaos, Highscores, Analytics e Quick Loot) no servidor 8.60
   author: FolgaOt
   website: https://github.com/fellipelima-ti/ot.tibia
   sandboxed: true
