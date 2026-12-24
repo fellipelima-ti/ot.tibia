@@ -62,7 +62,12 @@ mkdir -p "$SITE/templates/folgaot"
 cp -rn "$SITE/templates/kathrine/images" "$SITE/templates/folgaot/" 2> /dev/null || true
 cp -r "$DIR/site/templates/folgaot/." "$SITE/templates/folgaot/"
 # paginas do MyAAC reescritas para o FolgaOt (informacoes do servidor e estagios de experiencia, lidos do config.lua)
-cp "$DIR/site/paginas-sistema/"*.php "$SITE/system/pages/"
+for f in "$DIR/site/paginas-sistema/"*.php; do
+	case "$(basename "$f")" in
+		countries.conf.php) cp "$f" "$SITE/system/countries.conf.php" ;; # paises em portugues no cadastro
+		*) cp "$f" "$SITE/system/pages/" ;;
+	esac
+done
 cp "$DIR/site/icone/favicon.png" "$SITE/images/folgaot-icone.png"
 cp "$DIR/site/icone/favicon.ico" "$DIR/site/icone/apple-touch-icon.png" "$SITE/"
 # textos de "conta criada" e "personagem criado" em portugues e com o nome do servidor
@@ -236,6 +241,11 @@ INSERT INTO myaac_settings (name, \`key\`, value) VALUES ('core', 'template', 'f
 	# troca as noticias de exemplo do MyAAC (so se ainda forem as de exemplo)
 	mysql --default-character-set=utf8mb4 "$DB_NOME" -e "UPDATE myaac_news SET title = 'Bem-vindo ao FolgaOt!', body = '<p>O FolgaOt está no ar: o Tibia atual no protocolo 8.60. Crie sua conta, baixe o cliente na página <b>Baixar cliente</b> e venha jogar.</p><p>Veja o que tem de novo em <b>FolgaOt &raquo; Sistemas do FolgaOt</b>.</p>' WHERE type = 1 AND body LIKE '%MyAAC is just READY%';
 DELETE FROM myaac_news WHERE type = 2 AND body LIKE '%my-aac.org%';"
+	# aviso (uma vez): cliente instalado antes do dominio com HTTPS precisa ser baixado de novo
+	if [ -z "$(mysql "$DB_NOME" -N -e "SELECT id FROM myaac_news WHERE title = 'Baixe o cliente novo do FolgaOt' LIMIT 1")" ]; then
+		mysql --default-character-set=utf8mb4 "$DB_NOME" -e "INSERT INTO myaac_news (title, body, type, date, category, player_id, last_modified_by, last_modified_date, comments, article_text, article_image, hide)
+			VALUES ('Baixe o cliente novo do FolgaOt', '<p>Se o seu cliente fica parado em <b>Carregando...</b> na abertura, baixe o instalador de novo na página <b>Baixar cliente</b> e instale por cima (as suas configurações ficam guardadas). O cliente novo já vem com o piso de Thais, o aviso de level e a atualização automática pelo site.</p>', 1, UNIX_TIMESTAMP(), 1, 0, 0, UNIX_TIMESTAMP(), '', '', '', 0);" 2> /dev/null || true
+	fi
 	# menu Biblioteca: Monstros e Magias (sites instalados antes delas)
 	for PAG in "monstros:Monstros" "magias:Magias"; do
 		LINK="${PAG%%:*}"; NOME="${PAG#*:}"
