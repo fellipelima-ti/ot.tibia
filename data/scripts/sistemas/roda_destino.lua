@@ -14,7 +14,7 @@
 	Magias melhoradas (fatias "spell" cheias, grau 1 e 2): +% de dano, roubo de vida/mana da magia, mana mais barata, alvo
 	extra, area maior e duracao (as magias do Canary perguntam com upgradeSpellsWOD e getWheelSpellAdditional*).
 	Gemas (vessel): data/scripts/sistemas/roda_gemas.lua (RODA_OT.efeitosGemas soma os efeitos aqui).
-	Ainda sem efeito: reducao de recarga das magias e os perks especiais (Battle Instinct...).
+	Fase 3: recarga menor nas magias melhoradas e os especiais de cada vocacao (special_1 e special_2), veja abaixo.
 	Dados: KV do personagem (scoped "roda": "pontos", "cap" e "giftOfLife").
 ]]
 
@@ -79,15 +79,15 @@ local MAGIAS_RODA = {
 }
 -- [magia] = {[grau] = {dano %, rouboVida %, rouboMana %, manaMenos %, alvo, area, duracao}}
 local EFEITOS = {
-	["Front Sweep"] = {{rv = 5}, {dano = 14}}, ["Groundshaker"] = {{dano = 12.5}, {}},
-	["Chivalrous Challenge"] = {{mana = 20}, {alvo = 1}}, ["Intense Wound Cleansing"] = {{}, {}},
+	["Front Sweep"] = {{rv = 5}, {dano = 14}}, ["Groundshaker"] = {{dano = 12.5}, {cd = 2}},
+	["Chivalrous Challenge"] = {{mana = 20}, {alvo = 1}}, ["Intense Wound Cleansing"] = {{}, {cd = 300}},
 	["Fierce Berserk"] = {{mana = 30}, {dano = 10}},
-	["Sharpshooter"] = {{}, {}}, ["Strong Ethereal Spear"] = {{}, {dano = 38}},
-	["Divine Dazzle"] = {{alvo = 1}, {duracao = 4}}, ["Swift Foot"] = {{}, {}},
+	["Sharpshooter"] = {{}, {cd = 6}}, ["Strong Ethereal Spear"] = {{cd = 2}, {dano = 38}},
+	["Divine Dazzle"] = {{alvo = 1}, {duracao = 4, cd = 4}}, ["Swift Foot"] = {{}, {}},
 	["Divine Caldera"] = {{mana = 20}, {dano = 8.5}},
-	["Magic Shield"] = {{}, {}}, ["Sap Strength"] = {{area = true}, {}}, ["Energy Wave"] = {{dano = 5}, {area = true}},
+	["Magic Shield"] = {{}, {cd = 4}}, ["Sap Strength"] = {{area = true}, {cd = 6}}, ["Energy Wave"] = {{dano = 5}, {area = true}},
 	["Great Fire Wave"] = {{}, {dano = 5}}, ["Any_Focus_Mage_Spell"] = {{dano = 5}, {}},
-	["Strong Ice Wave"] = {{rm = 3}, {dano = 10}}, ["Mass Healing"] = {{}, {area = true}}, ["Nature's Embrace"] = {{}, {}},
+	["Strong Ice Wave"] = {{rm = 3}, {dano = 10}}, ["Mass Healing"] = {{}, {area = true}}, ["Nature's Embrace"] = {{}, {cd = 10}},
 	["Terra Wave"] = {{dano = 6.5}, {rv = 5}}, ["Heal Friend"] = {{mana = 10}, {}},
 	["Mass Spirit Mend"] = {{}, {area = true}}, ["Mystic Repulse"] = {{}, {dano = 40}},
 	["Chained Penance"] = {{alvo = 1}, {alvo = 2}}, ["Flurry of Blows"] = {{rv = 5}, {dano = 12}},
@@ -264,8 +264,18 @@ local function aplicar(player)
 			end
 		end
 	end
+	-- especiais: fatias special_1 e special_2 cheias
+	local especiais = {}
+	if voc > 0 then
+		for i, f in ipairs(FATIAS) do
+			local n = tonumber(f[3]:match("^special_(%d)$"))
+			if n and pts[i] >= f[1] then
+				especiais[n] = true
+			end
+		end
+	end
 	RODA_OT.ativos[player:getGuid()] = {mitigacao = mitig, rouboVida = rv, rouboMana = rm, estagios = estagios,
-		revelacao = revelacao, graus = graus, danoCura = danoCura, gema = gem}
+		revelacao = revelacao, graus = graus, danoCura = danoCura, gema = gem, voc = voc, especiais = especiais}
 	return {vida = vida, mana = mana, cap = cap, mitigacao = mitig, skill = skill, rouboVida = rv, rouboMana = rm,
 		estagios = estagios, revelacao = revelacao, graus = graus, danoCura = danoCura}
 end
@@ -459,28 +469,59 @@ RODA_OT.magiaFoco = {["Great Fire Wave"] = true, ["Hell's Core"] = true, ["Rage 
 
 -- embrulha o onCastSpell de cada magia: guarda qual magia esta saindo (para o dano e o roubo da magia) e devolve a
 -- mana que a roda deixa mais barata
+-- O spell:register() move a magia para dentro do servidor e o objeto do script deixa de valer: magia:name() falha
+-- na hora de lancar. Por isso o nome, o id, a mana e a runa sao guardados quando a magia e configurada.
+local dadosMagia = setmetatable({}, {__mode = "k"}) -- objeto da magia -> {nome, id, mana, runa}
+do
+	for campo, chave in pairs({name = "nome", id = "id", mana = "mana", runeId = "runa", cooldown = "recarga"}) do
+		local original = Spell[campo]
+		if original then
+			Spell[campo] = function(self, valor, ...)
+				if valor ~= nil then
+					local d = dadosMagia[self]
+					if not d then
+						d = {}
+						dadosMagia[self] = d
+					end
+					d[chave] = valor
+				end
+				return original(self, valor, ...)
+			end
+		end
+	end
+end
+RODA_OT.dadosMagia = dadosMagia
+
 do
 	local mt = rawgetmetatable("Spell")
 	local anterior = mt.__newindex
 	mt.__newindex = function(self, key, value)
 		if key == "onCastSpell" and type(value) == "function" then
 			local magia, original = self, value
+			local d = dadosMagia[magia]
+			if not d then
+				d = {}
+				dadosMagia[magia] = d
+			end
 			value = function(creature, variant, ...)
 				local player = creature and creature:isPlayer() and creature or nil
 				if not player then
 					return original(creature, variant, ...)
 				end
-				local ok, nome = pcall(function() return magia:name() end)
-				nome = ok and nome or nil
+				local nome = d.nome
 				local id = player:getId()
 				lancando[id] = nome
+				RODA_OT.runa[id] = tonumber(d.runa) and tonumber(d.runa) > 0 or nil
 				local r = original(creature, variant, ...)
 				lancando[id] = nil
+				RODA_OT.runa[id] = nil
+				if r and nome then
+					RODA_OT.depoisDeLancar(player, d, nome)
+				end
 				if r and nome then
 					local menos = efeitoMagia(player:getGuid(), nome, "mana") or 0
 					if menos > 0 then
-						local ok2, custo = pcall(function() return magia:mana() end)
-						custo = ok2 and tonumber(custo) or 0
+						local custo = tonumber(d.mana) or 0
 						if custo > 0 then
 							player:addMana(math.floor(custo * menos / 100))
 						end
@@ -492,6 +533,158 @@ do
 		return anterior(self, key, value)
 	end
 end
+
+-- ============ fase 3: recarga das magias melhoradas e os especiais da roda ============
+-- especiais (texto da roda do cliente): [vocacao] = {special_1, special_2}
+--   knight: Battle Instinct (+6 escudo e +1 melee por criatura colada, de 5 a 8) / Battle Healing (cura por criatura
+--           desafiada, pelo escudo; dobro abaixo de 60% de vida, triplo abaixo de 30%)
+--   paladin: Positional Tactics (+3 distancia sem monstro colado; senao +3 magic level) / Ballistic Mastery (+2% de
+--           dano com arco)
+--   sorcerer: Runic Mastery (runa: 25% de chance de +10% de magic level, aqui +15% no dano da runa) / Focus Mastery
+--           (+35% no proximo dano de magia ate 12 s depois de uma magia de foco)
+--   druid: Healing Link (curar alguem com Nature's Embrace ou Heal Friend cura voce em 10% do que curou) / Runic Mastery
+RODA_OT.runa = {}
+local foco = {}
+local SUBID_ESPECIAL = SUBID + 10
+local FOCO_MAGIAS = {["Expose Weakness"] = true, ["Sap Strength"] = true}
+local DESAFIO_MAGIAS = {["Challenge"] = true, ["Chivalrous Challenge"] = true}
+
+local function temEspecial(a, voc, n)
+	return a and a.voc == voc and a.especiais and a.especiais[n]
+end
+
+function RODA_OT.depoisDeLancar(player, magia, nome)
+	local guid, id = player:getGuid(), player:getId()
+	local a = RODA_OT.ativos[guid]
+	if not a then
+		return
+	end
+	-- recarga menor: o servidor poe a recarga depois desta funcao (Player::comecarRecarga); ajusta logo em seguida
+	local cd = efeitoMagia(guid, nome, "cd") or 0
+	local normal = tonumber(magia.recarga) or 0
+	if cd > 0 and normal > 0 then
+		addEvent(function(pid, n, ms)
+			local p = Player(pid)
+			if p then
+				p:recargaMagia(n, ms)
+			end
+		end, 0, id, nome, math.max(1000, normal - cd * 1000))
+	end
+	-- Battle Healing (knight, special_2)
+	if temEspecial(a, 1, 2) and DESAFIO_MAGIAS[nome] then
+		local n = 0
+		for _, c in ipairs(Game.getSpectators(player:getPosition(), false, false, 2, 2, 2, 2)) do
+			if c:isMonster() and not c:getMaster() then n = n + 1 end
+		end
+		if n > 0 then
+			local cura = n * math.max(1, player:getEffectiveSkillLevel(SKILL_SHIELD))
+			local pct = player:getHealth() / math.max(1, player:getMaxHealth())
+			if pct < 0.3 then cura = cura * 3 elseif pct < 0.6 then cura = cura * 2 end
+			player:addHealth(cura)
+		end
+	end
+	-- Focus Mastery (sorcerer, special_2): a proxima magia de dano em 12 s sai 35% mais forte
+	if temEspecial(a, 3, 2) and FOCO_MAGIAS[nome] then
+		foco[id] = os.time() + 12
+	end
+end
+
+-- dano: Runic Mastery, Ballistic Mastery e Focus Mastery
+SISTEMA_DANO.ataque[#SISTEMA_DANO.ataque + 1] = function(player, monstro, d)
+	local a = RODA_OT.ativos[player:getGuid()]
+	if not a then
+		return
+	end
+	local id, mult = player:getId(), 1
+	if RODA_OT.runa[id] and (temEspecial(a, 3, 1) or temEspecial(a, 4, 2)) and math.random(100) <= 25 then
+		mult = mult + 0.15
+	end
+	if temEspecial(a, 2, 2) then
+		local arma = player:getSlotItem(CONST_SLOT_LEFT) or player:getSlotItem(CONST_SLOT_RIGHT)
+		local nome = arma and arma:getName():lower() or ""
+		if nome:find("bow") and not nome:find("crossbow") then
+			mult = mult + 0.02
+		end
+	end
+	local magia = lancando[id]
+	if magia and foco[id] and temEspecial(a, 3, 2) and not FOCO_MAGIAS[magia] then
+		if os.time() <= foco[id] then
+			mult = mult + 0.35
+		end
+		foco[id] = nil
+	end
+	if mult > 1 then
+		d.p = d.p * mult
+		d.s = d.s * mult
+	end
+end
+
+-- Battle Instinct (knight, special_1) e Positional Tactics (paladin, special_1): conferidos a cada 2 segundos
+local function bonusPosicao(player, a)
+	local colados = 0
+	for _, c in ipairs(Game.getSpectators(player:getPosition(), false, false, 1, 1, 1, 1)) do
+		if c:isMonster() and not c:getMaster() then colados = colados + 1 end
+	end
+	local cond = Condition(CONDITION_ATTRIBUTES, CONDITIONID_DEFAULT)
+	cond:setParameter(CONDITION_PARAM_SUBID, SUBID_ESPECIAL)
+	cond:setParameter(CONDITION_PARAM_TICKS, 3000)
+	if temEspecial(a, 1, 1) then
+		if colados < 5 then
+			player:removeCondition(CONDITION_ATTRIBUTES, CONDITIONID_DEFAULT, SUBID_ESPECIAL)
+			return
+		end
+		local b = math.min(colados, 8) - 4
+		cond:setParameter(CONDITION_PARAM_SKILL_SHIELD, 6 * b)
+		cond:setParameter(CONDITION_PARAM_SKILL_MELEE, b)
+	elseif temEspecial(a, 2, 1) then
+		if colados == 0 then
+			cond:setParameter(CONDITION_PARAM_SKILL_DISTANCE, 3)
+		else
+			cond:setParameter(CONDITION_PARAM_STAT_MAGICPOINTS, 3)
+		end
+	else
+		return
+	end
+	player:addCondition(cond)
+end
+
+local especiaisRelogio = GlobalEvent("RodaEspeciais")
+function especiaisRelogio.onThink(interval)
+	for guid, a in pairs(RODA_OT.ativos) do
+		if temEspecial(a, 1, 1) or temEspecial(a, 2, 1) then
+			local player = Player(guid)
+			if player then
+				bonusPosicao(player, a)
+			end
+		end
+	end
+	return true
+end
+especiaisRelogio:interval(2000)
+especiaisRelogio:register()
+
+-- Healing Link (druid, special_1): curar outra pessoa com Nature's Embrace ou Heal Friend cura voce em 10%
+local curaLink = CreatureEvent("RodaHealingLink")
+function curaLink.onHealthChange(creature, attacker, primaryDamage, primaryType, secondaryDamage, secondaryType, origin)
+	if primaryType == COMBAT_HEALING and attacker and attacker:isPlayer() and attacker ~= creature then
+		local magia = lancando[attacker:getId()]
+		if (magia == "Nature's Embrace" or magia == "Heal Friend") and temEspecial(RODA_OT.ativos[attacker:getGuid()], 4, 1) then
+			local parte = math.floor(math.abs(primaryDamage) * 0.1)
+			if parte > 0 then
+				addEvent(function(pid, v) local p = Player(pid) if p then p:addHealth(v) end end, 0, attacker:getId(), parte)
+			end
+		end
+	end
+	return primaryDamage, primaryType, secondaryDamage, secondaryType
+end
+curaLink:register()
+
+local curaLinkLogin = CreatureEvent("RodaHealingLinkLogin")
+function curaLinkLogin.onLogin(player)
+	player:registerEvent("RodaHealingLink")
+	return true
+end
+curaLinkLogin:register()
 
 -- as magias do Canary perguntam a roda por estas funcoes (antes eram so stubs em data/scripts/lib/canary_magias.lua)
 function Player.revelationStageWOD(self, nome)
