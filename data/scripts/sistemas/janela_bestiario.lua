@@ -271,7 +271,8 @@ local function cyOverview(player, classe, ids)
 	local l = {}
 	for _, info in ipairs(escolhidos) do
 		if info.total then
-			l[#l + 1] = {id = info.raceId, currentLevel = nivelCy(info, prog[tostring(info.raceId)] or 0), creatureAnimusMasteryBonus = 0}
+			local animus = ANIMUS_OT and ANIMUS_OT.tem(player, info.nome) and 10 or 0
+			l[#l + 1] = {id = info.raceId, currentLevel = nivelCy(info, prog[tostring(info.raceId)] or 0), creatureAnimusMasteryBonus = animus}
 		end
 	end
 	return l
@@ -290,7 +291,9 @@ local function cyMonstro(player, id)
 	local d = {id = info.raceId, ocorrence = info.ocorrencia or 0, difficulty = info.estrelas or 0, killCounter = n,
 		thirdDifficulty = info.primeiro or 0, secondUnlock = info.segundo or 0, lastProgressKillCount = info.total,
 		currentLevel = nivel, maxHealth = 0, experience = 0, speed = 0, armor = 0, mitigation = 0, charmValue = info.charms or 0,
-		attackMode = 0, combat = {}, loot = {}, location = info.locais or "", AnimusMasteryPoints = 0, AnimusMasteryBonus = 0}
+		attackMode = 0, combat = {}, loot = {}, location = info.locais or "",
+		AnimusMasteryPoints = ANIMUS_OT and ANIMUS_OT.tem(player, info.nome) and 1 or 0,
+		AnimusMasteryBonus = ANIMUS_OT and ANIMUS_OT.tem(player, info.nome) and 10 or 0}
 	if nivel >= 2 then
 		d.maxHealth, d.experience, d.speed, d.armor = mt:maxHealth(), mt:experience(), mt:baseSpeed(), mt:armor()
 		d.mitigation = math.floor(mt:defense() / 10)

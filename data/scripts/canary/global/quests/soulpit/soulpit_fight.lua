@@ -100,8 +100,8 @@ function soulPitAction.onUse(player, item, fromPosition, target, toPosition, isH
 		SoulPit.zone:removeMonsters()
 
 		for _, player in pairs(SoulPit.zone:getPlayers()) do
+			-- FolgaOt: a mensagem em portugues sai do addAnimusMastery (data/scripts/sistemas/animus.lua)
 			player:addAnimusMastery(monsterName)
-			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("You have defeated the core of the %s soul and unlocked its animus mastery!", monsterName))
 		end
 
 		SoulPit.zone:removePlayers()
