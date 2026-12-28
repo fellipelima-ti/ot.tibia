@@ -18,9 +18,9 @@ on:
   workflow_dispatch:
     inputs:
       servidor:
-        description: "Endereco do servidor do jogo (IP ou dominio)"
-        default: "folgaot.tech"
-        required: true
+        description: "Endereco do servidor do jogo (vazio: o mesmo do cliente do Windows, do site)"
+        default: ""
+        required: false
       site:
         description: "Endereco do site (atualizacao automatica dos arquivos do jogo)"
         default: "https://folgaot.tech"
@@ -71,11 +71,24 @@ jobs:
       - name: Dados do cliente do FolgaOt (mods, modules e graficos 15.25 ajustados)
         env:
           FOLGAOT_SEM_EXE: "1"
-          # no push (sem inputs) valem os padroes: folgaot.tech e https://folgaot.tech
+          # no push (sem inputs) vale o site https://folgaot.tech
           FOLGAOT_ATUALIZADOR: ${{ format('{0}/atualizar_cliente.php', inputs.site || 'https://folgaot.tech') }}
         run: |
           set -euo pipefail
-          sudo -E bash folgaot/cliente/montar-cliente.sh "$GITHUB_WORKSPACE/dados" "${{ inputs.servidor || 'folgaot.tech' }}" 7171
+          # endereco e porta do jogo: os mesmos do cliente do Windows (o publicar-cliente.sh grava no site
+          # downloads/host.txt e downloads/porta.txt). O dominio pode passar por proxy (Cloudflare), que nao leva a
+          # porta do jogo: no celular dava "conexao encerrada por tempo limite (ERRO 110)"
+          SITE="${{ inputs.site || 'https://folgaot.tech' }}"
+          SERVIDOR="${{ inputs.servidor }}"
+          PORTA=7171
+          if [ -z "$SERVIDOR" ] || [ "$SERVIDOR" = "folgaot.tech" ]; then
+            SERVIDOR="$(curl -fsS --max-time 20 "$SITE/downloads/host.txt" | tr -d '[:space:]' || true)"
+            P="$(curl -fsS --max-time 20 "$SITE/downloads/porta.txt" | tr -d '[:space:]' || true)"
+            if [[ "$P" =~ ^[0-9]+$ ]]; then PORTA="$P"; fi
+          fi
+          if [ -z "$SERVIDOR" ] || [[ "$SERVIDOR" == *"<"* ]]; then SERVIDOR="189.24.41.165"; fi
+          echo "servidor do jogo: $SERVIDOR porta $PORTA"
+          sudo -E bash folgaot/cliente/montar-cliente.sh "$GITHUB_WORKSPACE/dados" "$SERVIDOR" "$PORTA"
           sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE/dados"
           # o pacote do Android leva os dados do FolgaOt no lugar dos do OTClient
           rm -rf otc/data otc/modules otc/mods otc/init.lua
@@ -225,7 +238,7 @@ jobs:
           name: Cliente FolgaOt para Android
           body: |
             Cliente do FolgaOt para celular Android (64 e 32 bits), com os graficos do Tibia 15.25.
-            Servidor: ${{ inputs.servidor || 'folgaot.tech' }}. Instale o FolgaOt.apk (permita "instalar apps de fontes desconhecidas").
+            Conecta no mesmo servidor do cliente do Windows. Instale o FolgaOt.apk (permita "instalar apps de fontes desconhecidas").
           files: |
             pacote/FolgaOt.apk
             pacote/FolgaOt-versao.txt
