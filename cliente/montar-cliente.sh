@@ -82,6 +82,9 @@ fi
 # Sem bot do OTClient: o OTClient traz o mod game_bot (painel Bot); no FolgaOt o unico bot permitido e o Assistente
 # (mods/folgaot_assistente, Ctrl+J)
 rm -rf "$DEST/mods/game_bot"
+# janela oficial da Forja: no 8.60 ela se descarrega ao entrar no jogo e da erro no terminal ("ForgeController");
+# a Forja do FolgaOt usa a janela propria (mods/folgaot_forja)
+rm -rf "$DEST/modules/game_forge"
 echo "   bot do OTClient removido (o Assistente do FolgaOt faz cura, combate, suporte e cavebot)"
 
 # fala de NPC com parentese colado numa palavra destacada, como "({sim})", quebrava o console (o jogador nao via nada)
