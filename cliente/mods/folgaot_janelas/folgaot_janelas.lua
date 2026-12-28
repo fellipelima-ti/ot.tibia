@@ -199,6 +199,9 @@ local function aoTaskBoard(protocol, opcode, buffer)
     signalcall(g_game.onBountyTaskData, d.cab or {}, lista(d.monstros), lista(d.talisma))
   elseif p.action == 'semana' then
     signalcall(g_game.onWeeklyTaskData, d.cab or {}, lista(d.monstros), lista(d.itens))
+  elseif p.action == 'soulseals' then
+    -- a lista vem do !soulseal (data/scripts/sistemas/quadro_tarefas.lua); nome e aparencia saem dos dados do cliente
+    signalcall(g_game.onSoulsealsData, lista(d.itens))
   elseif p.action == 'preferidos' then
     local racas = {}
     for _, r in ipairs(lista(d.racas)) do racas[#racas + 1] = tonumber(r) end
@@ -341,7 +344,7 @@ local function ligar()
   ponte('bountyPreferredAction', function(acao, slot, raca)
     enviarTB('preferido', {acao = tonumber(acao) or 0, slot = tonumber(slot) or 0, raca = tonumber(raca) or 0})
   end)
-  ponte('soulsealFightAction', function() avisoTB('No FolgaOt as lutas de alma ficam no Soul Pit (use uma soul core).') end)
+  ponte('soulsealFightAction', function(raca) enviarTB('soulseal', {raca = tonumber(raca) or 0}) end)
   ponte('sendRequestUsefulThings', function()
     if modules.game_shop and modules.game_shop.toggle then modules.game_shop.toggle() end
   end)

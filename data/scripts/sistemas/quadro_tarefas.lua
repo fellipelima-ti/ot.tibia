@@ -15,6 +15,9 @@
 	"qualquer criatura") e 6 de entregar itens de criaturas. Cada tarefa feita da experiencia, pontos de tarefa e
 	1 soulseal.
 
+	Soulseals (!soulseal): lutar contra a alma de uma criatura custa soulseals e da a soul core dela (Soul Pit).
+	Multiplicador da semana: x1, x2, x3, x5, x8 nos pontos e soulseals conforme as tarefas ja feitas.
+
 	Shop: a loja das tarefas de caca (tarefas_caca.lua), com os mesmos pontos de tarefa.
 
 	Abates: folgaotAoAbater (abates.lua), todo jogador que causou dano conta. Dados no KV ("quadro" e "semana").
@@ -262,18 +265,29 @@ local function comecarSemana(player, dif)
 	return true
 end
 
+local concluidas
+
+-- multiplicador da barra "Weekly Progress": pelas tarefas feitas antes desta (0-3 x1, 4-7 x2, 8-11 x3, 12-15 x5, 16+ x8)
+local function multiplicador(feitas)
+	if feitas >= 16 then return 8 elseif feitas >= 12 then return 5 elseif feitas >= 8 then return 3 elseif feitas >= 4 then return 2 end
+	return 1
+end
+
 local function premiarSemana(player, s, abate)
+	local a, e = concluidas(s)
+	local mult = multiplicador(math.max(0, a + e - 1)) -- a tarefa que acabou de ser feita ja esta na conta
 	local xp = abate and s.xpAbate or s.xpEntrega
-	local pts = abate and SEMANA.pontosAbate[s.dif] or SEMANA.pontosEntrega
+	local pts = (abate and SEMANA.pontosAbate[s.dif] or SEMANA.pontosEntrega) * mult
 	player:addExperience(xp, true)
 	darPontosTarefa(player, pts)
 	s.pontos = s.pontos + pts
-	s.selos = s.selos + 1
-	kv(player, "quadro"):set("selos", (tonumber(kv(player, "quadro"):get("selos")) or 0) + 1)
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("[Task Board] Tarefa da semana feita: +%d de experiencia, +%d pontos de tarefa e 1 soulseal.", xp, pts))
+	s.selos = s.selos + mult
+	kv(player, "quadro"):set("selos", (tonumber(kv(player, "quadro"):get("selos")) or 0) + mult)
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("[Task Board] Tarefa da semana feita (x%d): +%d de experiencia, +%d pontos de tarefa e %d soulseal%s.",
+		mult, xp, pts, mult, mult > 1 and "s" or ""))
 end
 
-local function concluidas(s)
+function concluidas(s)
 	local a, e = 0, 0
 	if s.qualquer.total > 0 and s.qualquer.cur >= s.qualquer.total then a = a + 1 end
 	for _, t in ipairs(s.abates) do if t.cur >= t.total then a = a + 1 end end
@@ -467,6 +481,64 @@ local function acaoPreferido(player, acao, n, r)
 	gravarBounty(player, b)
 end
 
+-- ------------------------------------------------------------------ soulseals (!soulseal / janela oficial)
+-- Lutar contra a alma de uma criatura: custa soulseals (10 por estrela de dificuldade) e da a soul core dela,
+-- que comeca a luta no obelisco do Soul Pit (scripts do Canary). Criatura ja dominada (animus.lua) fica marcada.
+local soulCores
+local function listaSoulCores()
+	if not soulCores then
+		soulCores = {}
+		for _, it in ipairs(Game.getSoulCoreItems and Game.getSoulCoreItems() or {}) do
+			local nome = it:getName():sub(1, -11)
+			local info = BESTIARIO_OT and BESTIARIO_OT.porNome and BESTIARIO_OT.porNome[nome:lower()]
+			if info and info.raceId and info.raceId > 0 then
+				soulCores[#soulCores + 1] = {raca = info.raceId, nome = nome, item = it:getId(), custo = math.max(1, tonumber(info.estrelas) or 1) * 10}
+			end
+		end
+	end
+	return soulCores
+end
+
+local function selos(player) return tonumber(kv(player, "quadro"):get("selos")) or 0 end
+
+function Q.enviarSoulseals(player)
+	local itens = {}
+	for _, c in ipairs(listaSoulCores()) do
+		local feito = ANIMUS_OT and ANIMUS_OT.tem and ANIMUS_OT.tem(player, c.nome)
+		itens[#itens + 1] = {raceId = c.raca, soulsealPoints = c.custo, done = feito and 1 or 0}
+	end
+	enviarSaldos(player)
+	enviarJanela(player, OPCODE, "soulseals", {itens = itens})
+end
+
+local function lutarSoulseal(player, r)
+	for _, c in ipairs(listaSoulCores()) do
+		if c.raca == r then
+			if ANIMUS_OT and ANIMUS_OT.tem and ANIMUS_OT.tem(player, c.nome) then
+				return aviso(player, "Voce ja dominou a alma de " .. c.nome .. ".")
+			end
+			if selos(player) < c.custo then
+				return aviso(player, string.format("Faltam soulseals: custa %d e voce tem %d.", c.custo, selos(player)))
+			end
+			local item = Game.createItem(c.item, 1)
+			if not item or player:addItemEx(item) ~= RETURNVALUE_NOERROR then
+				if item then item:remove() end
+				return aviso(player, "Sem espaco ou capacidade na mochila para a soul core.")
+			end
+			kv(player, "quadro"):set("selos", selos(player) - c.custo)
+			aviso(player, string.format("Voce recebeu a %s (%d soulseals). Use no obelisco do Soul Pit para lutar.", ItemType(c.item):getName(), c.custo))
+			return
+		end
+	end
+end
+
+local soulsealCmd = TalkAction("!soulseal")
+function soulsealCmd.onSay(player, words, param)
+	Q.enviarSoulseals(player)
+	return false
+end
+soulsealCmd:register()
+
 -- ------------------------------------------------------------------ acoes da janela
 local acoesBounty = {
 	[4] = function(player) end, -- pedir dados
@@ -523,6 +595,11 @@ JANELAS_OT[OPCODE] = function(player, acao, d)
 			gravarBounty(player, b)
 		end
 		enviarBounty(player)
+	elseif acao == "soulseal" then
+		lutarSoulseal(player, tonumber(d.raca) or 0)
+		enviarSaldos(player)
+	elseif acao == "soulseals" then
+		Q.enviarSoulseals(player)
 	elseif acao == "preferido" then
 		acaoPreferido(player, tonumber(d.acao) or 0, tonumber(d.slot) or 0, tonumber(d.raca) or 0)
 		enviarPreferidos(player)
