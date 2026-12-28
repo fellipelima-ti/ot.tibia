@@ -389,6 +389,26 @@ local function montar()
 		end
 	end
 
+	-- Treino: exercise weapons (usadas no exercise dummy da casa ou dos treinadores)
+	categoria("Treino", 10, CAT_ITEM)
+	local TREINO = {
+		{"sword", 28552, 35279, 35285}, {"axe", 28553, 35280, 35286}, {"club", 28554, 35281, 35287},
+		{"bow", 28555, 35282, 35288}, {"rod", 28556, 35283, 35289}, {"wand", 28557, 35284, 35290},
+		{"shield", 44065, 44066, 44067}, {"wraps", 50293, 50294, 50295},
+	}
+	local TREINO_PRECO = {8, 25, 180}
+	for nivel = 1, 3 do
+		for _, t in ipairs(TREINO) do
+			local it = ItemType(t[nivel + 1])
+			if it and it:getId() ~= 0 then
+				local cargas = math.max(1, it:getCharges())
+				oferta("Treino", CAT_ITEM, (it:getName():gsub("^%l", string.upper)), it:getId(), TREINO_PRECO[nivel], 1,
+					string.format("%s com %d cargas. Use num exercise dummy (casa ou treinadores) para treinar a skill sem parar.", it:getName(), cargas),
+					darItemId(it:getId(), cargas))
+			end
+		end
+	end
+
 	-- Outfits completos (os 2 addons, para os dois sexos)
 	local existe = looktypesDoServidor()
 	local outfits = {}
@@ -450,7 +470,7 @@ local function montar()
 		end
 		emFaixas("Decora\231\245es", STORE_CASA.decoracoes, "Decora\231\227o para a sua casa.")
 		emFaixas("M\243veis", STORE_CASA.moveis, "M\243vel para a sua casa.")
-		casa("Upgrades da casa", STORE_CASA.upgrades, "Funciona de verdade: caixa de correio, santu\225rio de imbuement e santu\225rio de recompensa di\225ria.")
+		casa("Upgrades da casa", STORE_CASA.upgrades, "Funciona de verdade: caixa de correio, santu\225rio de imbuement, santu\225rio de recompensa di\225ria e boneco de treino (use exercise weapons nele; Demon, Ferumbras e Monk treinam 10% mais r\225pido).")
 		categoria("Casks e kegs", 13, CAT_ITEM, "Casa")
 		for _, lista in ipairs({STORE_CASA.casks, STORE_CASA.kegs}) do
 			for _, k in ipairs(lista) do
@@ -475,6 +495,14 @@ local function montar()
 		oferta("Utilidades", CAT_EXTRA, "Gold Converter", conv:getId(), 2, 1,
 			"Use para trocar o seu dinheiro: 100 gold viram 1 platinum, 100 platinum viram 1 crystal (e o contr\225rio se usar numa pilha).",
 			darItemId(conv:getId(), math.max(1, conv:getCharges())))
+	end
+	-- ferramentas multiuso (faca, corda, pa, picareta, machete, pe-de-cabra, colher, foice)
+	for _, id in ipairs({9594, 9596, 9598}) do
+		local it = ItemType(id)
+		if it and it:getId() ~= 0 then
+			oferta("Utilidades", CAT_EXTRA, (it:getName():gsub("(%a)([%w]*)", function(a, b) return a:upper() .. b end)), id, 20, 1,
+				"Ferramenta multiuso: serve de faca, corda, pa, picareta, machete, pe-de-cabra, colher e foice.", darItemId(id, 1))
+		end
 	end
 	oferta("Utilidades", CAT_EXTRA, "Troca de sexo", "Sex_Change", 40, 1,
 		"Troca o sexo do personagem (os outfits continuam seus).",

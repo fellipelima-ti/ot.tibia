@@ -244,6 +244,10 @@ STORE_CASA = {
 		{"Workbench", 35163, 1, 30},
 	},
 	upgrades = {
+		{"Exercise Dummy", 28558, 1, 60},
+		{"Demon Exercise Dummy", 28561, 1, 80},
+		{"Ferumbras Exercise Dummy", 28559, 1, 80},
+		{"Monk Exercise Dummy", 28563, 1, 80},
 		{"Daily Reward Shrine", 25721, 1, 50},
 		{"Gilded Imbuing Shrine", 25183, 1, 67},
 		{"Imbuing Shrine", 25175, 1, 50},
