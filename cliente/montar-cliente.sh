@@ -43,6 +43,10 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$DEST"
 
+if [ -n "${FOLGAOT_SEM_EXE:-}" ]; then
+	# so os dados (init.lua, data, modules, mods): usado pelo workflow do Android (.github/workflows/cliente-android.yml)
+	echo ">> [2/5] Sem o executavel do Windows (FOLGAOT_SEM_EXE): so os dados do cliente."
+else
 echo ">> [2/5] Baixando o OTClient $VERSAO do FolgaOt (executavel para Windows, com os graficos do Tibia 15)..."
 if ! curl -sSfL -o "$TMP/otc.zip" "$EXE_URL"; then
 	echo "ERRO: nao achei o executavel em $EXE_URL"
@@ -50,6 +54,7 @@ if ! curl -sSfL -o "$TMP/otc.zip" "$EXE_URL"; then
 	exit 1
 fi
 unzip -o -q "$TMP/otc.zip" -d "$DEST"
+fi
 
 echo ">> [3/5] Baixando as pastas data, modules e mods do OTClient $VERSAO..."
 git clone -q --depth 1 -b "$VERSAO" "$SRC_URL" "$TMP/src" 2> /dev/null
