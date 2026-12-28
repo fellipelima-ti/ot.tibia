@@ -286,7 +286,37 @@ local function atualizacaoErro(msg)
     atualizacaoFim()
 end
 
+-- celular (Android): o app em si (APK) nao se atualiza por aqui; o site diz a versao mais nova do APK e, se a deste
+-- celular for outra, aparece um aviso com o link (copiado: o Android nao abre link a partir do jogo)
+function folgaotCelular()
+    return g_app.getOs() == 'android' or tostring(g_window.getPlatformType()):find('ANDROID') ~= nil
+end
+
+local function avisarAppNovo(apk)
+    if not folgaotCelular() or type(apk) ~= 'table' or type(apk.version) ~= 'string' or apk.version == '' then
+        return
+    end
+    local minha = g_resources.fileExists('/folgaot-apk.txt') and g_resources.readFileContents('/folgaot-apk.txt'):gsub('%s+', '') or ''
+    if minha == apk.version then
+        return
+    end
+    local link = type(apk.page) == 'string' and apk.page or (type(apk.url) == 'string' and apk.url or '')
+    local function mostrar()
+        if aberturaAtualizando or abertura then
+            return scheduleEvent(mostrar, 1000)
+        end
+        pcall(function() g_window.setClipboardText(link) end)
+        pcall(displayInfoBox, 'Nova versao do FolgaOt',
+            'Saiu uma versao nova do app FolgaOt para celular.\n\nBaixe em: ' .. link ..
+            '\n(o link ja foi copiado: cole no navegador)\n\nDesinstale este app antes de instalar o novo.')
+    end
+    scheduleEvent(mostrar, 2000)
+end
+
 local function atualizar(dados)
+    if type(dados) == 'table' then
+        pcall(avisarAppNovo, dados.apk)
+    end
     if type(dados) ~= 'table' or type(dados.files) ~= 'table' or type(dados.url) ~= 'string' then
         return atualizacaoErro(type(dados) == 'table' and dados.error or 'resposta invalida')
     end
@@ -323,6 +353,17 @@ local function atualizar(dados)
     local function baixarArquivo(i, tentativas)
         local item = baixar[i]
         if not item then
+            if folgaotCelular() then
+                -- no celular o app nao se reinicia sozinho (o Android nao deixa): grava e pede para abrir de novo
+                atualizacaoTexto('Atualizacao instalada! O FolgaOt vai fechar: abra de novo para jogar.')
+                scheduleEvent(function()
+                    if #nomes > 0 then
+                        g_resources.updateFiles(nomes)
+                    end
+                    scheduleEvent(function() g_app.exit() end, 5000)
+                end, 300)
+                return
+            end
             atualizacaoTexto('Atualizacao baixada. Reiniciando o cliente...')
             scheduleEvent(function()
                 if #nomes > 0 then

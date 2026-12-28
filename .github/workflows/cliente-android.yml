@@ -81,12 +81,14 @@ jobs:
           rm -rf otc/data otc/modules otc/mods otc/init.lua
           cp -r dados/data dados/modules dados/mods dados/init.lua otc/
           cp dados/folgaot-versao.txt otc/ 2>/dev/null || true
+          # versao do APK (o app compara com a do site e avisa quando sair outra)
+          echo "${GITHUB_RUN_NUMBER}-${GITHUB_SHA::7}" > otc/folgaot-apk.txt
           du -sh otc/data otc/modules otc/mods
 
       - name: Nome, id e icone do FolgaOt no app
         run: |
           sudo apt-get install -y -qq python3-pil > /dev/null
-          python3 folgaot/cliente/android/preparar_android.py otc/android folgaot/site/icone/favicon.png
+          FOLGAOT_VERSAO_APP="${GITHUB_RUN_NUMBER}" python3 folgaot/cliente/android/preparar_android.py otc/android folgaot/site/icone/favicon.png
 
       - name: JDK ${{ env.JAVA_VERSION }}
         uses: actions/setup-java@v4
@@ -173,7 +175,7 @@ jobs:
                   for p in sorted(raiz.rglob('*')):
                       if p.is_file():
                           z.write(p, p.as_posix())
-              for p in (Path('init.lua'), Path('otclientrc.lua'), Path('cacert.pem'), Path('config.ini'), Path('folgaot-versao.txt')):
+              for p in (Path('init.lua'), Path('otclientrc.lua'), Path('cacert.pem'), Path('config.ini'), Path('folgaot-versao.txt'), Path('folgaot-apk.txt')):
                   if p.exists():
                       z.write(p, p.as_posix())
           print(f'{saida}: {saida.stat().st_size // (1024 * 1024)} MB')
@@ -207,6 +209,7 @@ jobs:
           set -euo pipefail
           mkdir -p pacote
           cp "$(find otc/android/app/build/outputs/apk/release -maxdepth 1 -name '*.apk' | head -n 1)" pacote/FolgaOt.apk
+          cp otc/folgaot-apk.txt pacote/FolgaOt-versao.txt
           ls -la pacote
 
       - name: Guardar como artefato
@@ -223,4 +226,6 @@ jobs:
           body: |
             Cliente do FolgaOt para celular Android (64 e 32 bits), com os graficos do Tibia 15.25.
             Servidor: ${{ inputs.servidor || 'folgaot.tech' }}. Instale o FolgaOt.apk (permita "instalar apps de fontes desconhecidas").
-          files: pacote/FolgaOt.apk
+          files: |
+            pacote/FolgaOt.apk
+            pacote/FolgaOt-versao.txt

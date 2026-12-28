@@ -28,6 +28,11 @@ g = open(gradle, encoding='utf-8').read()
 g2 = g.replace('applicationId = "com.github.otclient"', 'applicationId = "tech.folgaot.cliente"')
 if g2 == g:
     sys.exit('nao achei o applicationId em ' + gradle)
+# numero de versao: sobe a cada compilacao (o Android so instala por cima uma versao maior)
+num = os.environ.get('FOLGAOT_VERSAO_APP', '')
+if num.isdigit():
+    g2 = re.sub(r'versionCode = \d+', 'versionCode = ' + num, g2)
+    g2 = re.sub(r'versionName = "[^"]*"', 'versionName = "1.' + num + '"', g2)
 open(gradle, 'w', encoding='utf-8').write(g2)
 
 # icone: PNG em cada densidade (o icone adaptativo do OTClient sai)

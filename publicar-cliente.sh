@@ -147,6 +147,8 @@ echo "$PORTA" > "$PASTA/porta.txt"
 APK_URL="https://github.com/fellipelima-ti/ot.tibia/releases/download/cliente-android/FolgaOt.apk"
 if curl -sSfL --max-time 600 -o "$PASTA/FolgaOt.apk.novo" "$APK_URL"; then
 	mv -f "$PASTA/FolgaOt.apk.novo" "$PASTA/FolgaOt.apk"
+	curl -sSfL --max-time 60 -o "$PASTA/apk-versao.txt.novo" "${APK_URL%/*}/FolgaOt-versao.txt" \
+		&& mv -f "$PASTA/apk-versao.txt.novo" "$PASTA/apk-versao.txt" || rm -f "$PASTA/apk-versao.txt.novo"
 	echo "   cliente Android: /downloads/FolgaOt.apk ($(du -h "$PASTA/FolgaOt.apk" | cut -f1))"
 else
 	rm -f "$PASTA/FolgaOt.apk.novo"

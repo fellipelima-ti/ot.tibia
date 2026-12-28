@@ -34,4 +34,12 @@ $ret = [
 if (strpos($plataforma, 'WIN32') === 0 && !empty($m['binary'])) {
 	$ret['binary'] = $m['binary'];
 }
+// celular (Android): versao mais nova do APK (publicar-cliente.sh grava downloads/apk-versao.txt); o app avisa e
+// mostra o link quando a dele for outra (o APK nao se atualiza sozinho)
+$versaoApk = __DIR__ . '/downloads/apk-versao.txt';
+if (stripos($plataforma, 'ANDROID') !== false && is_file($versaoApk)) {
+	$base = ($https ? 'https' : 'http') . '://' . $host;
+	$ret['apk'] = ['version' => trim(file_get_contents($versaoApk)), 'url' => $base . '/downloads/FolgaOt.apk',
+		'page' => $base . '/?subtopic=baixar'];
+}
 responder($ret);
