@@ -142,6 +142,16 @@ mv -f "$PASTA/FolgaOt-Instalador.exe.novo" "$PASTA/FolgaOt-Instalador.exe"
 cp "$TMP/FolgaOt/folgaot-versao.txt" "$PASTA/versao.txt"
 echo "$HOST" > "$PASTA/host.txt"
 echo "$PORTA" > "$PASTA/porta.txt"
+# cliente para celular (Android): o APK sai do workflow "Cliente Android FolgaOt" no Release cliente-android do GitHub;
+# uma copia fica no proprio site (/downloads/FolgaOt.apk). Se o GitHub nao responder, a pagina usa o link do GitHub.
+APK_URL="https://github.com/fellipelima-ti/ot.tibia/releases/download/cliente-android/FolgaOt.apk"
+if curl -sSfL --max-time 600 -o "$PASTA/FolgaOt.apk.novo" "$APK_URL"; then
+	mv -f "$PASTA/FolgaOt.apk.novo" "$PASTA/FolgaOt.apk"
+	echo "   cliente Android: /downloads/FolgaOt.apk ($(du -h "$PASTA/FolgaOt.apk" | cut -f1))"
+else
+	rm -f "$PASTA/FolgaOt.apk.novo"
+	echo "   (APK do Android nao baixado agora; a pagina Baixar cliente aponta para o GitHub)"
+fi
 chown -R www-data:www-data "$PASTA"
 
 # a pagina "Baixar cliente" do tema (caso o site tenha sido instalado antes dela mudar)

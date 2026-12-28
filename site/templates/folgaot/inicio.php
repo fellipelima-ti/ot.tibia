@@ -65,7 +65,8 @@ $fiSistemas = [
 		<p>O Tibia de hoje no 8.60: o mapa atual, os monstros, as quests e os sistemas novos, com cliente próprio e experiência rápida no começo.</p>
 		<div class="fo-ini-botoes">
 			<a class="fo-botao fo-botao-vermelho" href="<?php echo getLink('account/create'); ?>">Criar conta grátis</a>
-			<a class="fo-botao fo-botao-dourado" href="<?php echo getLink('baixar'); ?>">Baixar cliente</a>
+			<a class="fo-botao fo-botao-dourado" href="<?php echo getLink('baixar'); ?>">Baixar para Windows</a>
+			<a class="fo-botao fo-botao-dourado" href="<?php echo getLink('baixar'); ?>#android">&#128241; Baixar para Android</a>
 		</div>
 	</div>
 	<div class="fo-ini-status">
