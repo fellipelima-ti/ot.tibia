@@ -63,6 +63,22 @@ if ($temZip) {
 		<p>O download ainda não foi publicado. Fale com a equipe.</p>
 <?php endif; ?>
 	</div>
+	<div class="fo-card fo-card-dourado">
+		<h3>FolgaOt no celular (Android) &middot; beta</h3>
+		<p>O mesmo cliente, com os gráficos do Tibia atual, joystick na tela e botões de toque. Para celulares Android de 64 bits.</p>
+		<p style="text-align:center;margin:14px 0;">
+			<a href="https://github.com/fellipelima-ti/ot.tibia/releases/download/cliente-android/FolgaOt.apk"
+			   style="display:inline-block;padding:12px 28px;font-size:16px;font-weight:bold;color:#2b1a00;text-decoration:none;border-radius:8px;background:linear-gradient(#ffe27a,#e0a526);border:1px solid #8a5d10;">
+				Baixar FolgaOt.apk (Android)
+			</a>
+		</p>
+		<ol>
+			<li>Baixe o <b>FolgaOt.apk</b> no celular e abra.</li>
+			<li>Se o Android pedir, permita <b>instalar apps desta fonte</b>.</li>
+			<li>Abra o FolgaOt e entre com a conta criada aqui no site.</li>
+		</ol>
+		<p style="font-size:12px;opacity:.8;">Na primeira vez o app prepara os gráficos (cerca de 100 MB), o que leva alguns segundos. Os arquivos do jogo se atualizam sozinhos, como no computador.</p>
+	</div>
 	<div class="fo-card">
 		<h3>Tibia 8.60 original</h3>
 		<p>Também funciona, mas com os gráficos antigos, sem montarias e sem as janelas dos sistemas (use os comandos, como <code>!prey</code> e <code>!bestiario</code>).</p>
