@@ -218,7 +218,14 @@ pcall(function()
     abertura = g_ui.createWidget('UIWidget', root)
     abertura:fill('parent')
     aberturaLogo = g_ui.createWidget('UIWidget', abertura)
-    local largura = math.min(900, math.floor(root:getWidth() * 0.7))
+    -- tamanhos pela tela: no celular (tela deitada e baixa) o logo e o emblema tem que caber na altura
+    local larguraTela, alturaTela = root:getWidth(), root:getHeight()
+    if larguraTela <= 0 or alturaTela <= 0 then
+        local tam = g_window.getSize()
+        larguraTela, alturaTela = tam.width, tam.height
+    end
+    local largura = math.min(900, math.floor(larguraTela * 0.7), math.floor(alturaTela * 0.32 * 900 / 303))
+    local emblema = math.max(32, math.min(96, math.floor(alturaTela * 0.14)))
     aberturaLogo:setSize({width = largura, height = math.floor(largura * 303 / 900)})
     aberturaLogo:addAnchor(AnchorHorizontalCenter, 'parent', AnchorHorizontalCenter)
     aberturaLogo:addAnchor(AnchorVerticalCenter, 'parent', AnchorVerticalCenter)
@@ -233,10 +240,10 @@ pcall(function()
     aberturaTexto:setText('Carregando...')
     -- emblema do FolgaOt girando enquanto o cliente abre
     aberturaEmblema = g_ui.createWidget('UIWidget', abertura)
-    aberturaEmblema:setSize({width = 96, height = 96})
+    aberturaEmblema:setSize({width = emblema, height = emblema})
     aberturaEmblema:addAnchor(AnchorHorizontalCenter, 'parent', AnchorHorizontalCenter)
     aberturaEmblema:addAnchor(AnchorTop, 'prev', AnchorBottom)
-    aberturaEmblema:setMarginTop(18)
+    aberturaEmblema:setMarginTop(math.min(18, math.floor(alturaTela * 0.03)))
     aberturaEmblema:setImageSource('/images/folgaot_emblema')
     local angulo = 0
     local function girar()

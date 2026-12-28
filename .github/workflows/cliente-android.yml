@@ -13,7 +13,8 @@ on:
   push:
     paths:
       - ".github/workflows/cliente-android.yml"
-      - "cliente/android/**"
+      - "cliente/**"
+      - "site/icone/**"
   workflow_dispatch:
     inputs:
       servidor:
