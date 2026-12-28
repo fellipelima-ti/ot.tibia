@@ -5,7 +5,7 @@ monster.name = "Spyrat"
 monster.description = "You see a spyrat"
 monster.experience = 3750
 monster.outfit = {
-	lookTypeEx = 30378,
+	lookType = 21, -- FolgaOt: o desenho de item (lookTypeEx) nao existe nos graficos do Tibia 15.25
 }
 
 monster.health = 3000
