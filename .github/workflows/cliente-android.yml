@@ -36,14 +36,15 @@ env:
   CMAKE_VERSION: "3.22.1"
   COMPILE_SDK: "36"
   BUILD_TOOLS_VERSION: "36.0.0"
-  CI_ANDROID_ABIS: "arm64-v8a"
+  # 64 bits e 32 bits: muitos celulares mais simples rodam Android de 32 bits mesmo com processador de 64
+  CI_ANDROID_ABIS: "arm64-v8a,armeabi-v7a"
   LUAJIT_COMMIT: "d0e88930ddde28ff662503f9f20facf34f7265aa"
   VCPKG_ROOT: ${{ github.workspace }}/otc/vcpkg
   VCPKG_FEATURE_FLAGS: versions,binarycaching
 
 jobs:
   android:
-    name: APK (arm64)
+    name: APK (arm64 e armeabi-v7a)
     runs-on: ubuntu-latest
     steps:
       - name: Codigo do FolgaOt
@@ -219,6 +220,6 @@ jobs:
           tag_name: cliente-android
           name: Cliente FolgaOt para Android
           body: |
-            Cliente do FolgaOt para celular Android (arm64), com os graficos do Tibia 15.25.
+            Cliente do FolgaOt para celular Android (64 e 32 bits), com os graficos do Tibia 15.25.
             Servidor: ${{ inputs.servidor || 'folgaot.tech' }}. Instale o FolgaOt.apk (permita "instalar apps de fontes desconhecidas").
           files: pacote/FolgaOt.apk

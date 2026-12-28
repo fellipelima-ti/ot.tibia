@@ -33,7 +33,7 @@ $ehAndroid = stripos($_SERVER['HTTP_USER_AGENT'] ?? '', 'android') !== false;
 <?php function folgaCartaoAndroid($apkLink, $apkInfo) { ?>
 	<div class="fo-card fo-card-dourado" id="android">
 		<h3>FolgaOt no celular (Android) &middot; beta</h3>
-		<p>O mesmo cliente, com os gráficos do Tibia atual, joystick na tela e botões de toque. Para celulares Android de 64 bits.</p>
+		<p>O mesmo cliente, com os gráficos do Tibia atual, joystick na tela e botões de toque. Para celulares Android 5 ou mais novo.</p>
 		<p style="text-align:center;margin:14px 0;">
 			<a href="<?php echo $apkLink; ?>" download
 			   style="display:inline-block;padding:12px 28px;font-size:16px;font-weight:bold;color:#2b1a00;text-decoration:none;border-radius:8px;background:linear-gradient(#ffe27a,#e0a526);border:1px solid #8a5d10;">
