@@ -70,6 +70,31 @@ for f in "$DIR/site/paginas-sistema/"*.php; do
 done
 cp "$DIR/site/icone/favicon.png" "$SITE/images/folgaot-icone.png"
 cp "$DIR/site/icone/favicon.ico" "$DIR/site/icone/apple-touch-icon.png" "$SITE/"
+# Monk (9) e Exalted Monk (10): o MyAAC acha a vocacao promovida somando 4 (Sorcerer 1 -> 5); o Monk nao segue essa conta
+python3 - "$SITE/system/pages/highscores.php" "$SITE/system/templates/highscores.html.twig" "$SITE/system/pages/online.php" \
+	"$SITE/system/templates/online.html.twig" <<'PYMONK' || echo "   AVISO: nao consegui ajustar o Monk no ranking/online"
+import sys
+trocas = {
+	sys.argv[1]: [
+		("\t\t\t$add_vocs = [$id];\n", "\t\t\t$add_vocs = [$id];\n\t\t\tif ($id == 9 && isset($configVocations[10])) $add_vocs[] = 10; // Monk -> Exalted Monk\n"),
+		("while (isset($configVocations[$i])) {", "while (isset($configVocations[$i]) && $i <= 8) {"),
+	],
+	sys.argv[2]: [("{% for i in 0..config.vocations_amount %}", "{% for i in (0..config.vocations_amount)|merge(config.vocations[9] is defined ? [9] : []) %}")],
+	sys.argv[3]: [("$vocations[($player['vocation'] > $settingVocationsAmount ? $player['vocation'] - $settingVocationsAmount : $player['vocation'])]++;",
+		"$vocations[((int)$player['vocation'] >= 9 ? 9 : ($player['vocation'] > $settingVocationsAmount ? $player['vocation'] - $settingVocationsAmount : $player['vocation']))]++;")],
+	sys.argv[4]: [("{% for i in 1..config.vocations_amount %}", "{% for i in (1..config.vocations_amount)|merge(config.vocations[9] is defined ? [9] : []) %}")],
+}
+for arq, lista in trocas.items():
+	t = open(arq, encoding='utf-8').read()
+	for a, b in lista:
+		if b in t:
+			continue
+		if a not in t:
+			print('   AVISO: trecho nao encontrado em ' + arq)
+			continue
+		t = t.replace(a, b)
+	open(arq, 'w', encoding='utf-8').write(t)
+PYMONK
 # textos de "conta criada" e "personagem criado" em portugues e com o nome do servidor
 python3 - "$SITE/system/pages/account/create.php" "$SITE/system/src/CreateCharacter.php" "$SITE/system/pages/account/login.php" \
 	"$SITE/system/pages/account/confirm-email.php" "$SITE/system/pages/account/resend-email-verify.php" \
@@ -231,13 +256,23 @@ PRONTO=0
 if [ -n "$(mysql -N -e "SHOW TABLES FROM \`$DB_NOME\` LIKE 'myaac_settings';" 2> /dev/null)" ]; then
 	# so o tema do FolgaOt, fuso do Brasil, as imagens dos itens geradas acima e as cidades do mapa (personagem novo em Thais)
 	mysql --default-character-set=utf8mb4 "$DB_NOME" -e "DELETE FROM myaac_settings WHERE name = 'core' AND \`key\` IN ('template', 'template_allow_change', 'date_timezone',
-	'account_countries_most_popular', 'online_datacenter', 'meta_description', 'meta_keywords', 'meta_favicon', 'item_images_url', 'item_images_extension', 'character_towns', 'towns');
+	'account_countries_most_popular', 'online_datacenter', 'meta_description', 'meta_keywords', 'meta_favicon', 'item_images_url', 'item_images_extension', 'character_towns', 'towns',
+	'vocations', 'character_samples');
 INSERT INTO myaac_settings (name, \`key\`, value) VALUES ('core', 'template', 'folgaot'), ('core', 'template_allow_change', 'false'),
 ('core', 'date_timezone', 'America/Sao_Paulo'), ('core', 'account_countries_most_popular', 'br,pt,us'), ('core', 'online_datacenter', 'Brasil'),
 ('core', 'meta_description', 'FolgaOt: o Tibia atual no 8.60. Mapa, monstros, quests e sistemas do Tibia de hoje, com cliente próprio e Assistente.'),
 ('core', 'meta_keywords', 'folgaot, tibia, ot server, otserv, tibia 8.60, servidor de tibia, mmorpg'),
 ('core', 'meta_favicon', '/images/folgaot-icone.png'), ('core', 'item_images_url', '/images/items/'), ('core', 'item_images_extension', '.png'),
+('core', 'vocations', 'None, Sorcerer, Druid, Paladin, Knight, Master Sorcerer, Elder Druid, Royal Paladin, Elite Knight, Monk, Exalted Monk'),
+('core', 'character_samples', '1=Sorcerer Sample\n2=Druid Sample\n3=Paladin Sample\n4=Knight Sample\n9=Monk Sample'),
 ('core', 'character_towns', '8'), ('core', 'towns', '0=Sem cidade\n1=Dawnport Tutorial\n2=Dawnport\n3=Rookgaard\n4=Island of Destiny\n5=Ab''Dendriel\n6=Carlin\n7=Kazordoon\n8=Thais\n9=Venore\n10=Ankrahmun\n11=Edron\n12=Farmine\n13=Darashia\n14=Liberty Bay\n15=Port Hope\n16=Svargrond\n17=Yalahar\n18=Gray Beach\n19=Krailos\n20=Rathleton\n21=Roshamuul\n22=Issavi\n24=Cobra Bastion\n25=Bounac\n26=Feyrist\n33=Blue Valley');"
+	# personagem-modelo do Monk (o cadastro copia dele): igual ao Knight Sample, com a vocacao 9
+	mysql "$DB_NOME" -e "INSERT INTO players (name, group_id, account_id, level, vocation, health, healthmax, experience, lookbody, lookfeet,
+	lookhead, looklegs, looktype, maglevel, mana, manamax, soul, town_id, posx, posy, posz, conditions, cap, sex)
+SELECT 'Monk Sample', group_id, account_id, 8, 9, 185, 185, 4200, lookbody, lookfeet, lookhead, looklegs, 128, 0, 90, 90, 100, town_id,
+	posx, posy, posz, conditions, 470, sex FROM players WHERE name = 'Knight Sample'
+	AND NOT EXISTS (SELECT 1 FROM (SELECT id FROM players WHERE name = 'Monk Sample') m) LIMIT 1;" \
+		|| echo "   AVISO: nao consegui criar o Monk Sample"
 	# troca as noticias de exemplo do MyAAC (so se ainda forem as de exemplo)
 	mysql --default-character-set=utf8mb4 "$DB_NOME" -e "UPDATE myaac_news SET title = 'Bem-vindo ao FolgaOt!', body = '<p>O FolgaOt está no ar: o Tibia atual no protocolo 8.60. Crie sua conta, baixe o cliente na página <b>Baixar cliente</b> e venha jogar.</p><p>Veja o que tem de novo em <b>FolgaOt &raquo; Sistemas do FolgaOt</b>.</p>' WHERE type = 1 AND body LIKE '%MyAAC is just READY%';
 DELETE FROM myaac_news WHERE type = 2 AND body LIKE '%my-aac.org%';"
