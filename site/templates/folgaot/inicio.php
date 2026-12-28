@@ -49,12 +49,14 @@ $fiQuando = function (int $t): string {
 	return 'há ' . (int)floor($d / 86400) . ' dia' . ($d >= 172800 ? 's' : '');
 };
 $fiSistemas = [
-	['⚔', 'Wheel of Destiny', 'A roda de talentos do Tibia atual, com gemas e revelações.'],
-	['🎯', 'Prey e Hunting Tasks', 'Bônus de experiência, dano e loot nos monstros que você escolher.'],
-	['📖', 'Bestiário e Charms', 'Cada monstro conta. Desbloqueie charms e veja tudo na Cyclopedia.'],
-	['🔥', 'Forja e Imbuements', 'Encante e melhore os seus itens como no Tibia de hoje.'],
-	['🤖', 'Assistente', 'Cavebot, cura e rotação de magias já no cliente: sem programa de fora.'],
-	['👑', 'Bosses e recompensas', 'Bosstiary, loot por jogador e os bosses do Tibia atual.'],
+	['☸', 'Wheel of Destiny', 'A roda de talentos do Tibia atual, com gemas, revelações e magias melhoradas.', 'personagem'],
+	['📋', 'Task Board', 'Tarefa do dia, tarefas da semana, talismã e soulseals, na janela oficial.', 'caca'],
+	['🎯', 'Prey e Hunting Tasks', 'Bônus de experiência, dano e loot nos monstros que você escolher.', 'caca'],
+	['🜂', 'Soul Pit', 'Vença a alma de uma criatura e ganhe experiência extra contra ela para sempre.', 'personagem'],
+	['🔥', 'Forja e Imbuements', 'Encante e melhore os seus itens como no Tibia de hoje.', 'itens'],
+	['📊', 'Analytics e Quick Loot', 'Lucro por hora, dano e cura na janela oficial; loot com Alt+Q.', 'caca'],
+	['🛡', 'Guerras de guild', 'Declare guerra, mate sem caveira e acompanhe o placar no jogo e no site.', 'pvp'],
+	['🤖', 'Assistente', 'Cavebot, cura e rotação de magias já no cliente: sem programa de fora.', 'conta'],
 ];
 ?>
 <section class="fo-ini-hero">
@@ -119,8 +121,8 @@ $fiSistemas = [
 <section class="fo-ini-bloco fo-ini-eventos">
 	<h2>Próximos eventos</h2>
 	<?php foreach ($fiEventos as $ev) { ?>
-		<p class="<?php echo $ev['hoje'] ? 'hoje' : ''; ?>"><b><?php echo htmlspecialchars(ucfirst($ev['quando'])); ?></b>
-			<span><?php echo htmlspecialchars(strtr($ev['texto'], ['Invasao' => 'Invasão', 'Dragoes' => 'Dragões', 'Demonios' => 'Demônios', 'experiencia' => 'experiência', 'Terca' => 'Terça'])); ?></span></p>
+		<p class="<?php echo $ev['hoje'] ? 'hoje' : ''; ?>"><b><?php echo htmlspecialchars(ucfirst(strtr($ev['quando'], ['sabado' => 'sábado', 'terca' => 'terça']))); ?></b>
+			<span><?php echo htmlspecialchars(strtr($ev['texto'], ['Invasao' => 'Invasão', 'Dragoes' => 'Dragões', 'Demonios' => 'Demônios', 'experiencia' => 'experiência', 'Terca' => 'Terça', 'Sabado' => 'Sábado', 'sabado' => 'sábado'])); ?></span></p>
 	<?php } ?>
 	<small class="fo-ini-vazio">Horário de Brasília · no jogo: !eventos</small>
 </section>
@@ -149,10 +151,10 @@ $fiSistemas = [
 </section>
 
 <section>
-	<h2>Só no FolgaOt</h2>
+	<h2>Só no FolgaOt <a class="fo-ini-mais" href="<?php echo getLink('sistemas'); ?>">todos os sistemas »</a></h2>
 	<div class="fo-ini-sistemas">
 		<?php foreach ($fiSistemas as $s) { ?>
-			<a href="<?php echo getLink('sistemas'); ?>"><span><?php echo $s[0]; ?></span><b><?php echo $s[1]; ?></b><small><?php echo $s[2]; ?></small></a>
+			<a href="<?php echo getLink('sistemas') . '#' . $s[3]; ?>"><span><?php echo $s[0]; ?></span><b><?php echo $s[1]; ?></b><small><?php echo $s[2]; ?></small></a>
 		<?php } ?>
 	</div>
 </section>

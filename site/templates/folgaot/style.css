@@ -441,7 +441,8 @@ body.fo-mag-aberto { overflow: hidden; }
 .fo-ini-bloco p small { margin-left: auto; color: var(--texto-fraco); font-size: 11px; }
 .fo-ini-mais { display: inline-block; margin-top: 6px; font-size: 12px; }
 .fo-ini-vazio { color: var(--texto-fraco); }
-.fo-ini-sistemas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+.fo-ini-sistemas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
+@media (max-width: 900px) { .fo-ini-sistemas { grid-template-columns: repeat(2, 1fr); } }
 .fo-ini-sistemas a { display: flex; flex-direction: column; gap: 2px; background: var(--painel-2); border: 1px solid var(--borda);
 	border-top: 3px solid var(--vermelho); border-radius: 6px; padding: 10px 12px; color: var(--texto); transition: transform .15s, border-color .15s; }
 .fo-ini-sistemas a:hover { transform: translateY(-2px); border-color: var(--dourado); text-decoration: none; }
@@ -468,3 +469,18 @@ body.fo-mag-aberto { overflow: hidden; }
 .fo-ini-eventos { margin-bottom: 12px; }
 .fo-ini-eventos p b { min-width: 150px; color: var(--texto); }
 .fo-ini-eventos p.hoje b { color: #4fd36b; }
+
+/* pagina Sistemas: indice por categoria e cartoes com "como usar" */
+.fo-sis-indice { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 4px 0 6px; }
+.fo-sis-indice a { background: var(--painel-2); border: 1px solid var(--borda); border-radius: 18px; padding: 5px 14px;
+	font-family: 'Cinzel', Georgia, serif; color: var(--dourado); transition: border-color .2s, transform .2s; }
+.fo-sis-indice a:hover { border-color: var(--dourado); transform: translateY(-1px); text-decoration: none; }
+.fo-sis-indice small { color: var(--texto-fraco); font-family: inherit; margin-left: 2px; }
+.fo-sis-titulo { margin: 22px 0 0; padding-bottom: 6px; border-bottom: 1px solid var(--borda); scroll-margin-top: 12px; }
+.fo-sis-card { display: flex; flex-direction: column; transition: transform .2s, border-color .2s; }
+.fo-sis-card:hover { transform: translateY(-2px); border-color: var(--dourado); }
+.fo-sis-card p { flex: 1; }
+.fo-sis-icone { display: inline-block; width: 26px; text-align: center; }
+.fo-sis-uso { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--borda); font-size: 12px; color: var(--texto-fraco); }
+.fo-ini-sistemas a { transition: transform .2s, border-color .2s; }
+section > h2 .fo-ini-mais { float: right; margin-top: 8px; font-family: Arial, sans-serif; }
