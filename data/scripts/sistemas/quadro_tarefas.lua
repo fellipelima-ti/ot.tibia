@@ -8,6 +8,9 @@
 	por dia ("Claim Daily"). Os pontos de bounty melhoram o talisma, que vale contra o monstro da tarefa ativa:
 	dano, roubo de vida, loot extra e chance de contar o abate em dobro no bestiario.
 
+	Preferred List: ate 5 espacos (o 1o gratis) com um monstro preferido (sai 6x mais nas ofertas) e um indesejado
+	(nunca sai); mudar custa 10 pontos de bounty.
+
 	Weekly (tarefas da semana, renovam na segunda-feira): escolha a dificuldade; 6 tarefas de matar (uma de
 	"qualquer criatura") e 6 de entregar itens de criaturas. Cada tarefa feita da experiencia, pontos de tarefa e
 	1 soulseal.
@@ -41,6 +44,12 @@ local TALISMA = {
 	{max = 10, base = 500, passo = 100}, -- abate em dobro no bestiario
 }
 local function custoTalisma(nivel) return 25 * (nivel + 1) end
+
+-- monstros preferidos e indesejados do bounty: 5 espacos (o 1o gratis), mudar custa pontos de bounty
+local PREF_ESPACOS = 5
+local PREF_PRECO = {[2] = 300, [3] = 600, [4] = 900, [5] = 1200}
+local PREF_CUSTO = 10
+local PREF_PESO = 6 -- um preferido entra 6 vezes no sorteio
 
 local SEMANA = {
 	qualquer = {300, 600, 1000, 1500},
@@ -116,6 +125,10 @@ local function bounty(player)
 		b = {dif = 1, ofertas = {}, ativa = 0, abates = 0, fichas = 3, diaFicha = 0, talisma = {0, 0, 0, 0}}
 	end
 	b.talisma = b.talisma or {0, 0, 0, 0}
+	b.pref = b.pref or {}
+	for i = 1, PREF_ESPACOS do
+		b.pref[i] = b.pref[i] or {p = 0, u = 0, aberto = i == 1}
+	end
 	return b
 end
 
@@ -130,7 +143,20 @@ local function novasOfertas(player, b)
 	local cfg = BOUNTY[b.dif]
 	-- metade da experiencia que os abates dao na hora (com o estagio de experiencia do level do jogador)
 	local estagio = (Game.getExperienceStage and Game.getExperienceStage(player:getLevel())) or 1
-	for _, c in ipairs(sortear(candidatos(b.dif, player), 3)) do
+	local lista, pref, indes = {}, {}, {}
+	for _, e in ipairs(b.pref or {}) do
+		if (e.p or 0) > 0 then pref[e.p] = true end
+		if (e.u or 0) > 0 then indes[e.u] = true end
+	end
+	for _, c in ipairs(candidatos(b.dif, player)) do
+		local r = raca(c.nome)
+		if not indes[r] then
+			for _ = 1, pref[r] and PREF_PESO or 1 do
+				lista[#lista + 1] = c
+			end
+		end
+	end
+	for _, c in ipairs(sortear(lista, 3)) do
 		local sorte = math.random(100)
 		local rar = sorte <= 5 and 2 or (sorte <= 30 and 1 or 0)
 		local abates = math.random(cfg.abates[1], cfg.abates[2])
@@ -377,6 +403,70 @@ function BESTIARIO_DOBRO(player, monstro)
 	return chance ~= nil and math.random(10000) <= chance * 100
 end
 
+-- ------------------------------------------------------------------ preferidos (janela "Preferred List")
+local todasRacas
+local function racasDisponiveis()
+	if not todasRacas then
+		todasRacas = {}
+		local vistas = {}
+		for _, c in ipairs(folgaotMonstrosDoMapa(3)) do
+			local r = raca(c.nome)
+			if r > 0 and not vistas[r] then
+				vistas[r] = true
+				todasRacas[#todasRacas + 1] = r
+			end
+		end
+	end
+	return todasRacas
+end
+
+local function enviarPreferidos(player)
+	local b = bounty(player)
+	local slots = {}
+	for i = 1, PREF_ESPACOS do
+		local e = b.pref[i]
+		slots[i] = {slot = i, locked = e.aberto and 0 or 1, preferred = e.p or 0, unwanted = e.u or 0, price = PREF_PRECO[i] or 0}
+	end
+	enviarJanela(player, OPCODE, "preferidos", {slots = slots, custo = PREF_CUSTO, racas = racasDisponiveis()})
+end
+
+-- acoes: 0 pedir, 1 comprar espaco, 2 por preferido, 3 por indesejado, 4 tirar preferido, 5 tirar indesejado
+local function acaoPreferido(player, acao, n, r)
+	if acao == 0 then return end
+	local b = bounty(player)
+	local e = b.pref[n]
+	if not e then return end
+	if acao == 1 then
+		if e.aberto then return end
+		local preco = PREF_PRECO[n] or 0
+		if pontosBounty(player) < preco then return aviso(player, string.format("Faltam pontos de bounty: custa %d.", preco)) end
+		darPontosBounty(player, -preco)
+		e.aberto = true
+	else
+		if not e.aberto then return aviso(player, "Compre esse espaco antes.") end
+		if pontosBounty(player) < PREF_CUSTO then return aviso(player, string.format("Faltam pontos de bounty: custa %d.", PREF_CUSTO)) end
+		if acao == 2 or acao == 3 then
+			local valida = false
+			for _, x in ipairs(racasDisponiveis()) do if x == r then valida = true break end end
+			if not valida then return end
+			for _, outro in ipairs(b.pref) do
+				if outro.p == r or outro.u == r then return aviso(player, "Esse monstro ja esta na lista.") end
+			end
+			if acao == 2 then e.p = r else e.u = r end
+		elseif acao == 4 then
+			if (e.p or 0) == 0 then return end
+			e.p = 0
+		elseif acao == 5 then
+			if (e.u or 0) == 0 then return end
+			e.u = 0
+		else
+			return
+		end
+		darPontosBounty(player, -PREF_CUSTO)
+	end
+	gravarBounty(player, b)
+end
+
 -- ------------------------------------------------------------------ acoes da janela
 local acoesBounty = {
 	[4] = function(player) end, -- pedir dados
@@ -433,6 +523,10 @@ JANELAS_OT[OPCODE] = function(player, acao, d)
 			gravarBounty(player, b)
 		end
 		enviarBounty(player)
+	elseif acao == "preferido" then
+		acaoPreferido(player, tonumber(d.acao) or 0, tonumber(d.slot) or 0, tonumber(d.raca) or 0)
+		enviarPreferidos(player)
+		enviarSaldos(player)
 	elseif acao == "talisma" then
 		local i = (tonumber(d.n) or -1) + 1
 		local b = bounty(player)

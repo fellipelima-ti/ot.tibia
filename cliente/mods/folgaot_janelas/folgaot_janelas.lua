@@ -199,6 +199,10 @@ local function aoTaskBoard(protocol, opcode, buffer)
     signalcall(g_game.onBountyTaskData, d.cab or {}, lista(d.monstros), lista(d.talisma))
   elseif p.action == 'semana' then
     signalcall(g_game.onWeeklyTaskData, d.cab or {}, lista(d.monstros), lista(d.itens))
+  elseif p.action == 'preferidos' then
+    local racas = {}
+    for _, r in ipairs(lista(d.racas)) do racas[#racas + 1] = tonumber(r) end
+    signalcall(g_game.onBountyPreferredData, lista(d.slots), tonumber(d.custo) or 0, racas)
   elseif p.action == 'loja' then
     signalcall(g_game.onTaskHuntingShopData, lista(d.itens))
   elseif p.action == 'compra' then
@@ -334,10 +338,8 @@ local function ligar()
   ponte('weeklyTaskAction', function(acao, n) enviarTB('semana', {acao = tonumber(acao) or 2, n = tonumber(n) or 0}) end)
   ponte('taskHuntingShopRequest', function() enviarTB('loja') end)
   ponte('taskHuntingShopPurchase', function(id) enviarTB('comprar', {n = tonumber(id) or 0}) end)
-  ponte('bountyPreferredAction', function(acao)
-    -- monstros preferidos/indesejados: ainda nao existem no FolgaOt
-    signalcall(g_game.onBountyPreferredData, {}, 0, {})
-    if tonumber(acao) ~= 0 then avisoTB('Monstros preferidos ainda nao existem no FolgaOt.') end
+  ponte('bountyPreferredAction', function(acao, slot, raca)
+    enviarTB('preferido', {acao = tonumber(acao) or 0, slot = tonumber(slot) or 0, raca = tonumber(raca) or 0})
   end)
   ponte('soulsealFightAction', function() avisoTB('No FolgaOt as lutas de alma ficam no Soul Pit (use uma soul core).') end)
   ponte('sendRequestUsefulThings', function()
