@@ -219,3 +219,14 @@ JANELAS_OT[OPCODE] = function(player, acao, d)
 		ranking(player, d or {})
 	end
 end
+
+-- ------------------------------------------------------------------ experiencia em 64 bits (opcode 225)
+-- O protocolo 8.60 manda a experiencia em 32 bits (o painel travava em 2.147.483.647). O cliente novo
+-- (mods/folgaot_janelas) pede 64 bits; a resposta vai antes das estatisticas novas, entao o cliente liga a
+-- leitura de 64 bits no ponto certo. Clientes antigos nao pedem e continuam com 32 bits.
+JANELAS_OT[225] = function(player, acao)
+	if acao == "ligar" and player.ligarExperiencia64 then
+		enviarJanela(player, 225, "ok", {})
+		player:ligarExperiencia64()
+	end
+end

@@ -1100,6 +1100,7 @@ class Player final : public Creature, public Cylinder
 
 		std::vector<OutfitEntry> outfits;
 		GuildWarVector guildWarVector;
+		bool experiencia64 = false; // FolgaOt: cliente le a experiencia em 64 bits (opcode 225)
 		std::map<uint16_t, uint32_t> suprimentosGastos; // FolgaOt: Analytics (player:pegarSuprimentos())
 
 		std::list<ShopInfo> shopItemList;

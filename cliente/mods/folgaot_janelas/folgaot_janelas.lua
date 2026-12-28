@@ -224,6 +224,27 @@ local function avisoTB(texto)
   end
 end
 
+-- experiencia em 64 bits (opcode 225, data/scripts/sistemas/janelas_oficiais.lua): o cliente pede, o servidor
+-- responde "ok" e so depois manda a experiencia em 64 bits; a leitura de 64 bits liga ao receber o "ok"
+local OPCODE_EXP = 225
+
+local function aoExperiencia(protocol, opcode, buffer)
+  local ok, p = pcall(function() return type(buffer) == 'table' and buffer or json.decode(buffer) end)
+  if ok and type(p) == 'table' and p.action == 'ok' and GameDoubleExperience then
+    g_game.enableFeature(GameDoubleExperience)
+  end
+end
+
+local function desligarExperiencia64()
+  if GameDoubleExperience and g_game.getClientVersion() < 1100 then
+    g_game.disableFeature(GameDoubleExperience)
+  end
+end
+
+local function aoSair()
+  desligarExperiencia64()
+end
+
 local function mostrarBotaoBencaos()
   local inv = modules.game_inventory
   if not inv then return end
@@ -240,6 +261,10 @@ end
 
 local function aoEntrar()
   bitsAntes = 0
+  if GameDoubleExperience and not g_game.getFeature(GameDoubleExperience) then
+    local protocolo = g_game.getProtocolGame()
+    if protocolo then protocolo:sendExtendedOpcode(OPCODE_EXP, json.encode({action = 'ligar', data = {}})) end
+  end
   qlRecebido = false
   scheduleEvent(function() enviarQL('listas') end, 1500)
   scheduleEvent(function() enviarTB('saldos') end, 2500)
@@ -357,7 +382,9 @@ function init()
   ProtocolGame.registerExtendedJSONOpcode(OPCODE_ANALYTICS, aoAnalytics)
   ProtocolGame.registerExtendedJSONOpcode(OPCODE_QL, aoQuickLoot)
   ProtocolGame.registerExtendedJSONOpcode(OPCODE_TB, aoTaskBoard)
-  connect(g_game, {onGameStart = aoEntrar})
+  ProtocolGame.registerExtendedJSONOpcode(OPCODE_EXP, aoExperiencia)
+  desligarExperiencia64()
+  connect(g_game, {onGameStart = aoEntrar, onGameEnd = aoSair})
   ligar()
   if g_game.isOnline() then aoEntrar() end
 end
@@ -367,6 +394,7 @@ function terminate()
   ProtocolGame.unregisterExtendedJSONOpcode(OPCODE_ANALYTICS)
   ProtocolGame.unregisterExtendedJSONOpcode(OPCODE_QL)
   ProtocolGame.unregisterExtendedJSONOpcode(OPCODE_TB)
-  disconnect(g_game, {onGameStart = aoEntrar})
+  ProtocolGame.unregisterExtendedJSONOpcode(OPCODE_EXP)
+  disconnect(g_game, {onGameStart = aoEntrar, onGameEnd = aoSair})
   desligar()
 end

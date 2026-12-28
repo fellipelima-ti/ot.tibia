@@ -2251,7 +2251,13 @@ void ProtocolGame::AddPlayerStats(NetworkMessage& msg)
 
 	msg.add<uint32_t>(player->getFreeCapacity());
 
-	msg.add<uint32_t>(std::min<uint32_t>(player->getExperience(), 0x7FFFFFFF));
+	// FolgaOt: o cliente novo pede a experiencia em 64 bits (opcode 225, player:ligarExperiencia64()); os outros
+	// recebem 32 bits com teto (antes o valor era cortado em 32 bits antes do teto e virava um numero errado)
+	if (player->experiencia64) {
+		msg.add<uint64_t>(player->getExperience());
+	} else {
+		msg.add<uint32_t>(static_cast<uint32_t>(std::min<uint64_t>(player->getExperience(), 0x7FFFFFFF)));
+	}
 
 	msg.add<uint16_t>(player->getLevel());
 	msg.addByte(player->getLevelPercent());

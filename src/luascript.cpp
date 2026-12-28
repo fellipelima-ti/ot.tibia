@@ -2551,6 +2551,7 @@ void LuaScriptInterface::registerFunctions()
 	registerMethod("Player", "recargaMagia", LuaScriptInterface::luaPlayerRecargaMagia);
 	registerMethod("Player", "recarregarGuerras", LuaScriptInterface::luaPlayerRecarregarGuerras);
 	registerMethod("Player", "pegarSuprimentos", LuaScriptInterface::luaPlayerPegarSuprimentos);
+	registerMethod("Player", "ligarExperiencia64", LuaScriptInterface::luaPlayerLigarExperiencia64);
 	registerMethod("Game", "getMounts", LuaScriptInterface::luaGameGetMounts);
 	registerMethod("Player", "addOutfitAddon", LuaScriptInterface::luaPlayerAddOutfitAddon);
 	registerMethod("Player", "removeOutfit", LuaScriptInterface::luaPlayerRemoveOutfit);
@@ -9472,6 +9473,21 @@ int LuaScriptInterface::luaPlayerBloquearGrupoMagia(lua_State* L)
 		return 1;
 	}
 	player->bloquearGrupo(getNumber<uint8_t>(L, 2), getNumber<int64_t>(L, 3));
+	pushBoolean(L, true);
+	return 1;
+}
+
+int LuaScriptInterface::luaPlayerLigarExperiencia64(lua_State* L)
+{
+	// player:ligarExperiencia64() - daqui em diante a experiencia vai em 64 bits e manda as estatisticas de novo.
+	// Chamar logo depois de responder o opcode 225: o cliente liga a leitura de 64 bits ao receber a resposta.
+	Player* player = getUserdata<Player>(L, 1);
+	if (!player) {
+		lua_pushnil(L);
+		return 1;
+	}
+	player->experiencia64 = true;
+	player->sendStats();
 	pushBoolean(L, true);
 	return 1;
 }
