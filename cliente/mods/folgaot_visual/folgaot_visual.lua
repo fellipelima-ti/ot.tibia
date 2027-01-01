@@ -4,6 +4,8 @@
 --   deserto: ar tremendo de calor e tom quente | gelo: neve caindo e tom frio | pantano: neblina leve
 --   caverna (andar abaixo do terreo): vinheta mais fechada | resto da superficie: padrao e, de vez em quando, chuva
 -- Contorno vermelho pulsando no monstro que esta sendo atacado.
+-- 2.5D: sombra oval no pe de cada criatura, sombra de nuvens passando no chao e efeito maquete (alto e pe da tela
+-- levemente desfocados, centro nitido).
 -- Ctrl+Shift+V liga/desliga (fica salvo). Tudo no cliente: nao muda nada no servidor.
 
 local PASTA = '/mods/folgaot_visual/shaders/'
@@ -17,6 +19,12 @@ local SHADERS = {
   chuva = {frag = 'chuva.frag'},
 }
 local ALVO = 'FolgaOt - alvo'
+
+-- sombras das criaturas (efeito anexado: imagem desenhada por baixo do boneco, acompanha quando anda)
+local SOMBRA = {id = 29701, img = '/mods/folgaot_visual/imagens/sombra', w = 36, h = 14}
+local SOMBRA_GRANDE = {id = 29702, img = '/mods/folgaot_visual/imagens/sombra_grande', w = 64, h = 22}
+local SOL = {x = 3, y = 1}  -- sombra um pouco para a direita e para baixo, como se o sol viesse do alto a esquerda
+local sombrasProntas = false
 
 -- pisos de cada regiao (ids do items.xml: sand / snow, ice / swamp, mud, swamp grass)
 local PISOS = {
@@ -145,6 +153,69 @@ local function atualizar()
   evento = scheduleEvent(atualizar, 1000)
 end
 
+local function registrarSombras()
+  if sombrasProntas or not g_attachedEffects then
+    return sombrasProntas
+  end
+  local ok = pcall(function()
+    for _, s in ipairs({SOMBRA, SOMBRA_GRANDE}) do
+      g_attachedEffects.registerByImage(s.id, 'folgaot_sombra_' .. s.id, s.img, true)
+    end
+  end)
+  sombrasProntas = ok
+  return ok
+end
+
+local function tirarSombra(c)
+  pcall(function()
+    c:detachEffectById(SOMBRA.id)
+    c:detachEffectById(SOMBRA_GRANDE.id)
+  end)
+end
+
+local function porSombra(c)
+  if not ligado or not sombrasProntas or not c then
+    return
+  end
+  pcall(function()
+    tirarSombra(c)
+    local tipo = c:getOutfit().type
+    if not tipo or tipo == 0 then
+      return -- invisivel ou virou item
+    end
+    local tt = g_things.getThingType(tipo, ThingCategoryCreature)
+    if not tt then
+      return
+    end
+    local largura = math.max(1, tt:getWidth())
+    local s = largura >= 2 and SOMBRA_GRANDE or SOMBRA
+    -- o boneco e desenhado a partir do quadrado da criatura, deslocado pela "displacement" do sprite:
+    -- centro dos pes = (32 - 16*largura - dx, 28 - dy) em relacao ao canto do quadrado
+    local cx = 32 - 16 * largura - tt:getDisplacementX() + SOL.x
+    local py = 28 - tt:getDisplacementY() + SOL.y
+    local efeito = g_attachedEffects.getById(s.id)
+    if efeito then
+      efeito:setOffset(-(cx - math.floor(s.w / 2)), -(py - math.floor(s.h / 2)))
+      efeito:setOnTop(false)
+      c:attachEffect(efeito)
+    end
+  end)
+end
+
+local function todasCriaturas(fn)
+  local jogador = g_game.getLocalPlayer()
+  local pos = jogador and jogador:getPosition()
+  if not pos then
+    return
+  end
+  local ok, lista = pcall(g_map.getSpectators, pos, true)
+  if ok and lista then
+    for _, c in ipairs(lista) do
+      fn(c)
+    end
+  end
+end
+
 local function limparAlvo()
   if alvoAtual then
     pcall(function() alvoAtual:setShader('') end)
@@ -164,6 +235,9 @@ local function comecar()
   if not ligado or not registrar() then
     return
   end
+  if registrarSombras() then
+    scheduleEvent(function() todasCriaturas(porSombra) end, 300)
+  end
   atual = nil
   if evento then
     removeEvent(evento)
@@ -177,6 +251,7 @@ local function parar()
     evento = nil
   end
   limparAlvo()
+  todasCriaturas(tirarSombra)
   usar(nil)
 end
 
@@ -203,6 +278,7 @@ function init()
   math.randomseed(os.time())
   proximaChuva = g_clock.seconds() + math.random(120, 600)
   connect(g_game, {onGameStart = comecar, onGameEnd = fimDeJogo, onAttackingCreatureChange = mudouAlvo})
+  connect(Creature, {onAppear = porSombra, onOutfitChange = porSombra})
   g_keyboard.bindKeyDown('Ctrl+Shift+V', alternar)
   if g_game.isOnline() then
     comecar()
@@ -211,6 +287,7 @@ end
 
 function terminate()
   disconnect(g_game, {onGameStart = comecar, onGameEnd = fimDeJogo, onAttackingCreatureChange = mudouAlvo})
+  disconnect(Creature, {onAppear = porSombra, onOutfitChange = porSombra})
   g_keyboard.unbindKeyDown('Ctrl+Shift+V', alternar)
   parar()
 end
