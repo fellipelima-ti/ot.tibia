@@ -232,13 +232,26 @@ jobs:
           path: pacote/FolgaOt.apk
 
       - name: Publicar no Release "cliente-android"
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: cliente-android
-          name: Cliente FolgaOt para Android
-          body: |
-            Cliente do FolgaOt para celular Android (64 e 32 bits), com os graficos do Tibia 15.25.
-            Conecta no mesmo servidor do cliente do Windows. Instale o FolgaOt.apk (permita "instalar apps de fontes desconhecidas").
-          files: |
-            pacote/FolgaOt.apk
-            pacote/FolgaOt-versao.txt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG=cliente-android
+          R="$GITHUB_REPOSITORY"
+          # cria o Release se ainda nao existir
+          gh release view "$TAG" -R "$R" > /dev/null 2>&1 || gh release create "$TAG" -R "$R" \
+            --title "Cliente FolgaOt para Android" \
+            --notes "Cliente do FolgaOt para celular Android (64 e 32 bits), com os graficos do Tibia 15.25. Instale o FolgaOt.apk (permita instalar apps de fontes desconhecidas)."
+          # o APK (grande) sobe primeiro, por cima do antigo e com ate 4 tentativas; so depois a versao.
+          # Se o APK falhar, o Release continua com o APK e a versao antigos, que combinam entre si.
+          ok=0
+          for t in 1 2 3 4; do
+            if gh release upload "$TAG" pacote/FolgaOt.apk --clobber -R "$R"; then ok=1; break; fi
+            echo "upload do APK falhou (tentativa $t), tentando de novo..."
+            sleep $((t * 20))
+          done
+          [ "$ok" = 1 ] || { echo "nao consegui publicar o APK"; exit 1; }
+          for t in 1 2 3 4; do
+            gh release upload "$TAG" pacote/FolgaOt-versao.txt --clobber -R "$R" && break
+            sleep 10
+          done
