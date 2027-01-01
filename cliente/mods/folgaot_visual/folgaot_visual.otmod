@@ -1,0 +1,12 @@
+Module
+  name: folgaot_visual
+  description: FolgaOt - visual com profundidade (vinheta e cor, clima por regiao, chuva, contorno no alvo)
+  author: FolgaOt
+  website: https://github.com/fellipelima-ti/ot.tibia
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1014
+  dependencies: [ game_shaders ]
+  scripts: [ folgaot_visual ]
+  @onLoad: init()
+  @onUnload: terminate()
