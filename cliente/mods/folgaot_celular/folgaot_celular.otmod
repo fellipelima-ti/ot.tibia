@@ -1,0 +1,11 @@
+Module
+  name: folgaot_celular
+  description: FolgaOt - ajustes da tela no celular (mapa 15x11 centralizado, sem o azul nas laterais, chat mais baixo)
+  author: FolgaOt
+  website: https://github.com/fellipelima-ti/ot.tibia
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1013
+  scripts: [ folgaot_celular ]
+  @onLoad: init()
+  @onUnload: terminate()
