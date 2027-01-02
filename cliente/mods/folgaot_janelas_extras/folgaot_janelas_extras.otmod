@@ -1,0 +1,11 @@
+Module
+  name: folgaot_janelas_extras
+  description: FolgaOt - Imbuement Tracker, Unjustified Points e Inspect oficiais ligados ao servidor 8.60
+  author: FolgaOt
+  website: https://github.com/fellipelima-ti/ot.tibia
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1016
+  scripts: [ folgaot_janelas_extras ]
+  @onLoad: init()
+  @onUnload: terminate()
