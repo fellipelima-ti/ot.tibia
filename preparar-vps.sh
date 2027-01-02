@@ -95,6 +95,10 @@ EOF
 chmod 755 /etc/cron.daily/folgaot-backup
 /etc/cron.daily/folgaot-backup
 
+echo ">> Autoteste (espera o servidor terminar de carregar o mapa)..."
+for i in $(seq 1 36); do ss -ltn 2> /dev/null | grep -q ':7171 ' && break; sleep 5; done
+bash "$DIR/testar-vps.sh" || true
+
 echo
 echo "=============================================="
 echo " FolgaOt no ar na VPS!"
@@ -104,4 +108,6 @@ echo " Cliente para os jogadores: no site, pagina Baixar cliente (/downloads/Fol
 echo " Console do servidor: journalctl -u folgaot -f"
 echo " Backups do banco:    /opt/backups"
 echo " Atualizar no futuro: rode este mesmo comando de novo."
+echo " Testar tudo:         bash $DIR/testar-vps.sh  (e o roteiro: $DIR/ROTEIRO_DE_TESTE.md)"
+echo " Backup fora da VPS:  bash $DIR/configurar-backup-fora.sh"
 echo "=============================================="
