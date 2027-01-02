@@ -289,7 +289,7 @@ DELETE FROM myaac_news WHERE type = 2 AND body LIKE '%my-aac.org%';"
 			SELECT 'folgaot', 'Guerras e PvP', 'guerras', 0, '', category, ordering, 1 FROM myaac_menu WHERE template = 'folgaot' AND link = 'guilds' LIMIT 1;"
 	fi
 	# menu Biblioteca: Monstros e Magias (sites instalados antes delas)
-	for PAG in "monstros:Monstros" "magias:Magias"; do
+	for PAG in "monstros:Monstros" "magias:Magias" "hunts:Números das hunts"; do
 		LINK="${PAG%%:*}"; NOME="${PAG#*:}"
 		if [ -z "$(mysql "$DB_NOME" -N -e "SELECT id FROM myaac_menu WHERE template = 'folgaot' AND link = '$LINK'")" ]; then
 			mysql --default-character-set=utf8mb4 "$DB_NOME" -e "INSERT INTO myaac_menu (template, name, link, blank, color, category, ordering, enabled)

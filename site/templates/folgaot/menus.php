@@ -32,6 +32,7 @@ return [
 	],
 	MENU_CATEGORY_LIBRARY => [
 		'Monstros' => 'monstros',
+		'Números das hunts' => 'hunts',
 		'Magias' => 'magias',
 		'Informações do servidor' => 'ots-info',
 		'Estágios de experiência' => 'exp-stages',
