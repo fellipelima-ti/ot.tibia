@@ -69,6 +69,8 @@ for f in "$DIR/site/paginas-sistema/"*.php; do
 	esac
 done
 cp "$DIR/site/icone/favicon.png" "$SITE/images/folgaot-icone.png"
+# relatorio de erros automatico do cliente (mod folgaot_erros); a equipe ve na pagina "erros" do site
+cp "$DIR/site/relatar_erro.php" "$SITE/relatar_erro.php"
 cp "$DIR/site/icone/favicon.ico" "$DIR/site/icone/apple-touch-icon.png" "$SITE/"
 # Monk (9) e Exalted Monk (10): o MyAAC acha a vocacao promovida somando 4 (Sorcerer 1 -> 5); o Monk nao segue essa conta
 python3 - "$SITE/system/pages/highscores.php" "$SITE/system/templates/highscores.html.twig" "$SITE/system/pages/online.php" \
