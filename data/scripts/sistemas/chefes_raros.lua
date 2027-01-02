@@ -39,6 +39,32 @@ local CHEFES = { -- boss = monstro parente (onde ele aparece)
 	["Elvira Hammerthrust"] = "Dwarf Guard",
 	["The Frog Prince"] = "Azure Frog",
 	["Willi Wasp"] = "Wasp",
+	-- bosses do Tibia que estavam no servidor sem nenhum jeito de aparecer (sem raid, quest ou spawn neste mapa)
+	["Fleabringer"] = "Gnarlhound",
+	["Bullwark"] = "Moohtant",
+	["Fleshslicer"] = "Spidris",
+	["Groam"] = "Deepling Scout",
+	["Lisa"] = "Glooth Anemone",
+	["Man in the Cave"] = "Monk",
+	["Dreadful Disruptor"] = "Reality Reaver",
+	["The Blightfather"] = "Lancer Beetle",
+	["Zarabustor"] = "Warlock",
+	["Sugar Mommy"] = "Sugar Daddy",
+	["Chikhaton"] = "Lamassu",
+	["Ancient Spawn of Morgathla"] = "Ancient Scarab",
+	["Dragon Hoard"] = "Dragon Lord",
+	["Mawhawk"] = "Werebear",
+	["Tyrn"] = "Hydra",
+	["Morshabaal"] = "Juggernaut",
+	["The Rootkraken"] = "Quara Predator",
+	["The Percht Queen"] = "Percht",
+	["The Mutated Pumpkin"] = "Vampire",
+}
+
+-- chefes de evento: so aparecem sozinhos nesses meses (a equipe pode chamar com /chefe em qualquer mes)
+local SO_NOS_MESES = {
+	["The Mutated Pumpkin"] = {[10] = true},            -- Halloween
+	["The Percht Queen"] = {[12] = true, [1] = true},  -- inverno
 }
 
 local pontos = nil -- parente (minusculas) -> lista de posicoes
@@ -71,13 +97,14 @@ local function carregarPontos()
 	f:close()
 end
 
-local function disponiveis()
+local function disponiveis(qualquerMes)
 	if not pontos then
 		carregarPontos()
 	end
+	local mes = tonumber(os.date("%m"))
 	local lista = {}
 	for chefe, parente in pairs(CHEFES) do
-		local vivo = false
+		local vivo = not qualquerMes and SO_NOS_MESES[chefe] ~= nil and not SO_NOS_MESES[chefe][mes]
 		for _, v in pairs(vivos) do
 			if v.nome == chefe then vivo = true end
 		end
@@ -102,7 +129,7 @@ local function contarVivos()
 end
 
 function folgaotChefeRaro(chefe)
-	local lista = disponiveis()
+	local lista = disponiveis(chefe ~= nil)
 	if #lista == 0 then
 		return false, "Nenhum chefe raro disponivel."
 	end
@@ -126,6 +153,10 @@ function folgaotChefeRaro(chefe)
 			vivos[m:getId()] = {nome = chefe, ate = os.time() + DURACAO_MIN * 60}
 			Game.broadcastMessage(string.format("[Chefe raro] %s foi visto numa hunt de %s! Vai embora em %d horas se ninguem o derrotar.",
 				chefe, CHEFES[chefe], math.floor(DURACAO_MIN / 60)), MESSAGE_EVENT_ADVANCE)
+			if FOLGAOT_DISCORD then
+				FOLGAOT_DISCORD.enviar(string.format(":dragon_face: Chefe raro **%s** apareceu numa hunt de %s! Some em %d horas.",
+					chefe, CHEFES[chefe], math.floor(DURACAO_MIN / 60)))
+			end
 			return true, chefe
 		end
 	end
