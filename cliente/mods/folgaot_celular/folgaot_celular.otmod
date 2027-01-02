@@ -1,6 +1,6 @@
 Module
   name: folgaot_celular
-  description: FolgaOt - ajustes da tela no celular (mapa 15x11 centralizado, sem o azul nas laterais, chat mais baixo)
+  description: FolgaOt - celular: mapa 15x11 sem o azul, barra de cima limpa, chat recolhivel e atalhos de toque (pocoes e ataque)
   author: FolgaOt
   website: https://github.com/fellipelima-ti/ot.tibia
   sandboxed: true
