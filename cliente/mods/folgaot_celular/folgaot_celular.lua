@@ -238,6 +238,27 @@ local function arrumarAnalogico()
   return js
 end
 
+-- barra de acoes (magias/itens) sempre colada no pe da tela; o chat, quando aberto, fica logo acima dela.
+-- (no OTClient ela fica presa no divisor do chat: com o chat escondido, ficava parada no meio da tela)
+local function arrumarBarraDeAcoes()
+  local gi = modules.game_interface
+  local barra = gi and gi.getBottomActionPanel and gi.getBottomActionPanel()
+  local chat = gi and gi.getBottomPanel and gi.getBottomPanel()
+  if not barra then return 0 end
+  barra:breakAnchors()
+  barra:addAnchor(AnchorLeft, 'bottomSplitter', AnchorLeft)
+  barra:addAnchor(AnchorRight, 'bottomSplitter', AnchorRight)
+  barra:addAnchor(AnchorBottom, 'parent', AnchorBottom)
+  barra:setMarginBottom(2)
+  if chat then
+    chat:breakAnchors()
+    chat:addAnchor(AnchorLeft, 'bottomSplitter', AnchorLeft)
+    chat:addAnchor(AnchorRight, 'bottomSplitter', AnchorRight)
+    chat:addAnchor(AnchorBottom, 'gameBottomActionPanel', AnchorTop)
+  end
+  return barra:getHeight()
+end
+
 local function mostrarChat(mostrar)
   local gi = modules.game_interface
   local chat = gi and gi.getBottomPanel and gi.getBottomPanel()
@@ -269,18 +290,23 @@ local function montarPainel()
 
   local sc = arrumarColunaEsquerda()
   local js = arrumarAnalogico()
+  local alturaBarra = arrumarBarraDeAcoes()
 
   -- painel da direita (minimapa, inventario, mochilas) para antes dos atalhos e do analogico
   local direita = gi.getRightPanel and gi.getRightPanel()
   if direita and js then
-    direita:setMarginBottom(js:getHeight() + TAM_ATALHO + 20)
+    direita:setMarginBottom(js:getHeight() + 8)
   end
   local esquerda = gi.getLeftPanel and gi.getLeftPanel()
   if esquerda then
     esquerda:setMarginBottom(0)
   end
 
-  if painel then return end
+  if painel then
+    painel:setMarginRight((js and js:getWidth() or 175) + 14)
+    painel:setMarginBottom((alturaBarra or 0) + 10)
+    return
+  end
 
   -- chat: ultimo botao da coluna da esquerda (fora do shortcutIcons, que o modulo de atalhos percorre)
   if sc then
@@ -303,11 +329,11 @@ local function montarPainel()
   painel:setId('folgaotAtalhosCelular')
   painel:setPhantom(true)
   painel:setFocusable(false)
-  painel:setSize({width = TAM_ATALHO * 3 + 12, height = TAM_ATALHO})
+  painel:setSize({width = TAM_ATALHO, height = TAM_ATALHO * 3 + 12})
   painel:addAnchor(AnchorRight, 'parent', AnchorRight)
   painel:addAnchor(AnchorBottom, 'parent', AnchorBottom)
-  painel:setMarginRight(10)
-  painel:setMarginBottom((js and js:getHeight() or 150) + 12)
+  painel:setMarginRight((js and js:getWidth() or 175) + 14)
+  painel:setMarginBottom((alturaBarra or 0) + 10)
 
   botoes.ataque = g_ui.createWidget('UIWidget', painel)
   botoes.ataque:setId('folgaotAtaque')
@@ -333,16 +359,16 @@ local function montarPainel()
   botoes.ataqueTexto:setMarginBottom(1)
 
   botoes.mana = criarBotaoItem(painel, 'folgaotMana')
-  botoes.mana:addAnchor(AnchorRight, 'folgaotAtaque', AnchorLeft)
-  botoes.mana:addAnchor(AnchorBottom, 'parent', AnchorBottom)
-  botoes.mana:setMarginRight(6)
+  botoes.mana:addAnchor(AnchorRight, 'parent', AnchorRight)
+  botoes.mana:addAnchor(AnchorBottom, 'folgaotAtaque', AnchorTop)
+  botoes.mana:setMarginBottom(6)
   botoes.mana:setTooltip('Pocao de mana (segure para trocar)')
   tocar(botoes.mana, usarPocao, 'mana')
 
   botoes.vida = criarBotaoItem(painel, 'folgaotVida')
-  botoes.vida:addAnchor(AnchorRight, 'folgaotMana', AnchorLeft)
-  botoes.vida:addAnchor(AnchorBottom, 'parent', AnchorBottom)
-  botoes.vida:setMarginRight(6)
+  botoes.vida:addAnchor(AnchorRight, 'parent', AnchorRight)
+  botoes.vida:addAnchor(AnchorBottom, 'folgaotMana', AnchorTop)
+  botoes.vida:setMarginBottom(6)
   botoes.vida:setTooltip('Pocao de vida (segure para trocar)')
   tocar(botoes.vida, usarPocao, 'vida')
 
