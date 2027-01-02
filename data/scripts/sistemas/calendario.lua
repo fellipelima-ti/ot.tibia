@@ -149,6 +149,9 @@ function CALENDARIO_OT.comecarInvasao(cidade, tema)
 	end
 	invasao = {cidade = cidade, tema = tema, ids = {}}
 	Game.broadcastMessage(string.format("[Invasao] %s estao atacando %s! Defendam a cidade: 4 ondas e um chefe no fim.", tema.nome, cidade[2]), MESSAGE_EVENT_ADVANCE)
+	if FOLGAOT_DISCORD then
+		FOLGAOT_DISCORD.enviar(string.format(":rotating_light: **Invasao!** %s estao atacando **%s**. Entre e defenda a cidade!", tema.nome, cidade[2]))
+	end
 	for i, o in ipairs(ONDAS) do
 		addEvent(onda, o.minuto * 60 * 1000 + 2000, i)
 	end
@@ -249,6 +252,9 @@ function relogio.onThink(interval)
 			local d = diaNumero()
 			local c, tema = cidadeDa(d, h), temaDoDia(d)
 			Game.broadcastMessage(string.format("[Invasao] Em 10 minutos: %s vao atacar %s!", tema.nome, c[2]), MESSAGE_EVENT_ADVANCE)
+			if FOLGAOT_DISCORD then
+				FOLGAOT_DISCORD.enviar(string.format(":hourglass: Em 10 minutos: %s vao atacar **%s**!", tema.nome, c[2]))
+			end
 		elseif t.hour == h and t.min == 0 then
 			CALENDARIO_OT.comecarInvasao()
 		end
@@ -257,6 +263,9 @@ function relogio.onThink(interval)
 		local e = hojeEspecial("xp") or hojeEspecial("skill") or hojeEspecial("loot")
 		if e then
 			Game.broadcastMessage("[Evento] Hoje: " .. e.nome .. "!", MESSAGE_EVENT_ADVANCE)
+			if FOLGAOT_DISCORD then
+				FOLGAOT_DISCORD.enviar(":tada: Evento de hoje no FolgaOt: **" .. e.nome .. "**!")
+			end
 		end
 	end
 	if t.hour ~= ultimaHoraAgenda then
