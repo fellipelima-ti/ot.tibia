@@ -80,8 +80,9 @@ echo ">> [4/6] Instalando o site..."
 echo "   publicando o cliente para download no site..."
 ./publicar-cliente.sh "$IP" || echo "   (nao deu para publicar o cliente agora; rode depois: ./publicar-cliente.sh $IP)"
 
-echo ">> [5/6] Protecao do SSH (fail2ban)..."
+echo ">> [5/6] Protecao do SSH (fail2ban) e contra inundacao de conexoes..."
 systemctl enable --now fail2ban > /dev/null 2>&1 || true
+bash "$DIR/configurar-protecao.sh" || echo "   (protecao de conexoes nao aplicada; rode depois: bash $DIR/configurar-protecao.sh)"
 
 echo ">> [6/6] Backup diario do banco..."
 mkdir -p /opt/backups
