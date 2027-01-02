@@ -1,13 +1,13 @@
 -- FolgaOt - tela do jogo no celular
 --
--- 1) Mapa: no celular o OTClient estica o mapa na tela toda. O servidor 8.60 manda so 18 colunas de mapa e, numa tela
---    larga, o que sobra nas laterais e pintado de "mar" (azul). Aqui o mapa fica na proporcao classica 15x11,
---    centralizado e na altura toda; as sobras viram faixas pretas, onde ficam o joystick e o inventario.
+-- 1) Mapa na tela toda, por baixo dos botoes transparentes. O 8.60 manda 18x14 quadrados; o que passasse disso era
+--    pintado de "mar" (azul). Aqui o mapa usa ate 17x13 quadrados, na combinacao que melhor cabe na tela.
+--    Coluna da esquerda: Use, Attack, Follow, Look e Chat. Analogico no canto de baixo a direita.
 -- 2) Barra de cima limpa: so zoom, opcoes, loja, assistente e sair; o resto aparece no botao "Mais".
--- 3) Chat recolhivel: botao de chat na faixa da esquerda abre/fecha a janela do chat.
+-- 3) Chat recolhivel: botao Chat na coluna da esquerda abre/fecha o chat (comeca fechado).
 -- 5) Analogico: o do OTClient chama g_game.walk a cada 20 ms (50 pacotes/s) e o servidor derruba quem passa de 25/s
 --    ("disconnected for exceeding packet per second limit"). Aqui so manda o proximo passo quando o anterior acabou.
--- 4) Atalhos de toque: pocao de vida, pocao de mana e magia de ataque em botoes grandes.
+-- 4) Atalhos de toque (acima do analogico): pocao de vida, pocao de mana e magia de ataque.
 --    Toque = usa. Segurar (meio segundo) = troca a pocao/magia (fica salvo por personagem).
 
 local aplicado = false
@@ -180,16 +180,62 @@ local function tocar(widget, acao, qual)
   end
 end
 
-local function criarBotaoItem(pai, id)
-  local b = g_ui.createWidget('UIItem', pai)
-  b:setId(id)
-  b:setSize({width = 62, height = 62})
-  b:setVirtual(true)
-  b:setBackgroundColor('#000000aa')
-  b:setBorderWidth(2)
-  b:setBorderColor('#c9a24a')
-  b:setPhantom(false)
-  return b
+-- layout no estilo "mapa na tela toda": botoes transparentes por cima do mapa
+--   esquerda: Use, Attack, Follow, Look e Chat em coluna | direita embaixo: analogico | acima dele: pocoes e ataque
+local LARGURA_COLUNA = 84
+local TAM_ATALHO = 52
+
+local function topoDaTela()
+  local tm = modules.client_topmenu
+  local menu = tm and tm.getTopMenu and tm.getTopMenu()
+  return (menu and menu:isVisible()) and menu:getHeight() or 0
+end
+
+local function arrumarColunaEsquerda()
+  local sc = modules.game_shortcuts and modules.game_shortcuts.getPanel and modules.game_shortcuts.getPanel()
+  if not sc then return nil end
+  local icones = sc:getChildById('shortcutIcons')
+  if not icones then return nil end
+  local ordem = {'use', 'attack', 'follow', 'look'}
+  sc:breakAnchors()
+  sc:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+  sc:addAnchor(AnchorTop, 'parent', AnchorTop)
+  sc:setMarginTop(topoDaTela() + 46)          -- abaixo das barras de vida/mana
+  sc:setMarginLeft(4)
+  sc:setSize({width = LARGURA_COLUNA, height = #ordem * 72 + 70})
+  sc:setBackgroundColor('#00000000')
+  local anterior
+  for i, id in ipairs(ordem) do
+    local w = icones:getChildById(id)
+    if w then
+      w:breakAnchors()
+      w:addAnchor(AnchorHorizontalCenter, 'parent', AnchorHorizontalCenter)
+      if anterior then
+        w:addAnchor(AnchorTop, anterior, AnchorBottom)
+      else
+        w:addAnchor(AnchorTop, 'parent', AnchorTop)
+      end
+      w:setMarginTop(i == 1 and 0 or 8)
+      w:setMarginLeft(0)
+      w:setMarginRight(0)
+      w:setOpacity(0.85)
+      anterior = id
+    end
+  end
+  return sc
+end
+
+local function arrumarAnalogico()
+  local js = modules.game_joystick and modules.game_joystick.getPanel and modules.game_joystick.getPanel()
+  if not js then return nil end
+  js:breakAnchors()
+  js:addAnchor(AnchorRight, 'parent', AnchorRight)
+  js:addAnchor(AnchorBottom, 'parent', AnchorBottom)
+  js:setMarginRight(6)
+  js:setMarginBottom(6)
+  js:setBackgroundColor('#00000000')
+  js:setOpacity(0.8)
+  return js
 end
 
 local function mostrarChat(mostrar)
@@ -199,64 +245,80 @@ local function mostrarChat(mostrar)
   chat:setVisible(mostrar)
   g_settings.set('folgaotChatCelular', mostrar)
   if botoes.chat then
-    botoes.chat:setOpacity(mostrar and 1.0 or 0.55)
+    botoes.chat:setOpacity(mostrar and 1.0 or 0.6)
   end
 end
 
+local function criarBotaoItem(pai, id)
+  local b = g_ui.createWidget('UIItem', pai)
+  b:setId(id)
+  b:setSize({width = TAM_ATALHO, height = TAM_ATALHO})
+  b:setVirtual(true)
+  b:setBackgroundColor('#00000055')
+  b:setBorderWidth(1)
+  b:setBorderColor('#c9a24a99')
+  b:setOpacity(0.9)
+  b:setPhantom(false)
+  return b
+end
+
 local function montarPainel()
-  if painel then return end
   local gi = modules.game_interface
   local raiz = gi and gi.getRootPanel and gi.getRootPanel()
   if not raiz then return end
 
+  local sc = arrumarColunaEsquerda()
+  local js = arrumarAnalogico()
+
+  -- painel da direita (minimapa, inventario, mochilas) para antes dos atalhos e do analogico
+  local direita = gi.getRightPanel and gi.getRightPanel()
+  if direita and js then
+    direita:setMarginBottom(js:getHeight() + TAM_ATALHO + 20)
+  end
+  local esquerda = gi.getLeftPanel and gi.getLeftPanel()
+  if esquerda then
+    esquerda:setMarginBottom(0)
+  end
+
+  if painel then return end
+
+  -- chat: ultimo botao da coluna da esquerda (fora do shortcutIcons, que o modulo de atalhos percorre)
+  if sc then
+    botoes.chat = g_ui.createWidget('UIWidget', sc)
+    botoes.chat:setId('folgaotChat')
+    botoes.chat:setSize({width = 56, height = 56})
+    botoes.chat:setImageSource('/images/game/mobile/chat')
+    botoes.chat:addAnchor(AnchorHorizontalCenter, 'parent', AnchorHorizontalCenter)
+    botoes.chat:addAnchor(AnchorBottom, 'parent', AnchorBottom)
+    botoes.chat:setPhantom(false)
+    botoes.chat.onClick = function()
+      local gi2 = modules.game_interface
+      local chat = gi2 and gi2.getBottomPanel and gi2.getBottomPanel()
+      mostrarChat(not (chat and chat:isVisible()))
+    end
+  end
+
+  -- pocao de vida, pocao de mana e ataque: fileira logo acima do analogico
   painel = g_ui.createWidget('UIWidget', raiz)
   painel:setId('folgaotAtalhosCelular')
   painel:setPhantom(true)
   painel:setFocusable(false)
-  painel:setSize({width = 214, height = 140})
-  painel:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+  painel:setSize({width = TAM_ATALHO * 3 + 12, height = TAM_ATALHO})
+  painel:addAnchor(AnchorRight, 'parent', AnchorRight)
   painel:addAnchor(AnchorBottom, 'parent', AnchorBottom)
-  local joystick = modules.game_joystick and modules.game_joystick.getPanel and modules.game_joystick.getPanel()
-  painel:setMarginLeft(10)
-  painel:setMarginBottom((joystick and joystick:getHeight() or 220) + 12)
-
-  -- linha de cima: chat; linha de baixo: vida, mana, ataque
-  botoes.chat = g_ui.createWidget('UIWidget', painel)
-  botoes.chat:setSize({width = 52, height = 52})
-  botoes.chat:setImageSource('/images/game/mobile/chat')
-  botoes.chat:setBackgroundColor('#000000aa')
-  botoes.chat:addAnchor(AnchorLeft, 'parent', AnchorLeft)
-  botoes.chat:addAnchor(AnchorTop, 'parent', AnchorTop)
-  botoes.chat:setPhantom(false)
-  botoes.chat.onClick = function()
-    local gi2 = modules.game_interface
-    local chat = gi2 and gi2.getBottomPanel and gi2.getBottomPanel()
-    mostrarChat(not (chat and chat:isVisible()))
-  end
-
-  botoes.vida = criarBotaoItem(painel, 'folgaotVida')
-  botoes.vida:addAnchor(AnchorLeft, 'parent', AnchorLeft)
-  botoes.vida:addAnchor(AnchorBottom, 'parent', AnchorBottom)
-  botoes.vida:setTooltip('Pocao de vida (segure para trocar)')
-  tocar(botoes.vida, usarPocao, 'vida')
-
-  botoes.mana = criarBotaoItem(painel, 'folgaotMana')
-  botoes.mana:addAnchor(AnchorLeft, 'folgaotVida', AnchorRight)
-  botoes.mana:addAnchor(AnchorBottom, 'parent', AnchorBottom)
-  botoes.mana:setMarginLeft(8)
-  botoes.mana:setTooltip('Pocao de mana (segure para trocar)')
-  tocar(botoes.mana, usarPocao, 'mana')
+  painel:setMarginRight(10)
+  painel:setMarginBottom((js and js:getHeight() or 150) + 12)
 
   botoes.ataque = g_ui.createWidget('UIWidget', painel)
   botoes.ataque:setId('folgaotAtaque')
-  botoes.ataque:setSize({width = 62, height = 62})
+  botoes.ataque:setSize({width = TAM_ATALHO, height = TAM_ATALHO})
   botoes.ataque:setImageSource('/images/game/mobile/attack')
-  botoes.ataque:setBackgroundColor('#5a0d0daa')
-  botoes.ataque:setBorderWidth(2)
-  botoes.ataque:setBorderColor('#c9a24a')
-  botoes.ataque:addAnchor(AnchorLeft, 'folgaotMana', AnchorRight)
+  botoes.ataque:setBackgroundColor('#5a0d0d55')
+  botoes.ataque:setBorderWidth(1)
+  botoes.ataque:setBorderColor('#c9a24a99')
+  botoes.ataque:setOpacity(0.9)
+  botoes.ataque:addAnchor(AnchorRight, 'parent', AnchorRight)
   botoes.ataque:addAnchor(AnchorBottom, 'parent', AnchorBottom)
-  botoes.ataque:setMarginLeft(8)
   botoes.ataque:setPhantom(false)
   tocar(botoes.ataque, usarAtaque, 'ataque')
   botoes.ataqueTexto = g_ui.createWidget('UILabel', botoes.ataque)
@@ -268,16 +330,34 @@ local function montarPainel()
   botoes.ataqueTexto:addAnchor(AnchorRight, 'parent', AnchorRight)
   botoes.ataqueTexto:addAnchor(AnchorBottom, 'parent', AnchorBottom)
   botoes.ataqueTexto:setHeight(14)
-  botoes.ataqueTexto:setMarginBottom(2)
+  botoes.ataqueTexto:setMarginBottom(1)
+
+  botoes.mana = criarBotaoItem(painel, 'folgaotMana')
+  botoes.mana:addAnchor(AnchorRight, 'folgaotAtaque', AnchorLeft)
+  botoes.mana:addAnchor(AnchorBottom, 'parent', AnchorBottom)
+  botoes.mana:setMarginRight(6)
+  botoes.mana:setTooltip('Pocao de mana (segure para trocar)')
+  tocar(botoes.mana, usarPocao, 'mana')
+
+  botoes.vida = criarBotaoItem(painel, 'folgaotVida')
+  botoes.vida:addAnchor(AnchorRight, 'folgaotMana', AnchorLeft)
+  botoes.vida:addAnchor(AnchorBottom, 'parent', AnchorBottom)
+  botoes.vida:setMarginRight(6)
+  botoes.vida:setTooltip('Pocao de vida (segure para trocar)')
+  tocar(botoes.vida, usarPocao, 'vida')
 
   atualizarBotoes()
-  mostrarChat(g_settings.getBoolean('folgaotChatCelular', true))
+  -- chat comeca escondido (abre no botao Chat); depois lembra a escolha do jogador
+  mostrarChat(g_settings.getBoolean('folgaotChatCelular', false))
 end
 
 local function desmontarPainel()
   if painel then
     painel:destroy()
     painel = nil
+  end
+  if botoes.chat then
+    botoes.chat:destroy()
   end
   botoes = {}
   local gi = modules.game_interface
@@ -394,8 +474,26 @@ local function ajustar()
   if not mapa then
     return
   end
-  mapa:setKeepAspectRatio(true)
-  mapa:setVisibleDimension({width = 15, height = 11})
+  -- mapa na tela toda, por baixo dos botoes. O 8.60 conhece 18x14 quadrados em volta do personagem: ate 17 de
+  -- largura e 13 de altura tem chao de verdade (sem o "mar" azul). Escolhe a combinacao que menos estica.
+  local larg, alt = mapa:getWidth(), mapa:getHeight()
+  if larg > 0 and alt > 0 then
+    local proporcao = larg / alt
+    local melhorW, melhorH, melhorErro = 17, 9, math.huge
+    for _, w in ipairs({15, 17}) do
+      for h = 7, 13, 2 do
+        local erro = math.abs(math.log((w / h) / proporcao))
+        if erro < melhorErro then
+          melhorW, melhorH, melhorErro = w, h, erro
+        end
+      end
+    end
+    mapa:setKeepAspectRatio(false)
+    mapa:setLimitVisibleRange(true)
+    pcall(function() mapa:setLimitVisibleDimension(false) end)
+    mapa:setVisibleDimension({width = melhorW, height = melhorH})
+    mapa:setZoom(melhorH)
+  end
   mapa:setBackgroundColor('#000000')
 
   -- chat: no maximo 28% da altura da tela, so na primeira vez (depois respeita o que o jogador ajustar)

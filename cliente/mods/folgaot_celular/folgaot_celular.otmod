@@ -1,6 +1,6 @@
 Module
   name: folgaot_celular
-  description: FolgaOt - celular: mapa 15x11 sem o azul, barra de cima limpa, chat recolhivel e atalhos de toque (pocoes e ataque)
+  description: FolgaOt - celular: mapa na tela toda com botoes transparentes por cima, coluna Use/Attack/Follow/Look/Chat, analogico a direita, atalhos de pocao e ataque, barra de cima limpa
   author: FolgaOt
   website: https://github.com/fellipelima-ti/ot.tibia
   sandboxed: true
