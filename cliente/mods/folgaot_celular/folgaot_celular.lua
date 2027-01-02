@@ -5,6 +5,8 @@
 --    centralizado e na altura toda; as sobras viram faixas pretas, onde ficam o joystick e o inventario.
 -- 2) Barra de cima limpa: so zoom, opcoes, loja, assistente e sair; o resto aparece no botao "Mais".
 -- 3) Chat recolhivel: botao de chat na faixa da esquerda abre/fecha a janela do chat.
+-- 5) Analogico: o do OTClient chama g_game.walk a cada 20 ms (50 pacotes/s) e o servidor derruba quem passa de 25/s
+--    ("disconnected for exceeding packet per second limit"). Aqui so manda o proximo passo quando o anterior acabou.
 -- 4) Atalhos de toque: pocao de vida, pocao de mana e magia de ataque em botoes grandes.
 --    Toque = usa. Segurar (meio segundo) = troca a pocao/magia (fica salvo por personagem).
 
@@ -343,6 +345,45 @@ local function montarBarra()
 end
 
 -- ----------------------------------------------------------------------------------------------------------------
+-- analogico sem inundar o servidor
+
+local ultimoPasso = 0
+
+local function andarAnalogico(dir)
+  local jogador = g_game.getLocalPlayer()
+  if not jogador or not g_game.isOnline() then return end
+  local agora = g_clock.millis()
+  if agora - ultimoPasso < 90 then return end          -- nunca mais que ~11 pedidos por segundo
+  if jogador:isAutoWalking() then
+    jogador:stopAutoWalk()
+    g_game.stop()
+    ultimoPasso = agora
+    return
+  end
+  if not jogador:canWalk() then return end             -- ainda no meio do passo anterior
+  if g_game.isFollowing() then g_game.cancelFollow() end
+  ultimoPasso = agora
+  if g_game.getFeature(GameAllowPreWalk) then
+    local destino = Position.translatedToDirection(jogador:getPosition(), dir)
+    local tile = g_map.getTile(destino)
+    if tile and tile:isWalkable() then
+      jogador:preWalk(dir)
+    end
+  end
+  if modules.game_interface then
+    modules.game_interface.lastManualWalk = agora
+  end
+  g_game.walk(dir)
+end
+
+local function ligarAnalogico()
+  local js = modules.game_joystick
+  if js and js.addOnJoystickMoveListener then
+    js.addOnJoystickMoveListener(andarAnalogico)
+  end
+end
+
+-- ----------------------------------------------------------------------------------------------------------------
 
 local function ajustar()
   local gi = modules.game_interface
@@ -369,6 +410,7 @@ local function ajustar()
       end
     end
   end
+  pcall(ligarAnalogico)
   pcall(montarPainel)
   pcall(atualizarBotoes)
   pcall(montarBarra)
@@ -396,6 +438,7 @@ function init()
   connect(g_game, {onGameStart = ajustarDepois, onGameEnd = fimDeJogo})
   connect(g_window, {onResize = ajustarDepois})
   connect(LocalPlayer, {onLevelChange = subiuNivel})
+  pcall(ligarAnalogico)
   if g_game.isOnline() then
     ajustarDepois()
   end
