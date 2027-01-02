@@ -21,24 +21,39 @@ local function nivelPocao(player)
 	return lv >= 80 and 3 or (lv >= 50 and 2 or 1)
 end
 
-local function pocoes(player, quantidade)
+-- quais pocoes o jogador ganha: lista de {id, quantidade} (vida para knights, mana para magos, as duas para os outros)
+local function listaPocoes(player, quantidade)
 	local base = player:getVocation():getBaseId()
 	local n = nivelPocao(player)
-	local feitos = {}
-	local function dar(tipo, q)
-		local id = POCOES[tipo][n]
-		player:addItem(id, q)
-		feitos[#feitos + 1] = q .. "x " .. ItemType(id):getPluralName()
-	end
 	if base == 4 then
-		dar("vida", quantidade)
+		return {{POCOES.vida[n], quantidade}}
 	elseif base == 1 or base == 2 then
-		dar("mana", quantidade)
-	else
-		dar("vida", math.ceil(quantidade / 2))
-		dar("mana", math.floor(quantidade / 2))
+		return {{POCOES.mana[n], quantidade}}
+	end
+	return {{POCOES.vida[n], math.ceil(quantidade / 2)}, {POCOES.mana[n], math.floor(quantidade / 2)}}
+end
+
+local function pocoes(player, quantidade)
+	local feitos = {}
+	for _, p in ipairs(listaPocoes(player, quantidade)) do
+		player:addItem(p[1], p[2])
+		feitos[#feitos + 1] = p[2] .. "x " .. ItemType(p[1]):getPluralName()
 	end
 	return table.concat(feitos, " e ")
+end
+
+-- itens de cada dia para a janela mostrar as imagens (moedas: 1 crystal coin = 10.000; "xp" = icone de experiencia)
+local CRYSTAL, PLATINUM = 3043, 3035
+function RECOMPENSA_DIARIA_ITENS(player)
+	return {
+		{{CRYSTAL, 1}},
+		listaPocoes(player, 25),
+		{{CRYSTAL, 2}, {PLATINUM, 50}},
+		listaPocoes(player, 50),
+		{{"xp", 1}},
+		{{CRYSTAL, 5}},
+		{{CRYSTAL, 10}, {CORE, 1}},
+	}
 end
 
 local RECOMPENSAS = {

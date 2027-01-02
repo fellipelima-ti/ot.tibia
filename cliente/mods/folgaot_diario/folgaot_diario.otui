@@ -1,6 +1,6 @@
 DiaCard < Panel
   width: 86
-  height: 120
+  height: 158
   margin-right: 4
   background-color: #2a221f
   border-width: 2
@@ -16,9 +16,21 @@ DiaCard < Panel
     color: #e0aa48
     text-auto-resize: false
 
+  Panel
+    id: itens
+    anchors.top: titulo.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 4
+    height: 34
+    width: 76
+    layout:
+      type: horizontalBox
+      spacing: 2
+      fit-children: true
+
   Label
     id: premio
-    anchors.top: titulo.bottom
+    anchors.top: itens.bottom
     anchors.left: parent.left
     anchors.right: parent.right
     anchors.bottom: estado.top
@@ -41,7 +53,7 @@ DiaCard < Panel
 MainWindow
   id: diarioWindow
   text: Recompensa diaria
-  size: 690 370
+  size: 690 408
   @onEscape: modules.folgaot_diario.fechar()
 
   Label
@@ -59,7 +71,7 @@ MainWindow
     anchors.left: parent.left
     anchors.right: parent.right
     margin-top: 8
-    height: 124
+    height: 162
     layout:
       type: horizontalBox
 

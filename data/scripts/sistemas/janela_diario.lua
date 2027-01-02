@@ -24,7 +24,7 @@ local function estado(player)
 	local amanha = os.time({year = t.year, month = t.month, day = t.day + 1, hour = 0})
 	return {
 		sequencia = disponivel and (ultimo == hoje - 1 and seq or 0) or seq,
-		premios = PREMIOS, dia = proximo, hoje = seq, disponivel = disponivel,
+		premios = PREMIOS, itens = RECOMPENSA_DIARIA_ITENS and RECOMPENSA_DIARIA_ITENS(player) or {}, dia = proximo, hoje = seq, disponivel = disponivel,
 		falta = disponivel and 0 or (amanha - os.time()), descanso = {},
 	}
 end

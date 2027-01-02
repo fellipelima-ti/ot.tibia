@@ -32,6 +32,26 @@ local function desenhar(d)
     local c = g_ui.createWidget('DiaCard', janela.dias)
     c.titulo:setText('Dia ' .. i)
     c.premio:setText((texto:gsub(', ', '\n')))
+    -- imagens dos itens da recompensa (o servidor manda {id, quantidade}; "xp" = bonus de experiencia)
+    local itens = d.itens and (d.itens[i] or d.itens[tostring(i)]) or {}
+    for j = 1, 3 do
+      local it = itens[j] or itens[tostring(j)]
+      if not it then break end
+      local id, qtd = it[1] or it['1'], tonumber(it[2] or it['2']) or 1
+      if id == 'xp' then
+        local w = g_ui.createWidget('UIWidget', c.itens)
+        w:setSize({width = 32, height = 32})
+        w:setImageSource('/images/game/prey/prey_bigxp')
+        w:setTooltip('+50% de experiencia por 1 hora')
+      elseif tonumber(id) then
+        local w = g_ui.createWidget('UIItem', c.itens)
+        w:setSize({width = 34, height = 34})
+        w:setVirtual(true)
+        w:setItemId(tonumber(id))
+        if qtd > 1 then pcall(function() w:setItemCount(qtd) end) end
+        w:setTooltip(qtd .. 'x')
+      end
+    end
     if d.disponivel and i == d.dia then
       c:setBorderColor('#e0aa48')
       c:setBackgroundColor('#3a2e1a')
